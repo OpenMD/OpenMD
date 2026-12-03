@@ -116,38 +116,74 @@ namespace OpenMD {
     try {
       // Create a preprocessor that preprocesses md file into an ostringstream
       std::stringstream ppStream;
+      bool ppOK = true;
+      std::string ppError;
 #ifdef IS_MPI
       int streamSize;
+      int ppFlag;
       const int primaryNode = 0;
 
       if (worldRank == primaryNode) {
         MPI_Bcast(&mdFileVersion, 1, MPI_INT, primaryNode, MPI_COMM_WORLD);
 #endif
         SimplePreprocessor preprocessor;
-        preprocessor.preprocess(rawMetaDataStream, filename,
-                                startOfMetaDataBlock, ppStream);
+        // Catch preprocessor exceptions (e.g. a missing #include file) here
+        // so that, under MPI, the primary node still tells the other ranks
+        // that preprocessing failed instead of leaving them in MPI_Bcast.
+        try {
+          ppOK = preprocessor.preprocess(rawMetaDataStream, filename,
+                                         startOfMetaDataBlock, ppStream);
+        } catch (const std::exception& e) {
+          ppOK    = false;
+          ppError = e.what();
+        }
 
 #ifdef IS_MPI
-        // broadcasting the stream size
-        streamSize = ppStream.str().size() + 1;
-        MPI_Bcast(&streamSize, 1, MPI_INT, primaryNode, MPI_COMM_WORLD);
-        MPI_Bcast(static_cast<void*>(const_cast<char*>(ppStream.str().c_str())),
-                  streamSize, MPI_CHAR, primaryNode, MPI_COMM_WORLD);
+        // tell the other ranks whether preprocessing succeeded
+        ppFlag = ppOK ? 1 : 0;
+        MPI_Bcast(&ppFlag, 1, MPI_INT, primaryNode, MPI_COMM_WORLD);
+
+        if (ppOK) {
+          // broadcasting the stream size
+          streamSize = ppStream.str().size() + 1;
+          MPI_Bcast(&streamSize, 1, MPI_INT, primaryNode, MPI_COMM_WORLD);
+          MPI_Bcast(static_cast<void*>(const_cast<char*>(ppStream.str().c_str())),
+                    streamSize, MPI_CHAR, primaryNode, MPI_COMM_WORLD);
+        }
       } else {
         MPI_Bcast(&mdFileVersion, 1, MPI_INT, primaryNode, MPI_COMM_WORLD);
 
-        // get stream size
-        MPI_Bcast(&streamSize, 1, MPI_INT, primaryNode, MPI_COMM_WORLD);
-        char* buf = new char[streamSize];
-        assert(buf);
+        // did preprocessing succeed on the primary node?
+        MPI_Bcast(&ppFlag, 1, MPI_INT, primaryNode, MPI_COMM_WORLD);
+        ppOK = (ppFlag != 0);
 
-        // receive file content
-        MPI_Bcast(buf, streamSize, MPI_CHAR, primaryNode, MPI_COMM_WORLD);
+        if (ppOK) {
+          // get stream size
+          MPI_Bcast(&streamSize, 1, MPI_INT, primaryNode, MPI_COMM_WORLD);
+          char* buf = new char[streamSize];
+          assert(buf);
 
-        ppStream.str(buf);
-        delete[] buf;
+          // receive file content
+          MPI_Bcast(buf, streamSize, MPI_CHAR, primaryNode, MPI_COMM_WORLD);
+
+          ppStream.str(buf);
+          delete[] buf;
+        }
       }
 #endif
+
+      if (!ppOK) {
+        // All ranks reach this point together, so the collective calls
+        // inside simError() are safe under MPI.
+        snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                 "SimCreator: Preprocessing of %s failed. %s\n"
+                 "\tCheck #include, #define, #ifdef, #ifndef and #endif lines\n"
+                 "\tin this file and in any files it includes.\n",
+                 filename.c_str(), ppError.c_str());
+        painCave.isFatal = 1;
+        simError();
+        return nullptr;
+      }
 
       // Create ANTLR input stream from file
       antlr4::ANTLRInputStream input(ppStream);

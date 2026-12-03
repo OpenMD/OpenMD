@@ -98,68 +98,80 @@ class SimplePreprocessor {
               ++lineNo;
               std::string line = Utils::trimLeftCopy(buffer);
               if (!line.empty() && line[0] == '#') {
-                    StringTokenizer tokenizer(line.substr(1, line.length()));
-                    std::vector<std::string> tokens = tokenizer.getAllTokens();
-                    if (tokens.empty()) {
-                        return false;
-                    }
-                    if (tokens[0] == "endif") {
-                        ifStates.pop();
-                        if (ifStates.empty()) {
-                            std::cout << "Error in preprocessing: endif \n";
-                            return false;
-                        }
-                        os << std::endl;                        
-                    } else if (tokens.size() == 2) {
-                        if (tokens[0] == "include") {
-                            SimplePreprocessor subPreprocessor;
-                            std::string includeFilename = tokens[1];
-                            includeFilename = includeFilename.substr(1, includeFilename.length() -2);
-                            std::ifstream includeStream(includeFilename.c_str());
-                            if (!includeStream.is_open()) {
-                                std::stringstream ss;
-                                ss << "Can not open " << includeFilename << " for preprocessing\n";
-                                throw OpenMDException(ss.str()); 
-                            }
-                            
-                            bool ret = subPreprocessor.doPreprocess(includeStream, includeFilename, 1, os, defineSet, ifStates);
-                            if (!ret) {
-                                std::cout << "Error in preprocessing\n";
-                                return false;
-                            }
-                            os << "#line " << lineNo << " \"" << filename << "\"\n";
-                        } else if (tokens[0] == "define") {
-                           defineSet.insert(tokens[1]);
-                           os << std::endl;
-                        } else if (tokens[0] == "undef") {
-                           defineSet.erase(tokens[1]);
-                           os << std::endl;
-                        } else if (tokens[0] == "ifdef") {
-                           if (defineSet.find(tokens[1]) != defineSet.end() ) {
-                                ifStates.push(true);
-                           } else {
-                              ifStates.push(false);
-                           }
-                           os << std::endl;
-                        } else if (tokens[0] == "ifndef") {
-                           if (defineSet.find(tokens[1]) == defineSet.end() ) {
-                                ifStates.push(true);
-                           } else {
-                              ifStates.push(false);
-                           }
-                           os << std::endl;
-                        } else {
-                            std::cout << tokens[0] << " is not supported (yet)." << std::endl;
-                            return false;
-                        }
-                    }else {
-                        return false;
-                    }
-                    
-              }else if (ifStates.top()){
+                StringTokenizer tokenizer(line.substr(1, line.length()));
+                std::vector<std::string> tokens = tokenizer.getAllTokens();
+
+                // A bare "#", or "#" followed by anything that is not a
+                // preprocessor directive, is a comment.  Emit a blank line
+                // so the line count seen by the parser stays correct.
+                static const std::set<std::string> directives = {
+                  "include", "define", "undef", "ifdef", "ifndef", "endif",
+                  "if", "else", "elif"};
+                if (tokens.empty() || directives.count(tokens[0]) == 0) {
+                  os << std::endl;
+                  continue;
+                }
+
+                const std::string& directive = tokens[0];
+                bool active = ifStates.top();
+
+                if (directive == "endif") {
+                  ifStates.pop();
+                  if (ifStates.empty()) {
+                    std::cerr << "Error in preprocessing " << filename
+                              << " line " << lineNo << ": unmatched #endif\n";
+                    return false;
+                  }
+                  os << std::endl;
+                } else if (directive == "if" || directive == "else" ||
+                           directive == "elif") {
+                  std::cerr << "Error in preprocessing " << filename
+                            << " line " << lineNo << ": #" << directive
+                            << " is not supported (yet).\n";
+                  return false;
+                } else if (tokens.size() < 2) {
+                  std::cerr << "Error in preprocessing " << filename
+                            << " line " << lineNo << ": #" << directive
+                            << " needs an argument.\n";
+                  return false;
+                } else if (directive == "ifdef" || directive == "ifndef") {
+                  bool defined = defineSet.find(tokens[1]) != defineSet.end();
+                  bool cond = (directive == "ifdef") ? defined : !defined;
+                  // nested conditionals inside an inactive block stay inactive
+                  ifStates.push(active && cond);
+                  os << std::endl;
+                } else if (!active) {
+                  // include/define/undef inside an inactive block: skip
+                  os << std::endl;
+                } else if (directive == "include") {
+                  SimplePreprocessor subPreprocessor;
+                  std::string includeFilename = tokens[1];
+                  includeFilename = includeFilename.substr(1, includeFilename.length() -2);
+                  std::ifstream includeStream(includeFilename.c_str());
+                  if (!includeStream.is_open()) {
+                    std::stringstream ss;
+                    ss << "Can not open " << includeFilename << " for preprocessing\n";
+                    throw OpenMDException(ss.str());
+                  }
+
+                  bool ret = subPreprocessor.doPreprocess(includeStream, includeFilename, 1, os, defineSet, ifStates);
+                  if (!ret) {
+                    std::cerr << "Error in preprocessing " << includeFilename << "\n";
+                    return false;
+                  }
+                  os << "#line " << lineNo << " \"" << filename << "\"\n";
+                } else if (directive == "define") {
+                  defineSet.insert(tokens[1]);
+                  os << std::endl;
+                } else if (directive == "undef") {
+                  defineSet.erase(tokens[1]);
+                  os << std::endl;
+                }
+              } else if (ifStates.top()) {
                 os << buffer << std::endl;
+              } else {
+                os << std::endl;
               }
-              
             }
 
             return true;
