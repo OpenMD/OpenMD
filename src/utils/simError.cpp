@@ -135,7 +135,7 @@ int simError(void) {
     MPI_Allreduce(&myError, &isError, 1, MPI_INT, MPI_LOR, MPI_COMM_WORLD);
     MPI_Finalize();
 #endif
-    exit(0);
+    exit(EXIT_FAILURE);
   }
   return 1;
 }
@@ -154,7 +154,7 @@ void errorCheckPoint(void) {
 #ifdef IS_MPI
     MPI_Finalize();
 #endif
-    exit(0);
+    exit(EXIT_FAILURE);
   }
 
 #ifdef CHECKPOINT_VERBOSE

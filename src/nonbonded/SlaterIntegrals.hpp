@@ -176,7 +176,7 @@ inline RealType RosenD(int m, int n, int p) {
   if (m + n + p > maxFact) {
     printf("Error, arguments exceed maximum factorial computed %d > %d\n",
            m + n + p, maxFact);
-    ::exit(0);
+    ::exit(EXIT_FAILURE);
   }
 
   RealType RosenD_ = 0;
@@ -328,7 +328,7 @@ inline RealType sSTOOvInt(RealType a, RealType b, int m, int n, RealType R) {
     for (int q = 0; q <= (m + n) / 2; q++) {
       Term = RosenD(m, n, 2 * q) / (2. * q + 1.) * RosenA(m + n - 2 * q, a * R);
       sSTOOvInt_ += Term;
-      if (fabs(Term) < eps) exit(0);
+      if (fabs(Term) < eps) break;
     }
     sSTOOvInt_ *= Factor;
   } else {
@@ -339,7 +339,7 @@ inline RealType sSTOOvInt(RealType a, RealType b, int m, int n, RealType R) {
       Term = RosenD(m, n, q) * RosenB(q, R / 2. * (a - b)) *
              RosenA(m + n - q, R / 2. * (a + b));
       sSTOOvInt_ += Term;
-      if (fabs(Term) < eps) exit(0);
+      if (fabs(Term) < eps) break;
     }
     sSTOOvInt_ *= Factor;
   }
