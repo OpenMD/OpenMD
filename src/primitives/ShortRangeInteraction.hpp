@@ -97,7 +97,9 @@ namespace OpenMD {
     /**
      * Sets the Snapshot Manager of this ShortRangeInteraction
      */
-    void setSnapshotManager(SnapshotManager* sman) { snapshotMan_ = sman; }
+    virtual void setSnapshotManager(SnapshotManager* sman) {
+      snapshotMan_ = sman;
+    }
 
     /** Returns the name of this ShortRangeInteraction */
     virtual std::string getName() = 0;

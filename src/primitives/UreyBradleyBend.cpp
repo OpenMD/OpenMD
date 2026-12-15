@@ -57,9 +57,17 @@ namespace OpenMD {
 
   UreyBradleyBend::~UreyBradleyBend() { delete bond_; }
 
+  void UreyBradleyBend::setSnapshotManager(SnapshotManager* sman) {
+    Bend::setSnapshotManager(sman);
+    bond_->setSnapshotManager(sman);
+  }
+
   void UreyBradleyBend::calcForce(RealType& angle, bool doParticlePot) {
     Bend::calcForce(angle, doParticlePot);
     bond_->calcForce(doParticlePot);
+    // the 1-3 energy is part of this bend's potential (bendPotential sums
+    // Bend::getPotential):
+    potential_ += bond_->getPotential();
     if (doParticlePot) { atoms_[1]->addParticlePot(bond_->getPotential()); }
   }
 

@@ -47,6 +47,8 @@
 
 #include "io/LennardJonesAtomTypesSectionParser.hpp"
 
+#include <cstdlib>
+
 #include "brains/ForceField.hpp"
 #include "io/ForceFieldOptions.hpp"
 #include "types/LennardJonesAdapter.hpp"
@@ -83,21 +85,59 @@ namespace OpenMD {
         RealType epsilon = tokenizer.nextTokenAsDouble();
         RealType sigma   = tokenizer.nextTokenAsDouble();
         bool isSoft      = false;
+        bool haveOneFour = false;
+        RealType epsilon14 = 0.0;
+        RealType sigma14   = 0.0;
 
         epsilon *= options_.getEnergyUnitScaling();
         sigma *= options_.getDistanceUnitScaling();
 
+        // Optional trailing fields:
+        //   [epsilon14 sigma14] [soft]
+        // where epsilon14 and sigma14 are separate Lennard-Jones parameters
+        // for 1-4 pairs (e.g. CHARMM / CGenFF), in the same units as epsilon
+        // and sigma.
+
         if (tokenizer.hasMoreTokens()) {
-          std::string pot_type = tokenizer.nextToken();
-          if (pot_type == "soft") { isSoft = true; }
+          std::string tok = tokenizer.nextToken();
+          if (tok == "soft") {
+            isSoft = true;
+          } else {
+            // A numeric field starts a (epsilon14 sigma14) pair. Other
+            // unrecognized tokens are ignored.
+            char* end       = nullptr;
+            RealType eps14v = std::strtod(tok.c_str(), &end);
+            if (end != tok.c_str() && *end == '\0') {
+              if (!tokenizer.hasMoreTokens()) {
+                snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                         "LennardJonesAtomTypesSectionParser Error: line %d: "
+                         "1-4 parameters need both epsilon14 and sigma14\n",
+                         lineNo);
+                painCave.isFatal = 1;
+                simError();
+              }
+              epsilon14 = eps14v * options_.getEnergyUnitScaling();
+              sigma14 = tokenizer.nextTokenAsDouble() *
+		options_.getDistanceUnitScaling();
+              haveOneFour = true;
+              if (tokenizer.hasMoreTokens()) {
+                std::string pot_type = tokenizer.nextToken();
+                if (pot_type == "soft") { isSoft = true; }
+              }
+            }
+          }	  
         }
-
-        LennardJonesAdapter lj = LennardJonesAdapter(atomType);
-        lj.makeLennardJones(sigma, epsilon, isSoft);
-
+	
+	LennardJonesAdapter lj = LennardJonesAdapter(atomType);
+        if (haveOneFour) {
+          lj.makeLennardJones(sigma, epsilon, isSoft, sigma14, epsilon14);
+        } else {
+          lj.makeLennardJones(sigma, epsilon, isSoft);
+        }
+	
       } else {
         snprintf(
-            painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+	    painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
             "LennardJonesAtomTypesSectionParser Error: Atom Type [%s] is not "
             "created yet\n",
             atomTypeName.c_str());

@@ -62,7 +62,7 @@ namespace OpenMD {
   class BendTypeParser {
   public:
     BendTypeParser();
-    BendType* parseLine(const std::string& line, RealType kScale);
+    BendType* parseLine(const std::string& line, RealType kScale=1.0, RealType kbScale=1.0);
     BendType* parseTypeAndPars(const std::string& type,
                                std::vector<RealType> pars);
 

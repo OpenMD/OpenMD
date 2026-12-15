@@ -80,9 +80,10 @@ namespace OpenMD {
     std::string at3       = tokenizer.nextToken();
     std::string remainder = tokenizer.getRemainingString();
     RealType kScale       = options_.getBendForceConstantScaling();
+    RealType kbScale      = options_.getBondForceConstantScaling();
 
     try {
-      bendType = btParser.parseLine(remainder, kScale);
+      bendType = btParser.parseLine(remainder, kScale, kbScale);
     } catch (OpenMDException& e) {
       snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
                "BendTypesSectionParser Error: %s "

@@ -91,7 +91,7 @@ namespace OpenMD {
   }
 
   BendType* BendTypeParser::parseLine(const std::string& line,
-                                      RealType kScale) {
+                                      RealType kScale, RealType kbScale) {
     StringTokenizer tokenizer(line);
     BendType* bendType = NULL;
     int nTokens        = tokenizer.countTokens();
@@ -132,9 +132,9 @@ namespace OpenMD {
         throw OpenMDException("BendTypeParser: Not enough tokens");
       } else {
         theta0       = tokenizer.nextTokenAsDouble() * deg2rad;
-        ktheta       = tokenizer.nextTokenAsDouble();
+        ktheta       = tokenizer.nextTokenAsDouble() * kScale;
         RealType s0  = tokenizer.nextTokenAsDouble();
-        RealType kub = tokenizer.nextTokenAsDouble();
+        RealType kub = tokenizer.nextTokenAsDouble() * kbScale;
         bendType     = new UreyBradleyBendType(theta0, ktheta, s0, kub);
       }
       break;
@@ -184,6 +184,7 @@ namespace OpenMD {
           coefficient = tokenizer.nextTokenAsDouble();
           pbt->setCoefficient(power, coefficient);
         }
+        bendType = pbt;
       }
     } break;
 
@@ -193,7 +194,7 @@ namespace OpenMD {
         throw OpenMDException("BendTypeParser: Not enough tokens");
       } else {
         theta0   = tokenizer.nextTokenAsDouble() * deg2rad;
-        ktheta   = tokenizer.nextTokenAsDouble();
+        ktheta   = tokenizer.nextTokenAsDouble() * kScale;
         bendType = new CosineBendType(theta0, ktheta);
       }
       break;
@@ -203,7 +204,7 @@ namespace OpenMD {
         throw OpenMDException("BendTypeParser: Not enough tokens");
       } else {
         theta0           = tokenizer.nextTokenAsDouble() * deg2rad;
-        ktheta           = tokenizer.nextTokenAsDouble();
+        ktheta           = tokenizer.nextTokenAsDouble() * kScale;
         RealType sigma   = tokenizer.nextTokenAsDouble();
         RealType epsilon = tokenizer.nextTokenAsDouble();
         int nRep         = tokenizer.nextTokenAsInt();

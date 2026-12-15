@@ -59,6 +59,8 @@ namespace OpenMD {
     SDKBend(Atom* atom1, Atom* atom2, Atom* atom3, SDKBendType* bt);
     virtual ~SDKBend();
     virtual void calcForce(RealType& angle, bool doParticlePot);
+    /** Also hands the snapshot manager to the internal 1-3 bond. */
+    virtual void setSnapshotManager(SnapshotManager* sman);
 
   protected:
     virtual SDKBendType* getSDKBendType() {

@@ -60,6 +60,11 @@ namespace OpenMD {
     RealType sigma;
     RealType epsilon;
     bool isSoft;
+    /** Optional separate parameters for 1-4 (topological distance 3)
+     *  pairs, as in CHARMM/CGenFF.  Valid only if hasOneFour is true. */
+    RealType sigma14;
+    RealType epsilon14;
+    bool hasOneFour;
   };
   using LJAtypeData = SimpleTypeData<LJAtypeParameters>;
 
@@ -68,11 +73,19 @@ namespace OpenMD {
     LennardJonesAdapter(AtomType* AT) { at_ = AT; };
 
     void makeLennardJones(RealType sigma, RealType epsilon, bool isSoft);
+    void makeLennardJones(RealType sigma, RealType epsilon, bool isSoft,
+			  RealType sigma14, RealType epsilon14);
 
     bool isLennardJones();
     RealType getSigma();
     RealType getEpsilon();
     bool isSoft();
+    /** true if separate 1-4 parameters were given for this atom type */
+    bool hasOneFour();
+    /** 1-4 sigma; equal to getSigma() if no 1-4 parameters were given */
+    RealType getSigma14();
+    /** 1-4 epsilon; equal to getEpsilon() if no 1-4 parameters were given */
+    RealType getEpsilon14();
 
   private:
     AtomType* at_;

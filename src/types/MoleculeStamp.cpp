@@ -386,7 +386,7 @@ namespace OpenMD {
         if (b == c) continue;
 
         std::tuple<int, int, int> newBend {c, a, b};
-        auto [first, second, third] = newBend;
+        auto& [first, second, third] = newBend;
         if (first > third) { std::swap(first, third); }
 
         if (allBends.find(newBend) == allBends.end()) {
@@ -403,7 +403,7 @@ namespace OpenMD {
         if (a == c) continue;
 
         std::tuple<int, int, int> newBend {a, b, c};
-        auto [first, second, third] = newBend;
+        auto& [first, second, third] = newBend;
         if (first > third) { std::swap(first, third); }
 
         if (allBends.find(newBend) == allBends.end()) {

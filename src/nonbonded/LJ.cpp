@@ -74,6 +74,25 @@ namespace OpenMD {
     else
       return 0.5 * (sigma1 + sigma2);
   }
+  
+  // 1-4 parameters are mixed with the same rules as the ordinary ones.  A
+  // type without separate 1-4 parameters contributes its ordinary values
+  // (the CHARMM convention).
+  RealType LJ::getSigma14(AtomType* atomType1, AtomType* atomType2) {
+    LennardJonesAdapter lja1 = LennardJonesAdapter(atomType1);
+    LennardJonesAdapter lja2 = LennardJonesAdapter(atomType2);
+    RealType sigma1          = lja1.getSigma14();
+    RealType sigma2          = lja2.getSigma14();
+
+    ForceFieldOptions& fopts = forceField_->getForceFieldOptions();
+    string DistanceMix       = fopts.getDistanceMixingRule();
+    toUpper(DistanceMix);
+
+    if (DistanceMix == "GEOMETRIC")
+      return sqrt(sigma1 * sigma2);
+    else
+      return 0.5 * (sigma1 + sigma2);
+  }
 
   RealType LJ::getEpsilon(AtomType* atomType1, AtomType* atomType2) {
     LennardJonesAdapter lja1 = LennardJonesAdapter(atomType1);
@@ -82,6 +101,12 @@ namespace OpenMD {
     RealType epsilon1 = lja1.getEpsilon();
     RealType epsilon2 = lja2.getEpsilon();
     return sqrt(epsilon1 * epsilon2);
+  }
+
+  RealType LJ::getEpsilon14(AtomType* atomType1, AtomType* atomType2) {
+    LennardJonesAdapter lja1 = LennardJonesAdapter(atomType1);
+    LennardJonesAdapter lja2 = LennardJonesAdapter(atomType2);
+    return sqrt(lja1.getEpsilon14() * lja2.getEpsilon14());
   }
 
   void LJ::initialize() {
@@ -112,7 +137,6 @@ namespace OpenMD {
     for (nbt = nbiTypes->beginType(j); nbt != NULL;
          nbt = nbiTypes->nextType(j)) {
       if (nbt->isLennardJones()) {
-        keys          = nbiTypes->getKeys(j);
         keys          = nbiTypes->getKeys(j);
         AtomType* at1 = forceField_->getAtomType(keys[0]);
         if (at1 == NULL) {
@@ -184,6 +208,20 @@ namespace OpenMD {
       painCave.isFatal  = 1;
       simError();
     }
+    
+    LennardJonesAdapter ljaThis = LennardJonesAdapter(atomType);
+    if (ljaThis.hasOneFour()) {
+      RealType s14 = getSigma14(atomType, atomType);
+      if (fabs(s14) < std::numeric_limits<RealType>::epsilon()) {
+        snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                 "Lennard-Jones atom %s was defined with a 1-4 sigma value "
+                 "(%f)\n\tthat was too close to zero.",
+                 atomType->getName().c_str(), s14);
+        painCave.severity = OPENMD_ERROR;
+        painCave.isFatal  = 1;
+        simError();
+      }
+    }
 
     LJtids[atid] = ljtid;
     MixingMap[ljtid].resize(nLJ_);
@@ -199,6 +237,17 @@ namespace OpenMD {
       mixer.sigma         = getSigma(atomType, atype2);
       mixer.epsilon       = getEpsilon(atomType, atype2);
       mixer.sigmai        = 1.0 / mixer.sigma;
+      LennardJonesAdapter ljaOther = LennardJonesAdapter(atype2);
+      mixer.hasOneFour = ljaThis.hasOneFour() || ljaOther.hasOneFour();
+      if (mixer.hasOneFour) {
+        mixer.sigma14   = getSigma14(atomType, atype2);
+        mixer.epsilon14 = getEpsilon14(atomType, atype2);
+      } else {
+        mixer.sigma14   = mixer.sigma;
+        mixer.epsilon14 = mixer.epsilon;
+      }
+      mixer.sigma14i      = 1.0 / mixer.sigma14;      
+      
       mixer.explicitlySet = false;
       MixingMap[ljtid2].resize(nLJ_);
 
@@ -213,6 +262,12 @@ namespace OpenMD {
     mixer.sigma         = sigma;
     mixer.epsilon       = epsilon;
     mixer.sigmai        = 1.0 / mixer.sigma;
+    // An explicit (NonBondedInteractions) override applies to every
+    // topological separation, 1-4 pairs included.
+    mixer.sigma14       = sigma;
+    mixer.epsilon14     = epsilon;
+    mixer.sigma14i      = mixer.sigmai;
+    mixer.hasOneFour    = false;
     mixer.explicitlySet = true;
 
     int atid1 = atype1->getIdent();
@@ -255,12 +310,18 @@ namespace OpenMD {
 
   void LJ::calcForce(InteractionData& idat) {
     if (!initialized_) initialize();
-
+    
     LJInteractionData& mixer =
-        MixingMap[LJtids[idat.atid1]][LJtids[idat.atid2]];
+      MixingMap[LJtids[idat.atid1]][LJtids[idat.atid2]];
 
     RealType sigmai  = mixer.sigmai;
     RealType epsilon = mixer.epsilon;
+
+    // topoDist == 3 marks 1-4 pairs (see ForceMatrixDecomposition::getTopologicalDistance):
+    if (mixer.hasOneFour && idat.topoDist == 3) {
+      sigmai  = mixer.sigma14i;
+      epsilon = mixer.epsilon14;
+    }
 
     RealType ros;
     RealType rcos;

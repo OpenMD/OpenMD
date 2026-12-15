@@ -1,30 +1,29 @@
 // OpenMD force field file for GAFF2
-// Generated 2026-12-10 by gaff2dat2frc.py from the gaff2.dat in AmberTools26
+// Generated 2026-12-15 by gaff2dat2frc.py from the gaff2.dat in AmberTools26
 // downloaded from https://ambermd.org
 
 // Source: AMBER General Force Field for organic molecules (Version 2.2.30, Oct 2025)
 //
 // Conversion notes
 // 1) LJ: R* and epsilon in the dat file -> sigma = 2 R* 2^(-1/6) and epsilon.
-//    Types listed on equivalence lines share the first type's LJ; R* = 0 is
-//    written as sigma ~ 0.0002 (zero-epsilon hydrogens).
-// 2) AtomTypes carry default charge 0; charges come from charge overrides in
-//    molecule files.
+//    Types listed on equivalence lines share the first type's LJ.
+// 2) AtomTypes carry default charge 0; charges come from molecule files.
 // 3) Every AtomType has its element as base type (no fallback to a
 //    related GAFF type), so OpenMD's exact-then-wildcard torsion lookup
 //    follows the same precedence as AMBER.
 // 4) TORSIONS - IDIVF.  In gaff2.dat each torsion line is
 //        a-b-c-d  IDIVF  PK  PHASE  PN
 //    with energy  (PK/IDIVF) * (1 + cos(PN*phi - PHASE)).  IDIVF is "the
-//    factor by which the torsional barrier is divided" (See:
+//    factor by which the torsional barrier is divided" (AMBER file
+//    formats, "Force field parameter file specification",
 //    https://ambermd.org/FileFormats.php).
 //    IDIVF != 1 is mostly used with wildcard entries X-b-c-X (PK is the
 //    total barrier about the b-c bond; IDIVF the number of dihedrals
 //    expected to share it) but also appears on explicit four-type entries
 //    in gaff2.dat 2.2.30.  The Kchi values in TorsionTypes below are
 //    ALREADY PK/IDIVF; lines where this matters are annotated "IDIVF=n".
-//    (Note that an earlier version gaff2.frc wrote PK and ignored IDIVF,
-//    making these torsions IDIVF times too strong.)
+//    (Note that an earlier version of OpenMD's gaff2.frc wrote PK and
+//    ignored IDIVF, making these torsions IDIVF times too strong.)
 // 5) Multi-line AMBER torsions (negative PN continuation) are combined
 //    into one Charmm line.
 // 6) INVERSIONS: AMBER lists the central atom third; OpenMD lists it first.
@@ -35,7 +34,7 @@
 // 8) Bonds/bends: V = K x^2 in AMBER; Bond/BendForceConstantScaling 2.0
 //    gives OpenMD's 1/2 k x^2 the same energy.
 // 9) 1-4 scaling: vdW 1/SCNB = 0.5, electrostatic 1/SCEE = 0.833333.
-//
+
 
 begin Options
 	Name                        Gaff2

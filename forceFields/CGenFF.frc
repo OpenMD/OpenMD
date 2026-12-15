@@ -21,6 +21,7 @@ C	12.011
 N	14.007
 O	15.9994
 F	18.998
+Al	26.98154
 P	30.9738
 S	32.06
 Cl	35.453
@@ -165,6 +166,7 @@ FGA2	F		# aliphatic fluorine, difluoro
 FGA3	F		# aliphatic fluorine, trifluoro
 FGP1	F		# anionic F, for ALF4 AlF4-
 FGR1	F		# aromatic flourine
+ALG1	Al		# Aluminum, for ALF4, AlF4-
 PG0	P		# neutral phosphate
 PG1	P		# phosphate -1
 PG2	P		# phosphate -2
@@ -323,6 +325,7 @@ FGA2	0.0
 FGA3	0.0
 FGP1	0.0
 FGR1	0.0
+ALG1	0.0
 PG0	0.0
 PG1	0.0
 PG2	0.0
@@ -345,7 +348,7 @@ IGR1	0.0
 end ChargeAtomTypes
 
 begin LennardJonesAtomTypes
-//name	epsilon(kcal/mol)	sigma(Angstroms)
+//name	epsilon(kcal/mol)	sigma(Angstroms)	[epsilon14	sigma14: 1-4 pairs only]
 HGA1	0.045	2.387609
 HGA2	0.035	2.387609
 HGA3	0.024	2.387609
@@ -406,29 +409,29 @@ CG2RC7	0.099	3.314143
 CG3AM0	0.07	3.510141
 CG3AM1	0.078	3.527959
 CG3AM2	0.08	3.545777
-CG3C31	0.056	3.581413
-CG3C41	0.065	3.599231
-CG3C50	0.036	3.581413
-CG3C51	0.036	3.581413
-CG3C52	0.06	3.599231
-CG3C53	0.035	3.875409
-CG3C54	0.059	3.893227
-CG3RC1	0.032	3.563595
+CG3C31	0.056	3.581413	0.01	3.385415
+CG3C41	0.065	3.599231	0.01	3.385415
+CG3C50	0.036	3.581413	0.01	3.385415
+CG3C51	0.036	3.581413	0.01	3.385415
+CG3C52	0.06	3.599231	0.01	3.385415
+CG3C53	0.035	3.875409	0.01	3.385415
+CG3C54	0.059	3.893227	0.01	3.385415
+CG3RC1	0.032	3.563595	0.01	3.385415
 CG25C1	0.068	3.723957
 CG25C2	0.068	3.723957
 CG251O	0.068	3.723957
 CG252O	0.068	3.723957
-CG301	0.032	3.563595
+CG301	0.032	3.563595	0.01	3.385415
 CG302	0.02	4.098134
-CG311	0.032	3.563595
+CG311	0.032	3.563595	0.01	3.385415
 CG312	0.042	3.652685
-CG314	0.031	3.857591
-CG321	0.056	3.581413
+CG314	0.031	3.857591	0.01	3.385415
+CG321	0.056	3.581413	0.01	3.385415
 CG322	0.06	3.385415
 CG323	0.11	3.919954
-CG324	0.055	3.875409
-CG331	0.078	3.652685
-CG334	0.077	3.946681
+CG324	0.055	3.875409	0.01	3.385415
+CG331	0.078	3.652685	0.01	3.385415
+CG334	0.077	3.946681	0.01	3.385415
 NG1T1	0.18	3.189417
 NG2D1	0.2	3.296325
 NG2O1	0.2	3.296325
@@ -444,8 +447,8 @@ NG2R61	0.2	3.296325
 NG2R62	0.05	3.670503
 NG2R67	0.2	3.296325
 NG2RC0	0.2	3.296325
-NG2S0	0.2	3.296325
-NG2S1	0.2	3.296325
+NG2S0	0.2	3.296325	0.0001	3.296325
+NG2S1	0.2	3.296325	0.2	2.761786
 NG2S2	0.2	3.296325
 NG2S3	0.2	3.296325
 NG3C51	0.2	3.296325
@@ -458,9 +461,9 @@ NG301	0.035	3.563595
 NG311	0.045	3.563595
 NG321	0.06	3.545777
 NG331	0.07	3.527959
-OG2D1	0.12	3.029056
+OG2D1	0.12	3.029056	0.12	2.494516
 OG2D2	0.12	3.029056
-OG2D3	0.05	3.029056
+OG2D3	0.05	3.029056	0.12	2.494516
 OG2D4	0.12	3.029056
 OG2D5	0.165	3.014801
 OG2N1	0.12	3.029056
@@ -481,6 +484,7 @@ FGA2	0.105	2.90433
 FGA3	0.097	2.850876
 FGP1	0.097	2.850876
 FGR1	0.12	3.029056
+ALG1	0.65	3.563595
 PG0	0.585	3.830864
 PG1	0.585	3.830864
 PG2	0.585	3.830864
@@ -504,6 +508,7 @@ end LennardJonesAtomTypes
 
 begin BondTypes
 //Atom1	Atom2	Harmonic	b0 (A)	K (kcal/mol/A^2; V=K(r-b0)^2)
+ALG1	FGP1	Harmonic	1.726	205.0	# aluminum tetrafluoride, ALF4, w/UB
 BRGA1	CG321	Harmonic	1.966	160.0	# BRET
 BRGA2	CG311	Harmonic	1.956	140.0	# DBRE
 BRGA3	CG301	Harmonic	1.954	120.0	# TBRE
@@ -999,7 +1004,8 @@ end BondTypes
 
 begin BendTypes
 //Atom1	Atom2	Atom3	Harmonic	theta0 (deg)	K (kcal/mol/rad^2; V=K(theta-theta0)^2)
-//  or  UreyBradley theta0 ktheta s0 kub  (OpenMD V=1/2 k x^2: values written already doubled)
+//  or  UreyBradley theta0 ktheta s0 kub  (ktheta and kub are written as K in V=K x^2;
+//      Bend/BondForceConstantScaling is applied to them on reading)
 BRGA1	CG321	CG331	Harmonic	111.0	71.0	# BRET
 BRGA1	CG321	HGA2	Harmonic	106.0	36.0	# BRET
 BRGA2	CG311	BRGA2	Harmonic	110.0	95.0	# DBRE
@@ -1106,9 +1112,9 @@ CG2DC1	CG2DC2	HGR52	Harmonic	120.4	42.0	# RETINOL SCH3, Schiff's base, protonate
 CG2DC1	CG2DC2	NG2P1	Harmonic	125.6	40.0	# RETINOL SCH3, Schiff's base, protonated
 CG2DC1	CG2DC3	HGA5	Harmonic	120.5	45.0	# RETINOL 13DB, 1,3-Butadiene
 CG2DC1	CG2O1	NG2S1	Harmonic	116.5	80.0	# RETINOL CROT
-CG2DC1	CG2O1	NG2S2	UreyBradley	113.0	170.0	2.46	160.0	# NICH; Kenno: reverted to nad/ppi, jjp1/adm jr. 7/95
+CG2DC1	CG2O1	NG2S2	UreyBradley	113.0	85.0	2.46	80.0	# NICH; Kenno: reverted to nad/ppi, jjp1/adm jr. 7/95
 CG2DC1	CG2O1	OG2D1	Harmonic	122.5	80.0	# RETINOL CROT
-CG2DC1	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# RETINOL PRAC
+CG2DC1	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# RETINOL PRAC
 CG2DC1	CG2O4	HGR52	Harmonic	116.0	15.0	# RETINOL PRAL only angle modified
 CG2DC1	CG2O4	OG2D1	Harmonic	126.0	75.0	# RETINOL PRAL only angle modified
 CG2DC1	CG2O5	CG331	Harmonic	116.0	35.0	# BEON, butenone; from PHMK, phenyl methyl ketone; kevo
@@ -1144,9 +1150,9 @@ CG2DC2	CG2DC2	CG331	Harmonic	123.5	48.0	# RETINOL BTE2, 2-butene
 CG2DC2	CG2DC2	HGA4	Harmonic	119.0	42.0	# RETINOL BTE2, 2-butene
 CG2DC2	CG2DC3	HGA5	Harmonic	120.5	45.0	# RETINOL 13DB, 1,3-Butadiene
 CG2DC2	CG2O1	NG2S1	Harmonic	116.5	80.0	# RETINOL CROT
-CG2DC2	CG2O1	NG2S2	UreyBradley	113.0	170.0	2.46	160.0	# NICH; Kenno: reverted to nad/ppi, jjp1/adm jr. 7/95
+CG2DC2	CG2O1	NG2S2	UreyBradley	113.0	85.0	2.46	80.0	# NICH; Kenno: reverted to nad/ppi, jjp1/adm jr. 7/95
 CG2DC2	CG2O1	OG2D1	Harmonic	122.5	80.0	# RETINOL CROT
-CG2DC2	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# RETINOL PRAC
+CG2DC2	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# RETINOL PRAC
 CG2DC2	CG2O4	HGR52	Harmonic	116.0	15.0	# RETINOL PRAL only angle modified
 CG2DC2	CG2O4	OG2D1	Harmonic	126.0	75.0	# RETINOL PRAL only angle modified
 CG2DC2	CG2O5	CG331	Harmonic	116.0	35.0	# BEON, butenone; from PHMK, phenyl methyl ketone; kevo
@@ -1162,13 +1168,13 @@ CG2DC2	CG331	HGA3	Harmonic	111.5	42.0	# RETINOL BTE2, 2-butene
 CG2DC2	NG2D1	NG2S1	Harmonic	115.0	100.0	# HDZ2, hydrazone model cmpd
 CG2DC2	NG2P1	CG334	Harmonic	123.6	67.0	# RETINOL SCH2, Schiff's base, protonated
 CG2DC2	NG2P1	HGP2	Harmonic	118.8	38.0	# RETINOL SCH2, Schiff's base, protonated
-CG2DC3	CG2DC1	CG2O3	UreyBradley	119.0	80.0	2.5267	70.0	# RETINOL PRAC
+CG2DC3	CG2DC1	CG2O3	UreyBradley	119.0	40.0	2.5267	35.0	# RETINOL PRAC
 CG2DC3	CG2DC1	CG2O4	Harmonic	120.0	60.0	# RETINOL PRAL unmodified
 CG2DC3	CG2DC1	CG2O5	Harmonic	118.6	35.0	# BEON, butenone, kevo
 CG2DC3	CG2DC1	CG2R61	Harmonic	122.0	29.0	# STYR, styrene, xxwy & oashi
 CG2DC3	CG2DC1	CG331	Harmonic	123.5	48.0	# RETINOL DMB1, 2-methyl-1,3-butadiene
 CG2DC3	CG2DC1	HGA4	Harmonic	118.0	42.0	# RETINOL 13DB, 1,3-Butadiene
-CG2DC3	CG2DC2	CG2O3	UreyBradley	119.0	80.0	2.5267	70.0	# RETINOL PRAC
+CG2DC3	CG2DC2	CG2O3	UreyBradley	119.0	40.0	2.5267	35.0	# RETINOL PRAC
 CG2DC3	CG2DC2	CG2O4	Harmonic	120.0	60.0	# RETINOL PRAL unmodified
 CG2DC3	CG2DC2	CG2O5	Harmonic	118.6	35.0	# BEON, butenone, kevo
 CG2DC3	CG2DC2	CG2R61	Harmonic	122.0	29.0	# STYR, styrene, xxwy & oashi
@@ -1193,7 +1199,7 @@ CG2N1	NG311	CG331	Harmonic	106.0	43.0	# MGU2, methylguanidine2
 CG2N1	NG311	HGPAM1	Harmonic	106.0	45.0	# MGU2, methylguanidine2 Kenno: 104 -> 106
 CG2N1	NG321	HGPAM2	Harmonic	108.0	55.0	# MGU1, methylguanidine
 CG2N2	CG2R61	CG2R61	Harmonic	120.0	25.0	# BAMI, benzamidinium, mp2 molvib, pram
-CG2N2	CG331	HGA3	UreyBradley	109.5	66.0	2.13	60.0	# AMDN, amidinium, mp2 geom, pram
+CG2N2	CG331	HGA3	UreyBradley	109.5	33.0	2.13	30.0	# AMDN, amidinium, mp2 geom, pram
 CG2N2	NG2P1	HGP2	Harmonic	120.0	40.0	# AMDN, amidinium; BAMI, benzamidinium; mp2 molvib; pram
 CG2O1	CG2DC1	CG321	Harmonic	123.5	65.0	# NICH; Kenno: nadh/ppi, jjp1/adm jr. 7/95 says 125.0 124.2 but that's unlikely ==> re-optimize
 CG2O1	CG2DC1	HGA4	Harmonic	119.5	52.0	# RETINOL CROT
@@ -1222,11 +1228,11 @@ CG2O1	CG321	CG311	Harmonic	108.0	52.0	# PROT adm jr. 4/05/91, for asn,asp,gln,gl
 CG2O1	CG321	CG314	Harmonic	108.0	52.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
 CG2O1	CG321	CG321	Harmonic	108.0	52.0	# PROT adm jr. 5/02/91, acetic acid pure solvent
 CG2O1	CG321	CG331	Harmonic	108.0	52.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
-CG2O1	CG321	HGA2	UreyBradley	109.5	66.0	2.163	60.0	# PROT alanine dipeptide, 5/09/91
+CG2O1	CG321	HGA2	UreyBradley	109.5	33.0	2.163	30.0	# PROT alanine dipeptide, 5/09/91
 CG2O1	CG321	NG2S1	Harmonic	107.0	50.0	# PROT Alanine Dipeptide ab initio calc's (LK)
-CG2O1	CG324	HGA2	UreyBradley	109.5	66.0	2.163	60.0	# PROT alanine dipeptide, 5/09/91
+CG2O1	CG324	HGA2	UreyBradley	109.5	33.0	2.163	30.0	# PROT alanine dipeptide, 5/09/91
 CG2O1	CG324	NG3P3	Harmonic	110.0	43.7	# PROT alanine (JCS)
-CG2O1	CG331	HGA3	UreyBradley	109.5	66.0	2.163	60.0	# PROT alanine dipeptide, 5/09/91
+CG2O1	CG331	HGA3	UreyBradley	109.5	33.0	2.163	30.0	# PROT alanine dipeptide, 5/09/91
 CG2O1	NG2S0	CG3C51	Harmonic	117.0	60.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG2O1	NG2S0	CG3C52	Harmonic	117.0	60.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG2O1	NG2S0	CG331	Harmonic	119.5	42.0	# DMF, Dimethylformamide, xxwy
@@ -1247,14 +1253,14 @@ CG2O2	CG321	CG311	Harmonic	108.0	52.0	# PROT adm jr. 5/02/91, acetic acid pure s
 CG2O2	CG321	CG314	Harmonic	108.0	52.0	# PROT adm jr. 5/02/91, acetic acid pure solvent
 CG2O2	CG321	CG321	Harmonic	108.0	52.0	# LIPID alkane
 CG2O2	CG321	CG331	Harmonic	108.0	52.0	# LIPID alkane
-CG2O2	CG321	HGA2	UreyBradley	109.5	66.0	2.163	60.0	# PROT adm jr. 5/02/91, acetic acid pure solvent
+CG2O2	CG321	HGA2	UreyBradley	109.5	33.0	2.163	30.0	# PROT adm jr. 5/02/91, acetic acid pure solvent
 CG2O2	CG321	NG2S1	Harmonic	107.0	50.0	# PROT adm jr. 5/02/91, acetic acid pure solvent
 CG2O2	CG321	NG321	Harmonic	110.0	43.7	# PROT adm jr. 5/02/91, acetic acid pure solvent
-CG2O2	CG331	HGA3	UreyBradley	109.5	66.0	2.163	60.0	# PROT adm jr. 5/02/91, acetic acid pure solvent
-CG2O2	OG302	CG301	UreyBradley	109.6	80.0	2.2651	60.0	# AMGT, Alpha Methyl Gamma Tert Butyl Glu Acid CDCA Amide, cacha
-CG2O2	OG302	CG311	UreyBradley	109.6	80.0	2.2651	60.0	# LIPID methyl acetate
-CG2O2	OG302	CG321	UreyBradley	109.6	80.0	2.2651	60.0	# LIPID methyl acetate
-CG2O2	OG302	CG331	UreyBradley	109.6	80.0	2.2651	60.0	# LIPID methyl acetate
+CG2O2	CG331	HGA3	UreyBradley	109.5	33.0	2.163	30.0	# PROT adm jr. 5/02/91, acetic acid pure solvent
+CG2O2	OG302	CG301	UreyBradley	109.6	40.0	2.2651	30.0	# AMGT, Alpha Methyl Gamma Tert Butyl Glu Acid CDCA Amide, cacha
+CG2O2	OG302	CG311	UreyBradley	109.6	40.0	2.2651	30.0	# LIPID methyl acetate
+CG2O2	OG302	CG321	UreyBradley	109.6	40.0	2.2651	30.0	# LIPID methyl acetate
+CG2O2	OG302	CG331	UreyBradley	109.6	40.0	2.2651	30.0	# LIPID methyl acetate
 CG2O2	OG311	HGP1	Harmonic	115.0	55.0	# PROT adm jr. 5/02/91, acetic acid pure solvent
 CG2O3	CG2DC1	HGA4	Harmonic	119.5	52.0	# RETINOL PRAC
 CG2O3	CG2DC2	HGA4	Harmonic	119.5	52.0	# RETINOL PRAC
@@ -1288,18 +1294,18 @@ CG2O3	CG321	CG314	Harmonic	108.0	52.0	# PROT adm jr. 4/05/91, for asn,asp,gln,gl
 CG2O3	CG321	CG321	Harmonic	108.0	52.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
 CG2O3	CG321	CG331	Harmonic	108.0	52.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
 CG2O3	CG321	HGA1	Harmonic	109.5	50.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
-CG2O3	CG321	HGA2	UreyBradley	109.5	66.0	2.163	60.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
+CG2O3	CG321	HGA2	UreyBradley	109.5	33.0	2.163	30.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
 CG2O3	CG321	NG2S1	Harmonic	107.0	50.0	# PROT adm jr. 5/20/92, for asn,asp,gln,glu and cters
-CG2O3	CG324	HGA2	UreyBradley	109.5	66.0	2.163	60.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
+CG2O3	CG324	HGA2	UreyBradley	109.5	33.0	2.163	30.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
 CG2O3	CG324	NG3P3	Harmonic	110.0	43.7	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
-CG2O3	CG331	HGA3	UreyBradley	109.5	66.0	2.163	60.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
+CG2O3	CG331	HGA3	UreyBradley	109.5	33.0	2.163	30.0	# PROT adm jr. 4/05/91, for asn,asp,gln,glu and cters
 CG2O4	CG2DC1	HGA4	Harmonic	122.0	32.0	# RETINOL RTAL unmodified
 CG2O4	CG2DC2	HGA4	Harmonic	122.0	32.0	# RETINOL RTAL unmodified
 CG2O4	CG2R61	CG2R61	Harmonic	119.8	45.0	# ALDEHYDE benzaldehyde unmodified
 CG2O4	CG321	CG331	Harmonic	113.8	60.0	# ALDEHYDE propionaldehyde unmodified
 CG2O4	CG321	CLGA1	Harmonic	111.82	65.0	# ALDEHYDE chloroacetaldehyde unmodified
-CG2O4	CG321	HGA2	UreyBradley	109.5	66.0	2.163	60.0	# PALD, propionaldehyde from PROT adm jr. 5/02/91, acetic acid pure solvent. Consistent with adm 11/08
-CG2O4	CG331	HGA3	UreyBradley	109.5	66.0	2.163	60.0	# AALD, acetaldehyde from PROT adm jr. 5/02/91, acetic acid pure solvent consistent with adm 11/08
+CG2O4	CG321	HGA2	UreyBradley	109.5	33.0	2.163	30.0	# PALD, propionaldehyde from PROT adm jr. 5/02/91, acetic acid pure solvent. Consistent with adm 11/08
+CG2O4	CG331	HGA3	UreyBradley	109.5	33.0	2.163	30.0	# AALD, acetaldehyde from PROT adm jr. 5/02/91, acetic acid pure solvent consistent with adm 11/08
 CG2O5	CG2DC1	HGA4	Harmonic	123.4	32.0	# BEON, butenone, kevo
 CG2O5	CG2DC2	HGA4	Harmonic	123.4	32.0	# BEON, butenone, kevo
 CG2O5	CG2O3	OG2D2	Harmonic	116.0	95.0	# BIPHENYL ANALOGS unmodified, peml
@@ -1324,14 +1330,14 @@ CG2R51	CG2R51	CG2R51	Harmonic	107.2	90.0	# PYRL, pyrrole
 CG2R51	CG2R51	CG2R52	Harmonic	106.0	90.0	# PYRZ, pyrazole
 CG2R51	CG2R51	CG2R53	Harmonic	116.5	100.0	# B2FO, 5H-furan-2-one, ctsai
 CG2R51	CG2R51	CG2R57	Harmonic	107.2	90.0	# 13BPO, 1,3-bipyrrole; from CG2R51 CG2R51 CG2R51; lf
-CG2R51	CG2R51	CG2RC0	UreyBradley	105.7	170.0	2.261	50.0	# adm,dec06(106.4) INDO/TRP
+CG2R51	CG2R51	CG2RC0	UreyBradley	105.7	85.0	2.261	25.0	# adm,dec06(106.4) INDO/TRP
 CG2R51	CG2R51	CG2RC7	Harmonic	106.9	70.0	# AZUL, Azulene, kevo
 CG2R51	CG2R51	CG3C52	Harmonic	109.0	115.0	# 2PRP, 2-pyrroline.H+; 2PRL, 2-pyrroline, kevo
 CG2R51	CG2R51	CG3C54	Harmonic	109.0	115.0	# 3PRP, 3-pyrroline.H+; 2HPP, 2H-pyrrole.H+, kevo
 CG2R51	CG2R51	CG321	Harmonic	130.0	45.8	# PROT his, ADM JR., 7/22/89, FC=>CT2CA CA,BA=> CRYSTALS
 CG2R51	CG2R51	CG331	Harmonic	130.0	45.8	# PROT his, ADM JR., 7/22/89, FC=>CT2CA CA,BA=> CRYSTALS
-CG2R51	CG2R51	HGR51	UreyBradley	126.4	64.0	2.173	50.0	# INDO/TRP
-CG2R51	CG2R51	HGR52	UreyBradley	130.0	44.0	2.215	30.0	# PROT adm jr., 6/27/90, his
+CG2R51	CG2R51	HGR51	UreyBradley	126.4	32.0	2.173	25.0	# INDO/TRP
+CG2R51	CG2R51	HGR52	UreyBradley	130.0	22.0	2.215	15.0	# PROT adm jr., 6/27/90, his
 CG2R51	CG2R51	NG2R50	Harmonic	110.0	130.0	# PROT his, ADM JR., 7/20/89
 CG2R51	CG2R51	NG2R51	Harmonic	106.0	130.0	# adm,dec06 110.6, PROT his, ADM JR., 7/20/89
 CG2R51	CG2R51	NG2R52	Harmonic	108.0	145.0	# PROT his, ADM JR., 7/20/89
@@ -1381,10 +1387,10 @@ CG2R51	NG2R51	CG2R53	Harmonic	107.5	130.0	# PROT his, adm jr., 6/27/90
 CG2R51	NG2R51	CG2RC0	Harmonic	110.0	85.0	# adm,dec06(112.0)INDO/TRP
 CG2R51	NG2R51	CG3C51	Harmonic	126.0	130.0	# NA
 CG2R51	NG2R51	CG321	Harmonic	127.1	70.0	# ETRZ, 1-Ethyl-1,2,3-trizaole, kevo
-CG2R51	NG2R51	HGP1	UreyBradley	125.5	60.0	2.15	40.0	# PROT his, adm jr., 6/27/90
+CG2R51	NG2R51	HGP1	UreyBradley	125.5	30.0	2.15	20.0	# PROT his, adm jr., 6/27/90
 CG2R51	NG2R51	NG2R50	Harmonic	115.0	160.0	# PYRZ, pyrazole
 CG2R51	NG2R52	CG2R53	Harmonic	108.0	145.0	# PROT his, ADM JR., 7/20/89
-CG2R51	NG2R52	HGP2	UreyBradley	124.9	50.0	2.13	30.0	# PROT his, adm jr., 6/27/90
+CG2R51	NG2R52	HGP2	UreyBradley	124.9	25.0	2.13	15.0	# PROT his, adm jr., 6/27/90
 CG2R51	NG2R57	CG2R51	Harmonic	109.0	100.0	# 13BPO, 1,3-bipyrrole; from CG2R51 NG2R51 CG2R51; lf
 CG2R51	NG2R57	CG2R57	Harmonic	125.5	42.0	# 13BPO, 1,3-bipyrrole, lf
 CG2R51	NG2R57	NG2R57	Harmonic	125.5	54.0	# 11BPO, 1,1-bipyrrole, lf
@@ -1442,10 +1448,10 @@ CG2R53	NG2R51	CG2RC0	Harmonic	107.2	100.0	# NA Gua 5R)
 CG2R53	NG2R51	CG3C51	Harmonic	126.3	45.0	# NA G
 CG2R53	NG2R51	CG3RC1	Harmonic	127.6	45.0	# CARBOCY carbocyclic sugars
 CG2R53	NG2R51	CG331	Harmonic	127.8	70.0	# NA 9-M-A, adm jr.
-CG2R53	NG2R51	HGP1	UreyBradley	127.0	60.0	2.14	40.0	# PROT his, adm jr., 6/27/90
+CG2R53	NG2R51	HGP1	UreyBradley	127.0	30.0	2.14	20.0	# PROT his, adm jr., 6/27/90
 CG2R53	NG2R51	NG2R50	Harmonic	114.0	130.0	# TRZ4, triazole124, xxwy
 CG2R53	NG2R52	CG3C54	Harmonic	108.0	140.0	# 2IMP, 2-imidazoline.H+ 1,1a, kevo
-CG2R53	NG2R52	HGP2	UreyBradley	127.1	50.0	2.09	30.0	# PROT his, adm jr., 6/27/90
+CG2R53	NG2R52	HGP2	UreyBradley	127.1	25.0	2.09	15.0	# PROT his, adm jr., 6/27/90
 CG2R53	NG2R53	CG2R53	Harmonic	120.5	55.0	# MRDN, methylidene rhodanine, kevo & xxwy
 CG2R53	NG2R53	CG3C52	Harmonic	111.0	75.0	# 2PDO, 2-pyrrolidinone C5-N1-C2 v, kevo
 CG2R53	NG2R53	CG311	Harmonic	120.0	50.0	# drug design project, xxwy
@@ -1455,8 +1461,8 @@ CG2R53	NG3C51	HGP1	Harmonic	115.6	43.0	# ~ 117.7 ! 112.5 ! 30 116.5 2IMI, 2-imid
 CG2R53	OG2R50	NG2R50	Harmonic	109.3	165.0	# OXD4, oxadiazole124, xxwy
 CG2R53	OG3C51	CG3C52	Harmonic	107.1	90.0	# GBL, Gamma-butyrolactone, ctsai
 CG2R53	SG2R50	CG2RC0	Harmonic	97.0	110.0	# ZTHZ, benzothiazole, kevo
-CG2R57	CG2R51	HGR51	UreyBradley	126.4	64.0	2.173	50.0	# 13BPO, 1,3-bipyrrole; from CG2R51 CG2R51 HGR51; lf
-CG2R57	CG2R51	HGR52	UreyBradley	130.0	44.0	2.215	30.0	# 13BPO, 1,3-bipyrrole; from CG2R51 CG2R51 HGR52; lf
+CG2R57	CG2R51	HGR51	UreyBradley	126.4	32.0	2.173	25.0	# 13BPO, 1,3-bipyrrole; from CG2R51 CG2R51 HGR51; lf
+CG2R57	CG2R51	HGR52	UreyBradley	130.0	22.0	2.215	15.0	# 13BPO, 1,3-bipyrrole; from CG2R51 CG2R51 HGR52; lf
 CG2R57	CG2R51	NG2R51	Harmonic	106.0	130.0	# 13BPO, 1,3-bipyrrole; from CG2R51 CG2R51 NG2R51; lf
 CG2R61	CG1N1	NG1T1	Harmonic	180.0	40.0	# 3CYP, 3-Cyanopyridine (PYRIDINE pyr-CN), yin
 CG2R61	CG2DC1	HGA4	Harmonic	120.0	32.0	# HDZ1b, hydrazone model cmpd 1b; STYR, styrene; kevo, xxwy, oashi
@@ -1467,21 +1473,21 @@ CG2R61	CG2N2	NG2P1	Harmonic	118.5	80.0	# BAMI, benzamidinium, mp2 geom & movib, 
 CG2R61	CG2O1	NG2S1	Harmonic	116.5	80.0	# HDZ2, hydrazone model cmpd 2
 CG2R61	CG2O1	NG2S2	Harmonic	110.23	50.0	# 3NAP, nicotamide (PYRIDINE pyr-CONH2), yin
 CG2R61	CG2O1	OG2D1	Harmonic	121.0	30.0	# reverted to 3NAP, nicotamide. Kenno: compromise with NMA and HDZ2 ==> 124.5 --> 121.00
-CG2R61	CG2O2	OG2D1	UreyBradley	123.1	140.0	2.442	40.0	# ZOIC, benzoic acid, MBOA, methylbenzoate, jal
-CG2R61	CG2O2	OG302	UreyBradley	111.0	100.0	2.36	40.0	# MBOA, methylbenzoate (UB term has been adjusted), jal
-CG2R61	CG2O2	OG311	UreyBradley	113.9	80.0	2.37	60.0	# ZOIC, benzoic acid (UB term has been adjusted), jal
-CG2R61	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# 3CPY, pyridine-3-carboxylate (PYRIDINE nicotinic acid), yin
+CG2R61	CG2O2	OG2D1	UreyBradley	123.1	70.0	2.442	20.0	# ZOIC, benzoic acid, MBOA, methylbenzoate, jal
+CG2R61	CG2O2	OG302	UreyBradley	111.0	50.0	2.36	20.0	# MBOA, methylbenzoate (UB term has been adjusted), jal
+CG2R61	CG2O2	OG311	UreyBradley	113.9	40.0	2.37	30.0	# ZOIC, benzoic acid (UB term has been adjusted), jal
+CG2R61	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# 3CPY, pyridine-3-carboxylate (PYRIDINE nicotinic acid), yin
 CG2R61	CG2O4	HGR52	Harmonic	116.0	15.0	# ALDEHYDE benzaldehyde only angle unmodified
 CG2R61	CG2O4	OG2D1	Harmonic	126.0	75.0	# ALDEHYDE benzaldehyde only angle unmodified
 CG2R61	CG2O5	CG311	Harmonic	117.2	40.0	# BIPHENYLS BF6 C36, sum of equilibrium angles, kevo
 CG2R61	CG2O5	CG321	Harmonic	116.5	20.0	# PHEK, phenyl ethyl ketone; from 3ACP, 3-acetylpyridine; mcs
 CG2R61	CG2O5	CG331	Harmonic	116.5	60.0	# PHMK, phenyl methyl ketone, mcs
 CG2R61	CG2O5	OG2D3	Harmonic	121.3	70.0	# 3ACP, 3-acetylpyridine; BF6 BF7 C36 C37; PHMK, phenyl methyl ketone; verified by mcs
-CG2R61	CG2R61	CG2R61	UreyBradley	120.0	80.0	2.4162	70.0	# PROT JES 8/25/89
-CG2R61	CG2R61	CG2R62	UreyBradley	119.0	80.0	2.4162	70.0	# YTHY, 2,4(1H,3H)-quinazolinedione, isg
-CG2R61	CG2R61	CG2R63	UreyBradley	120.0	80.0	2.4162	70.0	# YTS2, 2,4(1H,3H)-quinazolinedithione, isg
-CG2R61	CG2R61	CG2R64	UreyBradley	115.5	80.0	2.4162	70.0	# 18NFD, 1,8-naphthyridine, erh
-CG2R61	CG2R61	CG2R66	UreyBradley	119.0	80.0	2.4162	70.0	# NAMODEL difluorotoluene
+CG2R61	CG2R61	CG2R61	UreyBradley	120.0	40.0	2.4162	35.0	# PROT JES 8/25/89
+CG2R61	CG2R61	CG2R62	UreyBradley	119.0	40.0	2.4162	35.0	# YTHY, 2,4(1H,3H)-quinazolinedione, isg
+CG2R61	CG2R61	CG2R63	UreyBradley	120.0	40.0	2.4162	35.0	# YTS2, 2,4(1H,3H)-quinazolinedithione, isg
+CG2R61	CG2R61	CG2R64	UreyBradley	115.5	40.0	2.4162	35.0	# 18NFD, 1,8-naphthyridine, erh
+CG2R61	CG2R61	CG2R66	UreyBradley	119.0	40.0	2.4162	35.0	# NAMODEL difluorotoluene
 CG2R61	CG2R61	CG2R67	Harmonic	120.0	40.0	# BIPHENYL ANALOGS, peml
 CG2R61	CG2R61	CG2RC0	Harmonic	120.0	50.0	# adm,dec06 113.20 ! INDO/TRP
 CG2R61	CG2R61	CG311	Harmonic	120.0	45.8	# modified by kevo for improved transferability
@@ -1490,15 +1496,15 @@ CG2R61	CG2R61	CG321	Harmonic	120.0	45.8	# EBEN, ethylbenzene, modified by kevo f
 CG2R61	CG2R61	CG324	Harmonic	120.0	45.8	# BPIP, N-Benzyl PIP, modified by kevo for improved transferability
 CG2R61	CG2R61	CG331	Harmonic	120.0	45.8	# TOLU, toluene, modified by kevo for improved transferability
 CG2R61	CG2R61	CLGR1	Harmonic	120.0	60.0	# CHLB, chlorobenzene
-CG2R61	CG2R61	HGR61	UreyBradley	120.0	60.0	2.1525	44.0	# PROT JES 8/25/89 benzene
-CG2R61	CG2R61	HGR62	UreyBradley	120.0	60.0	2.1525	44.0	# BROB, bromobenzene
+CG2R61	CG2R61	HGR61	UreyBradley	120.0	30.0	2.1525	22.0	# PROT JES 8/25/89 benzene
+CG2R61	CG2R61	HGR62	UreyBradley	120.0	30.0	2.1525	22.0	# BROB, bromobenzene
 CG2R61	CG2R61	IGR1	Harmonic	120.0	45.0	# IODB, iodobenzene
 CG2R61	CG2R61	NG2O1	Harmonic	120.0	20.0	# NITB, nitrobenzene
 CG2R61	CG2R61	NG2R60	Harmonic	124.0	20.0	# PYRIDINE pyridine, yin
 CG2R61	CG2R61	NG2R61	Harmonic	120.0	125.0	# YTS2, 2,4(1H,3H)-quinazolinedithione, isg
 CG2R61	CG2R61	NG2R62	Harmonic	124.0	20.0	# PYRD, pyridazine
 CG2R61	CG2R61	NG2RC0	Harmonic	121.4	100.0	# INDZ, indolizine, kevo
-CG2R61	CG2R61	NG2S1	UreyBradley	120.0	80.0	2.4162	70.0	# RESI PACP, FRET AND OTHERS
+CG2R61	CG2R61	NG2S1	UreyBradley	120.0	40.0	2.4162	35.0	# RESI PACP, FRET AND OTHERS
 CG2R61	CG2R61	NG2S3	Harmonic	121.0	60.0	# PYRIDINE aminopyridine, adm jr., 7/94
 CG2R61	CG2R61	NG3N1	Harmonic	122.0	48.0	# PHHZ, phenylhydrazine, ed
 CG2R61	CG2R61	NG311	Harmonic	120.0	40.0	# FEOZ, phenoxazine, erh
@@ -1520,8 +1526,8 @@ CG2R61	CG2R63	NG2R67	Harmonic	113.4	59.0	# 3PH24S, 2,3-dihydro-3-phenyl-2-thioxo
 CG2R61	CG2R63	SG2D1	Harmonic	125.1	38.0	# YTS2, 2,4(1H,3H)-quinazolinedithione, isg
 CG2R61	CG2R64	NG2R60	Harmonic	124.0	20.0	# 2AMP, 2-amino pyridine, from PYR1, pyridine, kevo
 CG2R61	CG2R64	NG2R62	Harmonic	128.0	20.0	# 18NFD, 1,8-naphthyridine, erh
-CG2R61	CG2R64	NG2S1	UreyBradley	120.0	80.0	2.4162	70.0	# 2AMP, 2-Amino pyridine, from PACP, p-acetamide-phenol, kevo
-CG2R61	CG2R66	CG2R61	UreyBradley	122.5	80.0	2.4162	70.0	# NAMODEL difluorotoluene
+CG2R61	CG2R64	NG2S1	UreyBradley	120.0	40.0	2.4162	35.0	# 2AMP, 2-Amino pyridine, from PACP, p-acetamide-phenol, kevo
+CG2R61	CG2R66	CG2R61	UreyBradley	122.5	40.0	2.4162	35.0	# NAMODEL difluorotoluene
 CG2R61	CG2R66	FGR1	Harmonic	118.75	60.0	# NAMODEL difluorotoluene
 CG2R61	CG2R67	CG2R61	Harmonic	120.0	40.0	# BIPHENYL ANALOGS, peml
 CG2R61	CG2R67	CG2R67	Harmonic	120.0	40.0	# BIPHENYL ANALOGS, peml
@@ -1541,9 +1547,9 @@ CG2R61	CG2RC0	SG2R50	Harmonic	123.7	45.0	# ZTHP, benzothiophene, kevo
 CG2R61	CG311	CG321	Harmonic	107.5	51.8	# Slack parameter from difluorotoluene picked up by FBIC ==> RE-OPTIMIZE !!!
 CG2R61	CG311	CG331	Harmonic	107.5	51.8	# FBIB, Fatty Binding Inhibitior B, cacha
 CG2R61	CG311	HGA1	Harmonic	111.0	43.0	# NAMODEL difluorotoluene
-CG2R61	CG312	FGA2	UreyBradley	115.0	100.0	2.357	60.0	# BDFP, BDFD, Difuorobenzylphosphonate
-CG2R61	CG312	PG1	UreyBradley	117.0	180.0	2.3	40.0	# BDFP, Difuorobenzylphosphonate \ re-optimize?
-CG2R61	CG312	PG2	UreyBradley	117.0	180.0	2.3	40.0	# BDFD, Difuorobenzylphosphonate / re-optimize?
+CG2R61	CG312	FGA2	UreyBradley	115.0	50.0	2.357	30.0	# BDFP, BDFD, Difuorobenzylphosphonate
+CG2R61	CG312	PG1	UreyBradley	117.0	90.0	2.3	20.0	# BDFP, Difuorobenzylphosphonate \ re-optimize?
+CG2R61	CG312	PG2	UreyBradley	117.0	90.0	2.3	20.0	# BDFD, Difuorobenzylphosphonate / re-optimize?
 CG2R61	CG321	CG2R61	Harmonic	107.5	51.8	# PYRIDINE pyr_CH2C6H5, yin
 CG2R61	CG321	CG311	Harmonic	107.5	51.8	# PROT PARALLH19 (JES)
 CG2R61	CG321	CG314	Harmonic	107.5	51.8	# PROT PARALLH19 (JES)
@@ -1553,10 +1559,10 @@ CG2R61	CG321	HGA2	Harmonic	107.5	49.3	# PYRIDINE pyridines, yin
 CG2R61	CG321	NG2S1	Harmonic	115.2	53.0	# NZAD, N-benzylacetamide; from CG2O2 CG321 NG2S1; isg
 CG2R61	CG321	OG302	Harmonic	110.1	75.7	# ABGA, Alpha Benzyl Glu Acid CDCA Amide, corrected by kevo
 CG2R61	CG321	OG311	Harmonic	110.1	75.7	# toppar_all22_prot_pyridines.str has 115.1 but that appears to be a copy-paste error! - kevo
-CG2R61	CG321	PG1	UreyBradley	111.0	180.0	2.3	40.0	# BDFP, Benzylphosphonate \ re-optimize?
-CG2R61	CG321	PG2	UreyBradley	111.0	180.0	2.3	40.0	# BDFD, Benzylphosphonate / re-optimize?
+CG2R61	CG321	PG1	UreyBradley	111.0	90.0	2.3	20.0	# BDFP, Benzylphosphonate \ re-optimize?
+CG2R61	CG321	PG2	UreyBradley	111.0	90.0	2.3	20.0	# BDFD, Benzylphosphonate / re-optimize?
 CG2R61	CG324	HGA2	Harmonic	107.5	49.3	# BPIP, N-Benzyl PIP, cacha
-CG2R61	CG324	NG3P1	UreyBradley	102.3	90.0	2.101	70.0	# BPIP, N-Benzyl PIP, cacha
+CG2R61	CG324	NG3P1	UreyBradley	102.3	45.0	2.101	35.0	# BPIP, N-Benzyl PIP, cacha
 CG2R61	CG331	HGA3	Harmonic	107.5	49.3	# PROT toluene, adm jr. 3/7/92
 CG2R61	NG2O1	OG2N1	Harmonic	116.0	65.0	# NITB, nitrobenzene
 CG2R61	NG2R60	CG2R61	Harmonic	112.0	20.0	# PYRIDINE pyridine, yin
@@ -1580,7 +1586,7 @@ CG2R61	OG3R60	CG2R61	Harmonic	115.0	40.0	# FEOZ, phenoxazine, erh
 CG2R61	OG301	CG2R61	Harmonic	120.0	185.0	# BIPHENYL ANALOGS, peml
 CG2R61	OG301	CG321	Harmonic	108.0	65.0	# ETOB, Ethoxybenzene, cacha
 CG2R61	OG301	CG331	Harmonic	108.0	65.0	# MEOB, Methoxybenzene, cacha
-CG2R61	OG303	PG1	UreyBradley	120.0	180.0	2.3	40.0	# PROTNA phenol phosphate, 6/94, adm jr.
+CG2R61	OG303	PG1	UreyBradley	120.0	90.0	2.3	20.0	# PROTNA phenol phosphate, 6/94, adm jr.
 CG2R61	OG303	SG3O2	Harmonic	108.0	33.0	# PMST, phenyl methanesulfonate, PSMT, phenyl sulfamate, xxwy
 CG2R61	OG311	HGP1	Harmonic	108.0	65.0	# PROT JES 8/25/89 phenol
 CG2R61	SG3O1	OG2P1	Harmonic	98.0	85.0	# benzene sulfonic acid anion, og
@@ -1588,9 +1594,9 @@ CG2R61	SG3O2	NG311	Harmonic	97.0	70.0	# MBSM, N-methylbenzenesulfonamide; PBSM, 
 CG2R61	SG3O2	NG321	Harmonic	98.0	60.0	# BSAM, benzenesulfonamide, xxwy
 CG2R61	SG3O2	OG2P1	Harmonic	101.0	60.0	# BSAM, benzenesulfonamide, xxwy
 CG2R61	SG311	CG2R61	Harmonic	109.0	50.0	# FETZ, phenothiazine, erh
-CG2R62	CG2O1	NG2S2	UreyBradley	113.0	170.0	2.46	160.0	# NA nad/ppi, jjp1/adm jr. 7/95
-CG2R62	CG2O1	OG2D1	UreyBradley	118.5	170.0	2.43	40.0	# NA nad/ppi, jjp1/adm jr. 7/95
-CG2R62	CG2R61	HGR61	UreyBradley	121.0	40.0	2.1525	44.0	# YTHY, 2,4(1H,3H)-quinazolinedione, isg
+CG2R62	CG2O1	NG2S2	UreyBradley	113.0	85.0	2.46	80.0	# NA nad/ppi, jjp1/adm jr. 7/95
+CG2R62	CG2O1	OG2D1	UreyBradley	118.5	85.0	2.43	20.0	# NA nad/ppi, jjp1/adm jr. 7/95
+CG2R62	CG2R61	HGR61	UreyBradley	121.0	20.0	2.1525	22.0	# YTHY, 2,4(1H,3H)-quinazolinedione, isg
 CG2R62	CG2R62	CG2R62	Harmonic	118.0	40.0	# NA nad/ppi, jjp1/adm jr. 7/95
 CG2R62	CG2R62	CG2R63	Harmonic	116.7	120.0	# NA T
 CG2R62	CG2R62	CG2R64	Harmonic	117.8	85.0	# NA C
@@ -1609,7 +1615,7 @@ CG2R62	CG2R63	OG3R60	Harmonic	121.5	10.0	# RIN, coumarin, isg
 CG2R62	CG2R63	SG2D1	Harmonic	123.5	52.0	# YT2S, 2,4(1H,3H)-quinazolinedithione, isg
 CG2R62	CG2R64	NG2R62	Harmonic	119.3	85.0	# NA C
 CG2R62	CG2R64	NG2S3	Harmonic	118.4	81.0	# NA C
-CG2R62	CG331	HGA3	UreyBradley	110.1	66.86	2.179	45.06	# NA Alkanes, sacred
+CG2R62	CG331	HGA3	UreyBradley	110.1	33.43	2.179	22.53	# NA Alkanes, sacred
 CG2R62	NG2R61	CG2R62	Harmonic	120.0	30.0	# NA nad/ppi, jjp1/adm jr. 7/95
 CG2R62	NG2R61	CG2R63	Harmonic	122.0	70.0	# NA U, adm jr. 11/97
 CG2R62	NG2R61	CG3C51	Harmonic	118.4	45.0	# CARBOCY carbocyclic sugars
@@ -1623,7 +1629,7 @@ CG2R62	NG2R67	CG2R62	Harmonic	120.0	30.0	# 1PH4PO, 1-phenyl-4(1H)-pyridinone; fr
 CG2R62	NG2R67	CG2R63	Harmonic	128.7	70.0	# 1PH2PO, 1-phenyl-2(1H)-pyridinone; from CG2R61 NG2R61 CG2R63; isg
 CG2R62	NG2R67	CG2R67	Harmonic	120.0	52.0	# 1PH4PO, 1-phenyl-4(1H)-pyridinone, isg
 CG2R62	OG3R60	CG2R63	Harmonic	126.5	102.0	# RIN, coumarin, isg
-CG2R63	CG2R61	HGR62	UreyBradley	120.0	36.0	2.1525	44.0	# URA24S, 2,4(1H,3H)-pyrimidinedithione; from CG2R64 CG2R61 HGR61; isg
+CG2R63	CG2R61	HGR62	UreyBradley	120.0	18.0	2.1525	22.0	# URA24S, 2,4(1H,3H)-pyrimidinedithione; from CG2R64 CG2R61 HGR61; isg
 CG2R63	CG2R62	CG331	Harmonic	118.7	38.0	# NA T, c5 methyl
 CG2R63	CG2R62	HGR62	Harmonic	120.3	30.0	# NA U, h5
 CG2R63	CG2RC0	CG2RC0	Harmonic	119.6	70.0	# NA Gua 6R) bridgeC5
@@ -1638,7 +1644,7 @@ CG2R63	NG2R62	CG2R64	Harmonic	119.1	85.0	# NA C
 CG2R63	NG2R67	CG2R63	Harmonic	128.7	50.0	# 3PHURA, 3-phenyl-2,4(1H,3H)-pyrimidinedione; from CG2R63 NG2R61 CG2R63, NA; isg
 CG2R63	NG2R67	CG2R64	Harmonic	126.1	70.0	# 43PPY, 3-phenyl-4(3H)-pyrimidinone; from CG2R63 NG2R61 CG2R64; isg
 CG2R63	NG2R67	CG2R67	Harmonic	111.3	33.0	# 1PH2PO, 1-phenyl-2(1H)-pyridinone; from CG2R62 NG2R61 CG2R63; isg
-CG2R64	CG2R61	HGR61	UreyBradley	120.0	60.0	2.1525	44.0	# 2AMP, 2-amino pyridine, from PROT benzene, kevo
+CG2R64	CG2R61	HGR61	UreyBradley	120.0	30.0	2.1525	22.0	# 2AMP, 2-amino pyridine, from PROT benzene, kevo
 CG2R64	CG2R61	NG2R60	Harmonic	123.4	20.0	# PTID, pteridine, erh
 CG2R64	CG2R61	OG311	Harmonic	120.0	45.2	# 2A3HPD, from PYRIDINE phenol, cacha
 CG2R64	CG2R62	HGR62	Harmonic	120.1	38.0	# NA C h5
@@ -1652,11 +1658,11 @@ CG2R64	NG2R67	CG2R67	Harmonic	121.0	55.0	# 43PPY, 3-phenyl-4(3H)-pyrimidinone; f
 CG2R64	NG2S1	HGP1	Harmonic	117.0	34.0	# 2AMP, 2-amino pyridine, from PACP, p-acetamide-phenol, pyridine, kevo
 CG2R64	NG2S3	HGP4	Harmonic	121.5	40.0	# NA Ade h61,h62, C,A,G
 CG2R64	SG311	CG331	Harmonic	91.0	66.0	# 2SMPYR, 2-(methylthio)-pyrimidine; from CG2O6 SG311 CG331; isg
-CG2R66	CG2R61	CG2R66	UreyBradley	117.0	80.0	2.4162	70.0	# NAMODEL difluorotoluene
+CG2R66	CG2R61	CG2R66	UreyBradley	117.0	40.0	2.4162	35.0	# NAMODEL difluorotoluene
 CG2R66	CG2R61	CG331	Harmonic	120.0	45.8	# NAMODEL difluorotoluene
-CG2R66	CG2R61	HGR62	UreyBradley	121.5	60.0	2.1525	44.0	# NAMODEL difluorotoluene
+CG2R66	CG2R61	HGR62	UreyBradley	121.5	30.0	2.1525	22.0	# NAMODEL difluorotoluene
 CG2R66	CG2R61	NG2R60	Harmonic	124.0	20.0	# 3FLP, 3-fluoropyridine. Kenno: copied from pyridine while retrofitting CG2R66 ==> re-optimize
-CG2R66	CG2R61	NG2S1	UreyBradley	120.0	80.0	2.4162	70.0	# 2FBD, 2-fluoroanilide patch. Kenno: copied from RETINOL TMCH/MECH while retrofitting CG2R66 ==> re-optimize
+CG2R66	CG2R61	NG2S1	UreyBradley	120.0	40.0	2.4162	35.0	# 2FBD, 2-fluoroanilide patch. Kenno: copied from RETINOL TMCH/MECH while retrofitting CG2R66 ==> re-optimize
 CG2R67	CG2R61	HGR61	Harmonic	120.0	30.0	# BIPHENYL ANALOGS, peml
 CG2R67	CG2R61	HGR62	Harmonic	120.0	30.0	# BIPHENYL ANALOGS, peml
 CG2R67	CG2R61	NG2R60	Harmonic	124.0	20.0	# PYRIDINE pyridine, yin
@@ -1670,12 +1676,12 @@ CG2R71	CG2R71	HGR71	Harmonic	115.7	37.0	# AZUL, Azulene, kevo
 CG2R71	CG2RC7	CG2RC7	Harmonic	127.8	30.0	# AZUL, Azulene, kevo
 CG2RC0	CG2R51	CG321	Harmonic	126.7	30.0	# INDO/TRP
 CG2RC0	CG2R51	CG331	Harmonic	126.7	30.0	# INDO/TRP
-CG2RC0	CG2R51	HGR51	UreyBradley	126.4	64.0	2.255	50.0	# INDO/TRP
+CG2RC0	CG2R51	HGR51	UreyBradley	126.4	32.0	2.255	25.0	# INDO/TRP
 CG2RC0	CG2R51	HGR52	Harmonic	128.5	31.0	# ISOI, isoindole, kevo
 CG2RC0	CG2R51	NG2R51	Harmonic	107.5	100.0	# ISOI, isoindole, kevo
 CG2RC0	CG2R52	HGR52	Harmonic	126.6	32.0	# INDA, 1H-indazole, kevo
 CG2RC0	CG2R52	NG2R50	Harmonic	110.4	150.0	# INDA, 1H-indazole, kevo
-CG2RC0	CG2R61	HGR61	UreyBradley	120.0	60.0	2.146	44.0	# 122 INDO/TRP
+CG2RC0	CG2R61	HGR61	UreyBradley	120.0	30.0	2.146	22.0	# 122 INDO/TRP
 CG2RC0	CG2R61	HGR62	Harmonic	121.5	30.0	# 22.00   2.16830 ! PUR7, purine(N7H); PUR9, purine(N9H), kevo
 CG2RC0	CG2R61	NG2R62	Harmonic	119.0	20.0	# PUR9, purine(N9H); PUR7, purine(N7H), kevo
 CG2RC0	CG2R63	NG2R61	Harmonic	107.8	70.0	# NA Gua 6R)
@@ -1705,17 +1711,17 @@ CG2RC0	OG3C51	CG3C52	Harmonic	108.05	76.0	# 107.15 ZDOL, 1,3-benzodioxole, kevo
 CG2RC7	CG2R51	HGR51	Harmonic	126.7	32.0	# AZUL, Azulene, kevo
 CG2RC7	CG2R71	HGR71	Harmonic	115.0	32.0	# AZUL, Azulene, kevo
 CG3AM0	NG301	CG3AM0	Harmonic	110.9	53.0	# AMINE aliphatic amines
-CG3AM1	NG311	CG3AM1	UreyBradley	112.2	81.0	2.4217	10.0	# AMINE aliphatic amines
-CG3AM1	NG311	HGPAM1	UreyBradley	108.9	84.2	2.0292	10.0	# AMINE aliphatic amines
+CG3AM1	NG311	CG3AM1	UreyBradley	112.2	40.5	2.4217	5.0	# AMINE aliphatic amines
+CG3AM1	NG311	HGPAM1	UreyBradley	108.9	42.1	2.0292	5.0	# AMINE aliphatic amines
 CG3AM2	NG321	HGPAM2	Harmonic	112.1	41.0	# AMINE aliphatic amines
-CG3C31	CG3C31	CG3C31	UreyBradley	111.0	154.7	2.561	16.0	# PROTMOD cyclopropane
-CG3C31	CG3C31	HGA1	UreyBradley	117.1	46.0	2.179	45.06	# PROTMOD cyclopropane
-CG3C31	CG3C31	HGA2	UreyBradley	117.1	46.0	2.179	45.06	# PROTMOD cyclopropane
+CG3C31	CG3C31	CG3C31	UreyBradley	111.0	77.35	2.561	8.0	# PROTMOD cyclopropane
+CG3C31	CG3C31	HGA1	UreyBradley	117.1	23.0	2.179	22.53	# PROTMOD cyclopropane
+CG3C31	CG3C31	HGA2	UreyBradley	117.1	23.0	2.179	22.53	# PROTMOD cyclopropane
 CG3C31	CG3C31	OG3C31	Harmonic	103.0	30.0	# 1EOX, 1-ethylene oxide, sc
-CG3C31	CG3RC1	CG3C51	UreyBradley	111.0	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG3C31	CG3RC1	CG3C52	UreyBradley	111.0	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
+CG3C31	CG3RC1	CG3C51	UreyBradley	111.0	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG3C31	CG3RC1	CG3C52	UreyBradley	111.0	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
 CG3C31	CG3RC1	CG3RC1	Harmonic	62.5	53.35	# CARBOCY carbocyclic sugars
-CG3C31	CG3RC1	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
+CG3C31	CG3RC1	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
 CG3C31	CG3RC1	NG2R51	Harmonic	113.7	70.0	# CARBOCY carbocyclic sugars
 CG3C31	CG3RC1	NG2R61	Harmonic	113.7	70.0	# CARBOCY carbocyclic sugars
 CG3C31	CG321	HGA2	Harmonic	109.0	42.0	# 1BOX, 1-butene oxide, sc
@@ -1732,14 +1738,14 @@ CG3C51	CG2O1	NG2S0	Harmonic	112.5	20.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4
 CG3C51	CG2O1	NG2S1	Harmonic	116.5	80.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C51	CG2O1	NG2S2	Harmonic	112.5	80.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C51	CG2O1	OG2D1	Harmonic	118.0	80.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
-CG3C51	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
-CG3C51	CG3C51	CG3C51	UreyBradley	109.5	116.0	2.561	22.32	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
-CG3C51	CG3C51	CG3C52	UreyBradley	109.5	116.0	2.561	22.32	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
-CG3C51	CG3C51	CG3C53	UreyBradley	111.0	106.7	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
-CG3C51	CG3C51	CG3RC1	UreyBradley	103.7	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG3C51	CG3C51	FGA1	UreyBradley	112.0	88.0	2.369	60.0	# FLUROALK fluoroalkanes
-CG3C51	CG3C51	HGA1	UreyBradley	111.4	70.0	2.179	45.06	# TF2M, viv
-CG3C51	CG3C51	HGA6	UreyBradley	111.4	70.0	2.179	45.06	# TF2M, viv
+CG3C51	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
+CG3C51	CG3C51	CG3C51	UreyBradley	109.5	58.0	2.561	11.16	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
+CG3C51	CG3C51	CG3C52	UreyBradley	109.5	58.0	2.561	11.16	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
+CG3C51	CG3C51	CG3C53	UreyBradley	111.0	53.35	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
+CG3C51	CG3C51	CG3RC1	UreyBradley	103.7	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG3C51	CG3C51	FGA1	UreyBradley	112.0	44.0	2.369	30.0	# FLUROALK fluoroalkanes
+CG3C51	CG3C51	HGA1	UreyBradley	111.4	35.0	2.179	22.53	# TF2M, viv
+CG3C51	CG3C51	HGA6	UreyBradley	111.4	35.0	2.179	22.53	# TF2M, viv
 CG3C51	CG3C51	NG2R51	Harmonic	111.0	110.0	# NA T/U/G, Arabinose (NF)
 CG3C51	CG3C51	NG2R61	Harmonic	111.0	110.0	# NA C/A, RNA
 CG3C51	CG3C51	NG2S3	Harmonic	110.0	43.7	# NABAKB  phosphoramidates
@@ -1748,34 +1754,34 @@ CG3C51	CG3C51	NG321	Harmonic	107.5	67.7	# PROT arg, (DS)
 CG3C51	CG3C51	OG3C51	Harmonic	111.1	45.0	# THF 10/21/05, viv
 CG3C51	CG3C51	OG303	Harmonic	109.7	115.0	# PROTNA Ser-Phos
 CG3C51	CG3C51	OG311	Harmonic	110.1	75.7	# PROT MeOH, EMB, 10/10/89
-CG3C51	CG3C52	CG3C51	UreyBradley	109.5	116.0	2.561	22.32	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
-CG3C51	CG3C52	CG3C52	UreyBradley	109.5	116.0	2.561	22.32	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
-CG3C51	CG3C52	CG3RC1	UreyBradley	105.5	160.0	2.561	16.0	# CARBOCY carbocyclic sugars
-CG3C51	CG3C52	HGA2	UreyBradley	111.4	70.0	2.179	45.06	# TF2M, viv
+CG3C51	CG3C52	CG3C51	UreyBradley	109.5	58.0	2.561	11.16	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
+CG3C51	CG3C52	CG3C52	UreyBradley	109.5	58.0	2.561	11.16	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
+CG3C51	CG3C52	CG3RC1	UreyBradley	105.5	80.0	2.561	8.0	# CARBOCY carbocyclic sugars
+CG3C51	CG3C52	HGA2	UreyBradley	111.4	35.0	2.179	22.53	# TF2M, viv
 CG3C51	CG3C52	NG3C51	Harmonic	107.6	84.0	# 3POMP, 3-phenoxymethylpyrrolidine; from PRLD etc; kevo
 CG3C51	CG3C52	OG3C51	Harmonic	111.1	45.0	# THF 10/21/05, viv
-CG3C51	CG3C53	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG3C51	CG3C53	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG3C51	CG3C53	NG2R61	Harmonic	111.0	110.0	# NA C/A, RNA
 CG3C51	CG3C53	OG3C51	Harmonic	106.25	120.0	# NA
 CG3C51	CG3RC1	CG3C52	Harmonic	109.0	70.0	# RSRF, 4,6-dioxabicyclo[3.3.0]octan-8-ol, xxwy
-CG3C51	CG3RC1	CG3RC1	UreyBradley	108.0	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG3C51	CG3RC1	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
-CG3C51	CG311	HGA1	UreyBradley	110.1	69.2	2.179	45.06	# TF2M viv
-CG3C51	CG321	HGA2	UreyBradley	110.1	69.2	2.179	45.06	# TF2M viv
+CG3C51	CG3RC1	CG3RC1	UreyBradley	108.0	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG3C51	CG3RC1	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
+CG3C51	CG311	HGA1	UreyBradley	110.1	34.6	2.179	22.53	# TF2M viv
+CG3C51	CG321	HGA2	UreyBradley	110.1	34.6	2.179	22.53	# TF2M viv
 CG3C51	CG321	OG301	Harmonic	110.1	75.7	# 3POMP, 3-phenoxymethylpyrrolidine; standard parameter; kevo
 CG3C51	CG321	OG303	Harmonic	110.1	75.7	# LIPID acetic acid
 CG3C51	CG321	OG311	Harmonic	110.1	75.7	# PROT MeOH, EMB, 10/10/89
 CG3C51	CG321	SG311	Harmonic	112.5	58.0	# PROT as in expt.MeEtS & DALC crystal,  5/15/92
-CG3C51	CG331	HGA3	UreyBradley	110.1	69.2	2.179	45.06	# TF2M viv
+CG3C51	CG331	HGA3	UreyBradley	110.1	34.6	2.179	22.53	# TF2M viv
 CG3C51	NG2S0	CG3C52	Harmonic	114.2	100.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C51	NG2S3	HGP1	Harmonic	109.0	35.0	# NABAKB  phosphoramidates
-CG3C51	NG2S3	PG1	UreyBradley	118.3	220.0	2.33	70.0	# NABAKB phosphoramidates
+CG3C51	NG2S3	PG1	UreyBradley	118.3	110.0	2.33	35.0	# NABAKB phosphoramidates
 CG3C51	NG321	HGPAM2	Harmonic	112.1	41.0	# AMINE aliphatic amines
 CG3C51	OG3C51	CG3C51	Harmonic	111.0	95.0	# THF 10/21/05, viv
 CG3C51	OG3C51	CG3C52	Harmonic	111.0	95.0	# THF 10/21/05, viv
 CG3C51	OG3C51	CG3C53	Harmonic	108.0	110.0	# NA
-CG3C51	OG303	PG1	UreyBradley	120.0	40.0	2.33	70.0	# BPNP and others
-CG3C51	OG303	PG2	UreyBradley	120.0	40.0	2.33	70.0	# TH3P and others
+CG3C51	OG303	PG1	UreyBradley	120.0	20.0	2.33	35.0	# BPNP and others
+CG3C51	OG303	PG2	UreyBradley	120.0	20.0	2.33	35.0	# TH3P and others
 CG3C51	OG311	HGP1	Harmonic	109.0	50.0	# par_Sugars, CC315x OC311 HCP1; was 57.5 106
 CG3C52	CG2R51	HGR51	Harmonic	124.6	29.0	# 2PRP, 2-pyrroline.H+; 2PRL, 2-pyrroline, kevo
 CG3C52	CG2R52	HGR52	Harmonic	125.0	47.0	# x 2PRZ, 2-pyrazoline; 3HPR, 3H-pyrrole H3-C3-C4, kevo
@@ -1783,25 +1789,25 @@ CG3C52	CG2R52	NG2R50	Harmonic	112.0	170.0	# x 2PRZ, 2-pyrazoline; 3HPR, 3H-pyrro
 CG3C52	CG2R53	NG2R53	Harmonic	105.5	120.0	# 2PDO, 2-pyrrolidinone N1-C2-C3 v, kevo
 CG3C52	CG2R53	OG2D1	Harmonic	126.7	65.0	# 2PDO, 2-pyrrolidinone, kevo
 CG3C52	CG2R53	OG3C51	Harmonic	105.8	90.0	# GBL, Gamma-butyrolactone, ctsai & kevo
-CG3C52	CG3C51	CG3C52	UreyBradley	109.5	116.0	2.561	22.32	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
-CG3C52	CG3C51	CG3RC1	UreyBradley	103.7	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG3C52	CG3C51	FGA1	UreyBradley	112.0	88.0	2.369	60.0	# FLUROALK fluoroalkanes
-CG3C52	CG3C51	HGA1	UreyBradley	111.4	70.0	2.179	45.06	# TF2M, viv
-CG3C52	CG3C51	HGA6	UreyBradley	111.4	70.0	2.179	45.06	# TF2M, viv
+CG3C52	CG3C51	CG3C52	UreyBradley	109.5	58.0	2.561	11.16	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
+CG3C52	CG3C51	CG3RC1	UreyBradley	103.7	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG3C52	CG3C51	FGA1	UreyBradley	112.0	44.0	2.369	30.0	# FLUROALK fluoroalkanes
+CG3C52	CG3C51	HGA1	UreyBradley	111.4	35.0	2.179	22.53	# TF2M, viv
+CG3C52	CG3C51	HGA6	UreyBradley	111.4	35.0	2.179	22.53	# TF2M, viv
 CG3C52	CG3C51	NG2R51	Harmonic	113.7	140.0	# NA
 CG3C52	CG3C51	NG2R61	Harmonic	113.7	110.0	# NA C/A
 CG3C52	CG3C51	NG2S0	Harmonic	110.8	70.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C52	CG3C51	NG2S3	Harmonic	110.0	43.7	# NABAKB  phosphoramidates
 CG3C52	CG3C51	NG321	Harmonic	107.5	67.7	# PROT arg, (DS)
 CG3C52	CG3C51	OG3C51	Harmonic	111.1	45.0	# THF 10/21/05, viv
-CG3C52	CG3C51	OG301	UreyBradley	106.5	116.0	2.561	16.0	# THF2, THF-2'OMe c3'-c2'-om, from Nucl. Acids, ed
+CG3C52	CG3C51	OG301	UreyBradley	106.5	58.0	2.561	8.0	# THF2, THF-2'OMe c3'-c2'-om, from Nucl. Acids, ed
 CG3C52	CG3C51	OG303	Harmonic	109.7	115.0	# NA
 CG3C52	CG3C51	OG311	Harmonic	110.0	75.7	# NA
-CG3C52	CG3C52	CG3C52	UreyBradley	109.5	116.0	2.561	22.32	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
+CG3C52	CG3C52	CG3C52	UreyBradley	109.5	58.0	2.561	11.16	# THF, nucleotide CSD/NDB survey, 05/30/06, viv
 CG3C52	CG3C52	CG3C53	Harmonic	108.5	70.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C52	CG3C52	CG3C54	Harmonic	108.5	70.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
-CG3C52	CG3C52	CG3RC1	UreyBradley	111.0	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG3C52	CG3C52	HGA2	UreyBradley	111.4	70.0	2.179	45.06	# TF2M, viv
+CG3C52	CG3C52	CG3RC1	UreyBradley	111.0	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG3C52	CG3C52	HGA2	UreyBradley	111.4	35.0	2.179	22.53	# TF2M, viv
 CG3C52	CG3C52	NG2R50	Harmonic	107.1	40.0	# ~ 104.2 ! 105.80 2IMI, 2-imidazoline N3-C4-C5 d1,d1a, kevo
 CG3C52	CG3C52	NG2R53	Harmonic	104.5	90.0	# 2PDO, 2-pyrrolidinone C4-C5-N1, kevo
 CG3C52	CG3C52	NG2S0	Harmonic	110.5	70.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
@@ -1809,11 +1815,11 @@ CG3C52	CG3C52	NG3C51	Harmonic	107.6	84.0	# x 107 PRLD, pyrrolidine; 103.3 2PRL, 
 CG3C52	CG3C52	OG3C51	Harmonic	111.1	45.0	# THF 10/21/05, viv
 CG3C52	CG3C53	HGA1	Harmonic	118.0	35.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C52	CG3C53	NG3P2	Harmonic	108.5	70.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
-CG3C52	CG3C54	HGA2	UreyBradley	110.1	53.0	2.179	45.06	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
+CG3C52	CG3C54	HGA2	UreyBradley	110.1	26.5	2.179	22.53	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C52	CG3C54	NG3P2	Harmonic	108.5	70.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C52	CG3RC1	CG3C52	Harmonic	109.4	56.0	# NORB, Norbornane, kevo
-CG3C52	CG3RC1	CG3RC1	UreyBradley	111.0	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG3C52	CG3RC1	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
+CG3C52	CG3RC1	CG3RC1	UreyBradley	111.0	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG3C52	CG3RC1	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
 CG3C52	CG3RC1	NG2R51	Harmonic	113.7	70.0	# CARBOCY carbocyclic sugars
 CG3C52	CG3RC1	NG2R61	Harmonic	113.7	70.0	# CARBOCY carbocyclic sugars
 CG3C52	NG2R53	HGP1	Harmonic	116.0	38.0	# 2PDO, 2-pyrrolidinone (C5-N1-H1), kevo
@@ -1828,40 +1834,40 @@ CG3C53	CG2O1	NG2S0	Harmonic	112.5	20.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4
 CG3C53	CG2O1	NG2S1	Harmonic	116.5	80.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C53	CG2O1	NG2S2	Harmonic	112.5	80.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C53	CG2O1	OG2D1	Harmonic	118.0	80.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
-CG3C53	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
-CG3C53	CG3C51	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG3C53	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
+CG3C53	CG3C51	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG3C53	CG3C51	OG311	Harmonic	110.1	75.7	# PROT MeOH, EMB, 10/10/89
-CG3C53	CG3C52	HGA2	UreyBradley	110.1	66.86	2.179	45.06	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
+CG3C53	CG3C52	HGA2	UreyBradley	110.1	33.43	2.179	22.53	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C53	NG3P2	CG3C54	Harmonic	111.0	100.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
-CG3C53	NG3P2	HGP2	UreyBradley	109.5	66.0	2.056	8.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
+CG3C53	NG3P2	HGP2	UreyBradley	109.5	33.0	2.056	4.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C54	CG2R51	HGR51	Harmonic	124.6	13.0	# 124.6 3PRP, 3-pyrroline.H+; 2HPP, 2H-pyrrole.H+, kevo
-CG3C54	CG3C52	HGA2	UreyBradley	110.1	53.0	2.179	45.06	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
+CG3C54	CG3C52	HGA2	UreyBradley	110.1	26.5	2.179	22.53	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C54	CG3C52	NG3C51	Harmonic	110.4	87.0	# IMDP, imidazolidine, erh and kevo
-CG3C54	CG3C54	HGA2	UreyBradley	110.1	53.0	2.179	45.06	# ~ 2IMP, 2-imidazoline.H+ ! RE-OPTIMIZE !!!, kevo
+CG3C54	CG3C54	HGA2	UreyBradley	110.1	26.5	2.179	22.53	# ~ 2IMP, 2-imidazoline.H+ ! RE-OPTIMIZE !!!, kevo
 CG3C54	CG3C54	NG2R52	Harmonic	106.0	68.0	# 2IMP, 2-imidazoline.H+ 1a,1, kevo
 CG3C54	NG2R52	HGP2	Harmonic	124.9	29.0	# x 2IMP, 2-imidazoline.H+; 2HPP, 2H-pyrrole.H+, kevo
 CG3C54	NG3C51	HGP1	Harmonic	109.25	50.0	# IMDP, imidazolidine, erh and kevo
 CG3C54	NG3P2	CG3C54	Harmonic	113.0	104.0	# PRLP, pyrrolidine.H+, kevo
-CG3C54	NG3P2	HGP2	UreyBradley	109.5	66.0	2.056	8.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
+CG3C54	NG3P2	HGP2	UreyBradley	109.5	33.0	2.056	4.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG3C54	NG3P2	NG3C51	Harmonic	114.2	135.0	# PRZP, Pyrazolidine.H+, kevo
 CG3RC1	CG3C31	CG3RC1	Harmonic	58.5	53.35	# CARBOCY carbocyclic sugars
-CG3RC1	CG3C31	HGA2	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
-CG3RC1	CG3C51	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
+CG3RC1	CG3C31	HGA2	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
+CG3RC1	CG3C51	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
 CG3RC1	CG3C51	NG2R51	Harmonic	108.0	110.0	# CARBOCY carbocyclic sugars
 CG3RC1	CG3C51	NG2R61	Harmonic	108.0	110.0	# CARBOCY carbocyclic sugars
 CG3RC1	CG3C51	OG303	Harmonic	110.1	75.7	# CARBOCY ncarbocyclic sugars
 CG3RC1	CG3C51	OG311	Harmonic	110.1	75.7	# CARBOCY ncarbocyclic sugars
 CG3RC1	CG3C52	CG3RC1	Harmonic	105.3	58.0	# NORB, Norbornane, kevo
-CG3RC1	CG3C52	HGA2	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
-CG3RC1	CG3RC1	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
+CG3RC1	CG3C52	HGA2	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
+CG3RC1	CG3RC1	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
 CG3RC1	CG3RC1	NG2R51	Harmonic	113.7	70.0	# CARBOCY carbocyclic sugars
 CG3RC1	CG3RC1	NG2R61	Harmonic	113.7	70.0	# CARBOCY carbocyclic sugars
 CG3RC1	CG3RC1	OG3C51	Harmonic	109.0	50.0	# RSRF, 4,6-dioxabicyclo[3.3.0]octan-8-ol, xxwy
-CG3RC1	CG311	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
+CG3RC1	CG311	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
 CG3RC1	CG311	OG311	Harmonic	110.1	75.7	# CARBOCY ncarbocyclic sugars
-CG3RC1	CG321	HGA2	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
+CG3RC1	CG321	HGA2	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
 CG3RC1	CG321	OG303	Harmonic	110.1	75.7	# CARBOCY carbocyclic sugars
-CG3RC1	CG331	HGA3	UreyBradley	110.1	66.86	2.179	45.06	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
+CG3RC1	CG331	HGA3	UreyBradley	110.1	33.43	2.179	22.53	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
 CG25C1	CG2DC3	HGA5	Harmonic	120.5	45.0	# MEOI, methyleneoxindole; from RETINOL 13DB, 1,3-Butadiene (re-optimize); kevo
 CG25C1	CG2R53	NG2R51	Harmonic	107.0	50.0	# MEOI, methyleneoxindole, kevo & xxwy
 CG25C1	CG2R53	OG2D1	Harmonic	125.5	55.0	# MEOI, methyleneoxindole, kevo & xxwy
@@ -1896,88 +1902,88 @@ CG252O	NG2R53	HGP1	Harmonic	123.0	38.0	# MHYO, 5-methylenehydantoin, xxwy
 CG252O	SG311	CG2R53	Harmonic	92.0	75.0	# MRDN, methylidene rhodanine, kevo & xxwy
 CG301	CG2D1	CG321	Harmonic	113.0	50.0	# CHOLEST cholesterol
 CG301	CG2D1	CG331	Harmonic	123.5	48.0	# RETINOL TMCH
-CG301	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# AMOL, alpha-methoxy-lactic acid, og
+CG301	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# AMOL, alpha-methoxy-lactic acid, og
 CG301	CG311	CG311	Harmonic	108.0	52.0	# CA, CHOLIC ACID, cacha, 03/06
-CG301	CG311	CG321	UreyBradley	113.5	116.7	2.561	22.32	# CA, CHOLIC ACID, cacha, 03/06
-CG301	CG311	HGA1	UreyBradley	110.1	69.2	2.179	45.06	# CA, CHOLIC ACID, cacha, 03/06
-CG301	CG321	CG321	UreyBradley	113.5	116.7	2.561	22.32	# RETINOL TMCH/MECH
+CG301	CG311	CG321	UreyBradley	113.5	58.35	2.561	11.16	# CA, CHOLIC ACID, cacha, 03/06
+CG301	CG311	HGA1	UreyBradley	110.1	34.6	2.179	22.53	# CA, CHOLIC ACID, cacha, 03/06
+CG301	CG321	CG321	UreyBradley	113.5	58.35	2.561	11.16	# RETINOL TMCH/MECH
 CG301	CG321	CG331	Harmonic	113.5	65.35	# DMBU, dimethoxybutane, sna
-CG301	CG321	HGA2	UreyBradley	110.1	53.0	2.179	45.06	# RETINOL TMCH/MECH
-CG301	CG331	HGA3	UreyBradley	110.1	66.86	2.179	45.06	# RETINOL TMCH/MECH
+CG301	CG321	HGA2	UreyBradley	110.1	26.5	2.179	22.53	# RETINOL TMCH/MECH
+CG301	CG331	HGA3	UreyBradley	110.1	33.43	2.179	22.53	# RETINOL TMCH/MECH
 CG301	OG301	CG331	Harmonic	109.7	95.0	# AMOL, alpha-methoxy-lactic acid, og
 CG301	OG311	HGP1	Harmonic	106.0	50.0	# AMOL, alpha-methoxy-lactic acid, og
-CG302	CG321	HGA2	UreyBradley	110.1	69.2	2.179	45.06	# TFE, trifluoroethanol
+CG302	CG321	HGA2	UreyBradley	110.1	34.6	2.179	22.53	# TFE, trifluoroethanol
 CG302	CG321	OG311	Harmonic	110.1	75.7	# TFE, triflouroethanol
-CG302	CG331	HGA3	UreyBradley	110.5	66.0	2.155	78.0	# FLUROALK fluoroalkanes
+CG302	CG331	HGA3	UreyBradley	110.5	33.0	2.155	39.0	# FLUROALK fluoroalkanes
 CG311	CG2O1	NG2S0	Harmonic	112.5	20.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG311	CG2O1	NG2S1	Harmonic	116.5	80.0	# PROT NMA Vib Modes (LK)
-CG311	CG2O1	NG2S2	UreyBradley	116.5	100.0	2.45	100.0	# PROT adm jr. 8/13/90  geometry and vibrations
+CG311	CG2O1	NG2S2	UreyBradley	116.5	50.0	2.45	50.0	# PROT adm jr. 8/13/90  geometry and vibrations
 CG311	CG2O1	OG2D1	Harmonic	121.0	80.0	# PROT Alanine Dipeptide ab initio calc's (LK)
-CG311	CG2O2	OG2D1	UreyBradley	125.0	140.0	2.442	40.0	# PROT adm jr. 5/02/91, acetic acid pure solvent; LIPID methyl acetate
-CG311	CG2O2	OG302	UreyBradley	109.0	110.0	2.326	40.0	# AMGA, Alpha Methyl Glut Acid CDCA Amide
+CG311	CG2O2	OG2D1	UreyBradley	125.0	70.0	2.442	20.0	# PROT adm jr. 5/02/91, acetic acid pure solvent; LIPID methyl acetate
+CG311	CG2O2	OG302	UreyBradley	109.0	55.0	2.326	20.0	# AMGA, Alpha Methyl Glut Acid CDCA Amide
 CG311	CG2O2	OG311	Harmonic	110.5	55.0	# drug design project, xxwy
-CG311	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
+CG311	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
 CG311	CG2O5	OG2D3	Harmonic	121.5	95.0	# BIPHENYLS BF6, C36 new init guess by Kenno based on ACO adm 11/08 ==> re-optimize
-CG311	CG3C51	CG3C52	UreyBradley	115.0	116.0	2.561	16.0	# TF2M viv
+CG311	CG3C51	CG3C52	UreyBradley	115.0	58.0	2.561	8.0	# TF2M viv
 CG311	CG3C51	CG3RC1	Harmonic	108.0	52.0	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
-CG311	CG3C51	HGA1	UreyBradley	110.1	69.2	2.179	45.06	# TF2M viv
-CG311	CG3RC1	CG3C51	UreyBradley	113.5	116.7	2.561	22.32	# CA, Cholic acid, cacha, 02/08
-CG311	CG3RC1	CG3C52	UreyBradley	111.0	106.7	2.561	16.0	# CA, Cholic acid, cacha, 02/08
-CG311	CG3RC1	CG3RC1	UreyBradley	108.0	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG311	CG3RC1	CG331	UreyBradley	113.5	116.7	2.561	22.32	# CA, Cholic acid, cacha, 02/08
-CG311	CG3RC1	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
-CG311	CG301	CG311	UreyBradley	113.5	116.7	2.561	22.32	# CA, CHOLIC ACID, cacha, 03/06
-CG311	CG301	CG321	UreyBradley	113.5	116.7	2.561	22.32	# CA, CHOLIC ACID, cacha, 03/06
-CG311	CG301	CG331	UreyBradley	113.5	116.7	2.561	22.32	# CA, CHOLIC ACID, cacha, 03/06
-CG311	CG311	CG3RC1	UreyBradley	103.7	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG311	CG311	CG311	UreyBradley	111.0	106.7	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
-CG311	CG311	CG321	UreyBradley	111.0	106.7	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
-CG311	CG311	CG331	UreyBradley	108.5	106.7	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
-CG311	CG311	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG311	CG3C51	HGA1	UreyBradley	110.1	34.6	2.179	22.53	# TF2M viv
+CG311	CG3RC1	CG3C51	UreyBradley	113.5	58.35	2.561	11.16	# CA, Cholic acid, cacha, 02/08
+CG311	CG3RC1	CG3C52	UreyBradley	111.0	53.35	2.561	8.0	# CA, Cholic acid, cacha, 02/08
+CG311	CG3RC1	CG3RC1	UreyBradley	108.0	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG311	CG3RC1	CG331	UreyBradley	113.5	58.35	2.561	11.16	# CA, Cholic acid, cacha, 02/08
+CG311	CG3RC1	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
+CG311	CG301	CG311	UreyBradley	113.5	58.35	2.561	11.16	# CA, CHOLIC ACID, cacha, 03/06
+CG311	CG301	CG321	UreyBradley	113.5	58.35	2.561	11.16	# CA, CHOLIC ACID, cacha, 03/06
+CG311	CG301	CG331	UreyBradley	113.5	58.35	2.561	11.16	# CA, CHOLIC ACID, cacha, 03/06
+CG311	CG311	CG3RC1	UreyBradley	103.7	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG311	CG311	CG311	UreyBradley	111.0	53.35	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
+CG311	CG311	CG321	UreyBradley	111.0	53.35	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
+CG311	CG311	CG331	UreyBradley	108.5	53.35	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
+CG311	CG311	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG311	CG311	NG2S1	Harmonic	113.5	70.0	# PROT Alanine Dipeptide ab initio calc's (LK)
 CG311	CG311	OG311	Harmonic	110.1	75.7	# PROT MeOH, EMB, 10/10/89
-CG311	CG314	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG311	CG314	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG311	CG314	NG3P3	Harmonic	110.0	67.7	# PROT new aliphatics, adm jr., 2/3/92
-CG311	CG321	CG311	UreyBradley	113.5	116.7	2.561	22.32	# PROT alkanes
-CG311	CG321	CG314	UreyBradley	113.5	116.7	2.561	22.32	# PROT alkanes
-CG311	CG321	CG321	UreyBradley	113.5	116.7	2.561	22.32	# PROT alkanes
-CG311	CG321	CG324	UreyBradley	110.5	116.7	2.561	22.32	# FLAVOP PIP1,2,3
-CG311	CG321	CG331	UreyBradley	113.5	116.7	2.561	22.32	# PROT alkanes
-CG311	CG321	HGA2	UreyBradley	110.1	66.86	2.179	45.06	# PROT alkanes
+CG311	CG321	CG311	UreyBradley	113.5	58.35	2.561	11.16	# PROT alkanes
+CG311	CG321	CG314	UreyBradley	113.5	58.35	2.561	11.16	# PROT alkanes
+CG311	CG321	CG321	UreyBradley	113.5	58.35	2.561	11.16	# PROT alkanes
+CG311	CG321	CG324	UreyBradley	110.5	58.35	2.561	11.16	# FLAVOP PIP1,2,3
+CG311	CG321	CG331	UreyBradley	113.5	58.35	2.561	11.16	# PROT alkanes
+CG311	CG321	HGA2	UreyBradley	110.1	33.43	2.179	22.53	# PROT alkanes
 CG311	CG321	NG2S1	Harmonic	113.5	70.0	# G3P(R/S), 01OH04, cacha from CG311 CG311 NG2S1 ==> non-ideal analogy ==> re-optimize???
 CG311	CG321	OG302	Harmonic	110.1	75.7	# LIPID acetic acid
 CG311	CG321	OG303	Harmonic	110.1	75.7	# LIPID acetic acid
 CG311	CG321	OG311	Harmonic	110.1	75.7	# PROT MeOH, EMB, 10/10/89
 CG311	CG321	SG311	Harmonic	112.5	58.0	# PROT as in expt.MeEtS & DALC crystal,  5/15/92
-CG311	CG324	HGA2	UreyBradley	111.8	53.0	2.179	45.06	# FLAVOP PIP1,2,3
+CG311	CG324	HGA2	UreyBradley	111.8	26.5	2.179	22.53	# FLAVOP PIP1,2,3
 CG311	CG324	NG3P1	Harmonic	110.0	100.0	# FLAVOP PIP1,2,3
 CG311	CG324	NG3P2	Harmonic	110.0	40.0	# G3P(R/S), 01OH04
-CG311	CG331	HGA3	UreyBradley	110.1	66.86	2.179	45.06	# PROT alkanes
+CG311	CG331	HGA3	UreyBradley	110.1	33.43	2.179	22.53	# PROT alkanes
 CG311	NG2S1	HGP1	Harmonic	117.0	35.0	# PROT NMA Vibrational Modes (LK)
 CG311	OG301	CG331	Harmonic	109.7	95.0	# all34_ethers_1a CC33A OC30A CC32A, gk or og (not affected by mistake)
-CG311	OG303	PG2	UreyBradley	120.0	40.0	2.33	70.0	# NA IP_2
+CG311	OG303	PG2	UreyBradley	120.0	20.0	2.33	35.0	# NA IP_2
 CG311	OG311	HGP1	Harmonic	106.0	50.0	# og 1/06 EtOH IR fit; was 57.5 106
-CG312	CG331	HGA3	UreyBradley	110.5	66.0	2.168	74.0	# FLUROALK fluoroalkanes
+CG312	CG331	HGA3	UreyBradley	110.5	33.0	2.168	37.0	# FLUROALK fluoroalkanes
 CG312	PG1	OG2P1	Harmonic	94.0	98.9	# BDFP, Difuorobenzylphosphonate \ re-optimize?
 CG312	PG1	OG311	Harmonic	90.0	90.1	# BDFP, BDFD, Difuorobenzylphosphonate
 CG312	PG2	OG2P1	Harmonic	94.0	98.9	# BDFD, Difuorobenzylphosphonate / re-optimize?
 CG314	CG2O1	NG2S0	Harmonic	112.5	20.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG314	CG2O1	NG2S1	Harmonic	116.5	80.0	# PROT NMA Vib Modes (LK)
-CG314	CG2O1	NG2S2	UreyBradley	116.5	100.0	2.45	100.0	# PROT adm jr. 8/13/90  geometry and vibrations
+CG314	CG2O1	NG2S2	UreyBradley	116.5	50.0	2.45	50.0	# PROT adm jr. 8/13/90  geometry and vibrations
 CG314	CG2O1	OG2D1	Harmonic	121.0	80.0	# PROT Alanine Dipeptide ab initio calc's (LK)
-CG314	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
-CG314	CG311	CG321	UreyBradley	111.0	106.7	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
-CG314	CG311	CG331	UreyBradley	108.5	106.7	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
-CG314	CG311	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
-CG314	CG321	CG321	UreyBradley	113.5	116.7	2.561	22.32	# PROT alkanes
-CG314	CG321	HGA2	UreyBradley	110.1	66.86	2.179	45.06	# PROT alkanes
+CG314	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
+CG314	CG311	CG321	UreyBradley	111.0	53.35	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
+CG314	CG311	CG331	UreyBradley	108.5	53.35	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
+CG314	CG311	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
+CG314	CG321	CG321	UreyBradley	113.5	58.35	2.561	11.16	# PROT alkanes
+CG314	CG321	HGA2	UreyBradley	110.1	33.43	2.179	22.53	# PROT alkanes
 CG314	CG321	NG2S1	Harmonic	113.5	70.0	# 2MRB, Alpha benzyl gamma 2-methyl piperidine, cacha from CG311 CG311 NG2S1 ==> non-ideal analogy ==> re-optimize???
 CG314	CG321	OG311	Harmonic	110.1	75.7	# PROT MeOH, EMB, 10/10/89
 CG314	CG321	SG311	Harmonic	112.5	58.0	# PROT as in expt.MeEtS & DALC crystal,  5/15/92
-CG314	CG331	HGA3	UreyBradley	110.1	66.86	2.179	45.06	# PROT alkanes
+CG314	CG331	HGA3	UreyBradley	110.1	33.43	2.179	22.53	# PROT alkanes
 CG314	NG3P2	CG324	Harmonic	115.2	45.0	# 2MRB, Alpha benzyl gamma 2-methyl piperidine, cacha ! tweaked 115.50 --> 115.20 by kevo
-CG314	NG3P2	HGP2	UreyBradley	110.8	60.0	2.074	54.0	# 2MRB, Alpha benzyl gamma 2-methyl piperidine, cacha
-CG314	NG3P3	HGP2	UreyBradley	109.5	60.0	2.074	40.0	# PROT new stretch and bend; methylammonium (KK 03/10/92)
+CG314	NG3P2	HGP2	UreyBradley	110.8	30.0	2.074	27.0	# 2MRB, Alpha benzyl gamma 2-methyl piperidine, cacha
+CG314	NG3P3	HGP2	UreyBradley	109.5	30.0	2.074	20.0	# PROT new stretch and bend; methylammonium (KK 03/10/92)
 CG321	CG2D1	CG331	Harmonic	123.5	48.0	# RETINOL TMCH
 CG321	CG2D1	HGA4	Harmonic	116.0	40.0	# LIPID 1-butene; propene, yin,adm jr., 12/95
 CG321	CG2DC1	CG331	Harmonic	123.5	48.0	# RETINOL MECH
@@ -1986,12 +1992,12 @@ CG321	CG2DC2	CG331	Harmonic	123.5	48.0	# RETINOL MECH
 CG321	CG2DC2	HGA4	Harmonic	116.0	40.0	# RETINOL PROL
 CG321	CG2O1	NG2S0	Harmonic	112.5	20.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG321	CG2O1	NG2S1	Harmonic	116.5	80.0	# PROT NMA Vib Modes (LK)
-CG321	CG2O1	NG2S2	UreyBradley	116.5	100.0	2.45	100.0	# PROT adm jr. 8/13/90  geometry and vibrations
+CG321	CG2O1	NG2S2	UreyBradley	116.5	50.0	2.45	50.0	# PROT adm jr. 8/13/90  geometry and vibrations
 CG321	CG2O1	OG2D1	Harmonic	121.0	80.0	# PROT Alanine Dipeptide ab initio calc's (LK)
-CG321	CG2O2	OG2D1	UreyBradley	125.0	140.0	2.442	40.0	# PROT adm jr. 5/02/91, acetic acid pure solvent; LIPID methyl acetate
-CG321	CG2O2	OG302	UreyBradley	109.0	110.0	2.326	40.0	# LIPID methyl acetate
+CG321	CG2O2	OG2D1	UreyBradley	125.0	70.0	2.442	20.0	# PROT adm jr. 5/02/91, acetic acid pure solvent; LIPID methyl acetate
+CG321	CG2O2	OG302	UreyBradley	109.0	55.0	2.326	20.0	# LIPID methyl acetate
 CG321	CG2O2	OG311	Harmonic	110.5	55.0	# PROT adm jr, 10/17/90, acetic acid vibrations
-CG321	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
+CG321	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
 CG321	CG2O4	HGR52	Harmonic	116.0	65.0	# ALDEHYDE propionaldehyde adm 11/08
 CG321	CG2O4	OG2D1	Harmonic	126.0	45.0	# ALDEHYDE propionaldehyde adm 11/08
 CG321	CG2O5	CG321	Harmonic	115.6	35.0	# CHON, cyclohexanone; from ACO, acetone; yapol
@@ -2004,40 +2010,40 @@ CG321	CG2R61	NG2R60	Harmonic	122.3	45.8	# 2AEPD, 2-ethylamino-pyridine CDCA conj
 CG321	CG3C31	CG3C31	Harmonic	116.7	67.35	# 1BOX, 1-butene oxide, sc
 CG321	CG3C31	HGA1	Harmonic	115.4	30.0	# 1BOX, 1-butene oxide, sc
 CG321	CG3C31	OG3C31	Harmonic	115.5	60.35	# 1BOX, 1-butene oxide, sc
-CG321	CG3C51	CG3C51	UreyBradley	115.0	116.0	2.561	16.0	# TF2M viv
-CG321	CG3C51	CG3C52	UreyBradley	115.0	116.0	2.561	16.0	# TF2M viv
-CG321	CG3C51	CG3RC1	UreyBradley	103.7	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG321	CG3C51	HGA1	UreyBradley	110.1	69.2	2.179	45.06	# TF2M viv
+CG321	CG3C51	CG3C51	UreyBradley	115.0	58.0	2.561	8.0	# TF2M viv
+CG321	CG3C51	CG3C52	UreyBradley	115.0	58.0	2.561	8.0	# TF2M viv
+CG321	CG3C51	CG3RC1	UreyBradley	103.7	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG321	CG3C51	HGA1	UreyBradley	110.1	34.6	2.179	22.53	# TF2M viv
 CG321	CG3C51	OG3C51	Harmonic	111.5	45.0	# TF2M, viv
-CG321	CG3RC1	CG3C31	UreyBradley	111.0	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG321	CG3RC1	CG3C51	UreyBradley	111.0	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG321	CG3RC1	CG3C52	UreyBradley	113.5	116.7	2.561	22.32	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
-CG321	CG3RC1	CG3RC1	UreyBradley	111.0	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG321	CG3RC1	CG331	UreyBradley	113.5	116.7	2.561	22.32	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
-CG321	CG3RC1	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# CARBOCY carbocyclic sugars
-CG321	CG301	CG321	UreyBradley	113.5	116.7	2.561	22.32	# CHOLEST cholesterol
-CG321	CG301	CG331	UreyBradley	113.5	116.7	2.561	22.32	# RETINOL TMCH/MECH
+CG321	CG3RC1	CG3C31	UreyBradley	111.0	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG321	CG3RC1	CG3C51	UreyBradley	111.0	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG321	CG3RC1	CG3C52	UreyBradley	113.5	58.35	2.561	11.16	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
+CG321	CG3RC1	CG3RC1	UreyBradley	111.0	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG321	CG3RC1	CG331	UreyBradley	113.5	58.35	2.561	11.16	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
+CG321	CG3RC1	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# CARBOCY carbocyclic sugars
+CG321	CG301	CG321	UreyBradley	113.5	58.35	2.561	11.16	# CHOLEST cholesterol
+CG321	CG301	CG331	UreyBradley	113.5	58.35	2.561	11.16	# RETINOL TMCH/MECH
 CG321	CG301	OG301	Harmonic	114.5	45.5	# DMBU, dimethoxybutane, sna
-CG321	CG302	FGA3	UreyBradley	112.0	84.0	2.357	60.0	# TFE, trifluoroethanol
-CG321	CG311	CG3C51	UreyBradley	111.0	106.7	2.561	16.0	# CA, Cholic acid, cacha, 02/08
-CG321	CG311	CG3RC1	UreyBradley	103.7	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG321	CG311	CG321	UreyBradley	113.5	116.7	2.561	22.32	# LIPID glycerol
-CG321	CG311	CG324	UreyBradley	110.5	116.7	2.561	22.32	# FLAVOP PIP1,2,3
-CG321	CG311	CG331	UreyBradley	114.0	106.7	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
-CG321	CG311	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG321	CG302	FGA3	UreyBradley	112.0	42.0	2.357	30.0	# TFE, trifluoroethanol
+CG321	CG311	CG3C51	UreyBradley	111.0	53.35	2.561	8.0	# CA, Cholic acid, cacha, 02/08
+CG321	CG311	CG3RC1	UreyBradley	103.7	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG321	CG311	CG321	UreyBradley	113.5	58.35	2.561	11.16	# LIPID glycerol
+CG321	CG311	CG324	UreyBradley	110.5	58.35	2.561	11.16	# FLAVOP PIP1,2,3
+CG321	CG311	CG331	UreyBradley	114.0	53.35	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
+CG321	CG311	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG321	CG311	NG2R53	Harmonic	113.5	70.0	# drug design project, xxwy
 CG321	CG311	NG2S1	Harmonic	113.5	70.0	# PROT Alanine Dipeptide ab initio calc's (LK)
 CG321	CG311	OG302	Harmonic	109.7	115.0	# NA
 CG321	CG311	OG311	Harmonic	110.0	75.7	# NA
-CG321	CG314	CG321	UreyBradley	113.5	116.7	2.561	22.32	# 2MRB, Alpha benzyl gamma 2-methyl piperidine, cacha
-CG321	CG314	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG321	CG314	CG321	UreyBradley	113.5	58.35	2.561	11.16	# 2MRB, Alpha benzyl gamma 2-methyl piperidine, cacha
+CG321	CG314	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG321	CG314	NG3P2	Harmonic	110.0	40.0	# 2MRB, Alpha benzyl gamma 2-methyl piperidine, cacha
 CG321	CG314	NG3P3	Harmonic	110.0	67.7	# PROT new aliphatics, adm jr., 2/3/92
-CG321	CG321	CG3RC1	UreyBradley	111.0	106.7	2.561	16.0	# CARBOCY carbocyclic sugars
-CG321	CG321	CG321	UreyBradley	113.6	116.7	2.561	22.32	# PROT alkane update, adm jr., 3/2/92
-CG321	CG321	CG324	UreyBradley	110.5	116.7	2.561	22.32	# FLAVOP PIP1,2,3
-CG321	CG321	CG331	UreyBradley	115.0	116.0	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
-CG321	CG321	HGA2	UreyBradley	110.1	53.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG321	CG321	CG3RC1	UreyBradley	111.0	53.35	2.561	8.0	# CARBOCY carbocyclic sugars
+CG321	CG321	CG321	UreyBradley	113.6	58.35	2.561	11.16	# PROT alkane update, adm jr., 3/2/92
+CG321	CG321	CG324	UreyBradley	110.5	58.35	2.561	11.16	# FLAVOP PIP1,2,3
+CG321	CG321	CG331	UreyBradley	115.0	58.0	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
+CG321	CG321	HGA2	UreyBradley	110.1	26.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG321	CG321	NG2S1	Harmonic	113.5	70.0	# slack parameter picked up by 3CPD ==> re-optimize?
 CG321	CG321	OG3C61	Harmonic	111.5	45.0	# DIOX, dioxane
 CG321	CG321	OG301	Harmonic	111.5	45.0	# diethylether, alex
@@ -2046,15 +2052,15 @@ CG321	CG321	OG303	Harmonic	110.1	75.7	# LIPID acetic acid
 CG321	CG321	OG311	Harmonic	110.1	75.7	# PROT MeOH, EMB, 10/10/89
 CG321	CG321	SG3O1	Harmonic	105.5	43.0	# PSNA, propyl sulfonate, xhe
 CG321	CG321	SG311	Harmonic	114.5	58.0	# PROT expt. MeEtS,     3/26/92 (FL)
-CG321	CG324	HGA2	UreyBradley	111.8	53.0	2.179	45.06	# FLAVOP PIP1,2,3
-CG321	CG324	HGP5	UreyBradley	110.1	66.86	2.179	45.06	# LIPID alkane
+CG321	CG324	HGA2	UreyBradley	111.8	26.5	2.179	22.53	# FLAVOP PIP1,2,3
+CG321	CG324	HGP5	UreyBradley	110.1	33.43	2.179	22.53	# LIPID alkane
 CG321	CG324	NG2O1	Harmonic	109.0	56.8	# NIPR, nitropropane, abar
 CG321	CG324	NG2P1	Harmonic	110.0	67.7	# RETINOL SCK1, protonated Schiff's base #eq#
 CG321	CG324	NG3P0	Harmonic	115.0	67.7	# LIPID tetramethylammonium
 CG321	CG324	NG3P1	Harmonic	110.0	100.0	# FLAVOP PIP1,2,3
 CG321	CG324	NG3P2	Harmonic	110.0	40.0	# PIP, piperidine
 CG321	CG324	NG3P3	Harmonic	110.0	67.7	# LIPID ethanolamine
-CG321	CG331	HGA3	UreyBradley	110.1	69.2	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG321	CG331	HGA3	UreyBradley	110.1	34.6	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG321	NG2R51	NG2R50	Harmonic	117.9	70.0	# ETRZ, 1-Ethyl-1,2,3-trizaole, kevo
 CG321	NG2S1	HGP1	Harmonic	117.0	35.0	# PROT NMA Vibrational Modes (LK)
 CG321	NG2S3	HGP1	Harmonic	109.5	51.8	# NESM, N-ethyl-sulfamate, my & kevo
@@ -2066,9 +2072,9 @@ CG321	NG321	HGPAM2	Harmonic	112.1	41.0	# AMINE aliphatic amines
 CG321	OG3C61	CG321	Harmonic	109.7	95.0	# DIOX, dioxane
 CG321	OG301	CG321	Harmonic	109.7	95.0	# diethylether, alex
 CG321	OG301	CG331	Harmonic	109.7	95.0	# diethylether, alex
-CG321	OG303	PG1	UreyBradley	120.0	40.0	2.33	70.0	# NA !Reorganization: PC and others
-CG321	OG303	PG2	UreyBradley	120.0	40.0	2.33	70.0	# NA !Reorganization: TH5P and others
-CG321	OG303	SG3O1	UreyBradley	109.0	30.0	1.9	54.0	# LIPID methylsulfate
+CG321	OG303	PG1	UreyBradley	120.0	20.0	2.33	35.0	# NA !Reorganization: PC and others
+CG321	OG303	PG2	UreyBradley	120.0	20.0	2.33	35.0	# NA !Reorganization: TH5P and others
+CG321	OG303	SG3O1	UreyBradley	109.0	15.0	1.9	27.0	# LIPID methylsulfate
 CG321	OG311	HGP1	Harmonic	106.0	50.0	# sng mod (qm and crystal data); was 57.5 106
 CG321	PG1	OG2P1	Harmonic	103.0	98.9	# BDFP, Benzylphosphonate \ re-optimize?
 CG321	PG1	OG311	Harmonic	94.0	90.1	# BDFP, BDFD, Benzylphosphonate
@@ -2083,36 +2089,36 @@ CG321	SG301	SG301	Harmonic	103.3	72.5	# PROT expt. dimethyldisulfide,    3/26/92
 CG321	SG311	CG321	Harmonic	95.0	34.0	# PROTNA sahc
 CG321	SG311	CG331	Harmonic	95.0	34.0	# PROT expt. MeEtS,    3/26/92 (FL)
 CG321	SG311	HGP3	Harmonic	95.0	38.8	# PROT methanethiol pure solvent, adm jr., 6/22/92
-CG322	CG331	HGA3	UreyBradley	110.5	66.0	2.181	76.0	# FLUROALK fluoroalkanes
-CG323	CG331	HGA3	UreyBradley	110.1	69.2	2.179	45.06	# PROT ethylthiolate, adm jr., 6/1/92
+CG322	CG331	HGA3	UreyBradley	110.5	33.0	2.181	38.0	# FLUROALK fluoroalkanes
+CG323	CG331	HGA3	UreyBradley	110.1	34.6	2.179	22.53	# PROT ethylthiolate, adm jr., 6/1/92
 CG324	CG2O1	NG2S0	Harmonic	112.5	20.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 CG324	CG2O1	NG2S1	Harmonic	116.5	80.0	# PROT NMA Vib Modes (LK)
-CG324	CG2O1	NG2S2	UreyBradley	116.5	100.0	2.45	100.0	# PROT adm jr. 8/13/90  geometry and vibrations
+CG324	CG2O1	NG2S2	UreyBradley	116.5	50.0	2.45	50.0	# PROT adm jr. 8/13/90  geometry and vibrations
 CG324	CG2O1	OG2D1	Harmonic	121.0	80.0	# PROT Alanine Dipeptide ab initio calc's (LK)
-CG324	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
+CG324	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
 CG324	CG3C31	CG3C31	Harmonic	120.0	58.35	# AMCP, aminomethyl cyclopropane; from FLAVOP PIP1,2,3; jhs ! Kenno: "outside angle" of a 3-membered ring; the QM value is ~119 and the MM ~115.
 CG324	CG3C31	HGA1	Harmonic	110.1	34.6	# AMCP, aminomethyl cyclopropane; from PROT alkane update, adm jr., 3/2/92; jhs, UB term deleted
-CG324	CG311	HGA1	UreyBradley	111.8	53.0	2.179	45.06	# FLAVOP PIP1,2,3
+CG324	CG311	HGA1	UreyBradley	111.8	26.5	2.179	22.53	# FLAVOP PIP1,2,3
 CG324	CG311	NG2S1	Harmonic	113.5	70.0	# G3P(R/S), 01OH04
 CG324	CG311	OG311	Harmonic	112.1	75.7	# FLAVOP PIP1,2,3
-CG324	CG321	CG331	UreyBradley	110.5	116.7	2.561	22.32	# NIPR, nitropropane, abar
-CG324	CG321	HGA2	UreyBradley	110.1	53.0	2.179	45.06	# FLAVOP PIP1,2,3
+CG324	CG321	CG331	UreyBradley	110.5	58.35	2.561	11.16	# NIPR, nitropropane, abar
+CG324	CG321	HGA2	UreyBradley	110.1	26.5	2.179	22.53	# FLAVOP PIP1,2,3
 CG324	CG321	OG3C61	Harmonic	106.5	50.0	# MORP, morpholine
 CG324	CG321	OG302	Harmonic	110.1	75.7	# LIPID acetic acid
 CG324	CG321	OG303	Harmonic	110.1	75.7	# LIPID acetic acid
 CG324	CG321	OG311	Harmonic	112.1	75.7	# FLAVOP PIP1,2,3
 CG324	CG321	SG311	Harmonic	110.0	70.0	# TMOR, thiomorpholine
-CG324	CG331	HGA3	UreyBradley	110.1	69.2	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG324	CG331	HGA3	UreyBradley	110.1	34.6	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG324	NG2O1	OG2N1	Harmonic	117.0	56.0	# NIPR, nitropropane, abar
 CG324	NG2P1	HGP2	Harmonic	120.0	40.4	# PROT 107.5->120.0 to make planar Arg (KK)
-CG324	NG3P0	CG324	UreyBradley	109.5	120.0	2.466	52.0	# LIPID tetraethylammonium, from CG334  NG3P0  CG324
-CG324	NG3P0	CG334	UreyBradley	109.5	120.0	2.466	52.0	# LIPID tetramethylammonium
+CG324	NG3P0	CG324	UreyBradley	109.5	60.0	2.466	26.0	# LIPID tetraethylammonium, from CG334  NG3P0  CG324
+CG324	NG3P0	CG334	UreyBradley	109.5	60.0	2.466	26.0	# LIPID tetramethylammonium
 CG324	NG3P1	CG324	Harmonic	115.2	45.0	# FLAVOP PIP1,2,3 ! tweaked 115.50 --> 115.20 by kevo
 CG324	NG3P1	CG334	Harmonic	109.5	45.0	# FLAVOP PIP1,2,3
-CG324	NG3P1	HGP2	UreyBradley	110.8	60.0	2.074	54.0	# FLAVOP PIP1,2,3
+CG324	NG3P1	HGP2	UreyBradley	110.8	30.0	2.074	27.0	# FLAVOP PIP1,2,3
 CG324	NG3P2	CG324	Harmonic	115.2	40.0	# PIP, piperidine ! tweaked 115.50 --> 115.20 by kevo
-CG324	NG3P2	HGP2	UreyBradley	110.8	60.0	2.074	54.0	# PIP, piperidine
-CG324	NG3P3	HGP2	UreyBradley	109.5	60.0	2.074	40.0	# PROT new stretch and bend; methylammonium (KK 03/10/92)
+CG324	NG3P2	HGP2	UreyBradley	110.8	30.0	2.074	27.0	# PIP, piperidine
+CG324	NG3P3	HGP2	UreyBradley	109.5	30.0	2.074	20.0	# PROT new stretch and bend; methylammonium (KK 03/10/92)
 CG331	CG1N1	NG1T1	Harmonic	180.0	21.2	# ACN, acetonitrile, kevo
 CG331	CG2D1	HGA4	Harmonic	117.0	22.0	# LIPID propene, yin,adm jr., 12/95
 CG331	CG2D1	HGR52	Harmonic	120.4	42.0	# RETINOL SCH2, Schiff's base, protonated
@@ -2125,48 +2131,48 @@ CG331	CG2DC2	HGA4	Harmonic	117.5	42.0	# RETINOL BTE2, 2-butene
 CG331	CG2N2	NG2P1	Harmonic	118.5	52.0	# AMDN, amidinium, mp2 geom, pram
 CG331	CG2O1	NG2S0	Harmonic	115.0	40.0	# DMF, Dimethylformamide, xxwy
 CG331	CG2O1	NG2S1	Harmonic	116.5	80.0	# PROT NMA Vib Modes (LK)
-CG331	CG2O1	NG2S2	UreyBradley	116.5	100.0	2.45	100.0	# PROT adm jr. 8/13/90  geometry and vibrations
+CG331	CG2O1	NG2S2	UreyBradley	116.5	50.0	2.45	50.0	# PROT adm jr. 8/13/90  geometry and vibrations
 CG331	CG2O1	OG2D1	Harmonic	121.0	80.0	# PROT Alanine Dipeptide ab initio calc's (LK)
-CG331	CG2O2	OG2D1	UreyBradley	125.0	140.0	2.442	40.0	# PROT adm jr. 5/02/91, acetic acid pure solvent; LIPID methyl acetate
-CG331	CG2O2	OG302	UreyBradley	109.0	110.0	2.326	40.0	# LIPID methyl acetate
+CG331	CG2O2	OG2D1	UreyBradley	125.0	70.0	2.442	20.0	# PROT adm jr. 5/02/91, acetic acid pure solvent; LIPID methyl acetate
+CG331	CG2O2	OG302	UreyBradley	109.0	55.0	2.326	20.0	# LIPID methyl acetate
 CG331	CG2O2	OG311	Harmonic	110.5	55.0	# PROT adm jr, 10/17/90, acetic acid vibrations
-CG331	CG2O3	OG2D2	UreyBradley	116.0	80.0	2.353	100.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
+CG331	CG2O3	OG2D2	UreyBradley	116.0	40.0	2.353	50.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
 CG331	CG2O4	HGR52	Harmonic	116.0	65.0	# ALDEHYDE acetaldehyde adm 11/08
 CG331	CG2O4	OG2D1	Harmonic	126.0	45.0	# ALDEHYDE acetaldehyde adm 11/08
 CG331	CG2O5	CG331	Harmonic	115.6	35.0	# ACO, acetone adm 11/08
 CG331	CG2O5	OG2D3	Harmonic	122.2	75.0	# ACO, acetone adm 11/08
 CG331	CG2R51	NG2R51	Harmonic	124.0	45.8	# PROT his, ADM JR., 7/22/89, FC FROM CA CT2CT
 CG331	CG2R61	NG2R60	Harmonic	122.3	45.8	# 3A2MPD, 3-amino-2-methyl-pyridine CDCA conjugate, cacha
-CG331	CG3C51	CG3C51	UreyBradley	115.0	116.0	2.561	16.0	# TF2M viv
-CG331	CG3C51	CG3C52	UreyBradley	115.0	116.0	2.561	16.0	# TF2M viv
-CG331	CG3C51	CG3RC1	UreyBradley	108.5	106.7	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
-CG331	CG3C51	HGA1	UreyBradley	110.1	69.2	2.179	45.06	# TF2M viv
+CG331	CG3C51	CG3C51	UreyBradley	115.0	58.0	2.561	8.0	# TF2M viv
+CG331	CG3C51	CG3C52	UreyBradley	115.0	58.0	2.561	8.0	# TF2M viv
+CG331	CG3C51	CG3RC1	UreyBradley	108.5	53.35	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
+CG331	CG3C51	HGA1	UreyBradley	110.1	34.6	2.179	22.53	# TF2M viv
 CG331	CG3C51	OG3C51	Harmonic	111.5	45.0	# TF2M, viv
-CG331	CG3RC1	CG3C51	UreyBradley	113.5	116.7	2.561	22.32	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
-CG331	CG3RC1	CG3RC1	UreyBradley	113.5	116.7	2.561	22.32	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
-CG331	CG301	CG331	UreyBradley	113.5	116.7	2.561	22.32	# RETINOL TMCH/MECH
+CG331	CG3RC1	CG3C51	UreyBradley	113.5	58.35	2.561	11.16	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
+CG331	CG3RC1	CG3RC1	UreyBradley	113.5	58.35	2.561	11.16	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
+CG331	CG301	CG331	UreyBradley	113.5	58.35	2.561	11.16	# RETINOL TMCH/MECH
 CG331	CG301	CLGA3	Harmonic	111.2	97.0	# TCLE
 CG331	CG301	OG301	Harmonic	111.5	45.0	# AMOL, alpha-methoxy-lactic acid, og
 CG331	CG301	OG302	Harmonic	110.1	75.7	# AMGT, Alpha Methyl Gamma Tert Butyl Glu Acid CDCA Amide, cacha
 CG331	CG301	OG311	Harmonic	110.1	75.7	# AMOL, alpha-methoxy-lactic acid, og
-CG331	CG302	FGA3	UreyBradley	112.0	84.0	2.357	60.0	# FLUROALK fluoroalkanes
-CG331	CG311	CG3C51	UreyBradley	108.5	106.7	2.561	16.0	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
-CG331	CG311	CG331	UreyBradley	114.0	106.7	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
+CG331	CG302	FGA3	UreyBradley	112.0	42.0	2.357	30.0	# FLUROALK fluoroalkanes
+CG331	CG311	CG3C51	UreyBradley	108.5	53.35	2.561	8.0	# BAM1, bile acid steroidal C-D ring, cacha, 02/08
+CG331	CG311	CG331	UreyBradley	114.0	53.35	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
 CG331	CG311	CLGA1	Harmonic	111.2	88.0	# DCLE
-CG331	CG311	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG331	CG311	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG331	CG311	NG2S1	Harmonic	113.5	70.0	# PROT Alanine Dipeptide ab initio calc's (LK)
 CG331	CG311	OG301	Harmonic	111.5	45.0	# all34_ethers_1a OC30A CC32A CC33A, gk or og (not affected by mistake)
 CG331	CG311	OG302	Harmonic	110.1	75.7	# LIPID acetic acid
 CG331	CG311	OG303	Harmonic	109.7	115.0	# PROTNA Ser-Phos
 CG331	CG311	OG311	Harmonic	110.1	75.7	# PROT MeOH, EMB, 10/10/89
-CG331	CG312	FGA2	UreyBradley	112.0	100.0	2.357	60.0	# FLUROALK fluoroalkanes
-CG331	CG312	HGA7	UreyBradley	112.0	64.0	2.168	6.0	# FLUROALK fluoroalkanes
-CG331	CG314	HGA1	UreyBradley	110.1	69.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG331	CG312	FGA2	UreyBradley	112.0	50.0	2.357	30.0	# FLUROALK fluoroalkanes
+CG331	CG312	HGA7	UreyBradley	112.0	32.0	2.168	3.0	# FLUROALK fluoroalkanes
+CG331	CG314	HGA1	UreyBradley	110.1	34.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG331	CG314	NG3P3	Harmonic	110.0	67.7	# PROT new aliphatics, adm jr., 2/3/92
 CG331	CG321	CG3C31	Harmonic	111.0	53.35	# 1BOX, 1-butene oxide, sc
-CG331	CG321	CG331	UreyBradley	114.0	106.7	2.561	16.0	# PROT alkane update, adm jr., 3/2/92
+CG331	CG321	CG331	UreyBradley	114.0	53.35	2.561	8.0	# PROT alkane update, adm jr., 3/2/92
 CG331	CG321	CLGA1	Harmonic	112.2	71.0	# CLET
-CG331	CG321	HGA2	UreyBradley	110.1	69.2	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG331	CG321	HGA2	UreyBradley	110.1	34.6	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG331	CG321	NG2R51	Harmonic	120.0	70.0	# ETRZ, 1-Ethyl-1,2,3-trizaole, from CG331 CG321 NG2S1, kevo
 CG331	CG321	NG2S1	Harmonic	120.0	70.0	# DECB, diethyl carbamate, cacha & xxwy ! 120, really??? DBLCHECK WITH WENBO!!!
 CG331	CG321	NG2S3	Harmonic	109.7	27.3	# NESM, N-ethyl-sulfamate, my & kevo
@@ -2181,29 +2187,29 @@ CG331	CG321	SG3O2	Harmonic	105.0	45.0	# EESM, N-ethylethanesulfonamide; MESN, me
 CG331	CG321	SG3O3	Harmonic	105.0	45.0	# MESO, methylethylsulfoxide, mnoon
 CG331	CG321	SG301	Harmonic	112.5	58.0	# PROT as in expt.MeEtS & DALC crystal,  5/15/92
 CG331	CG321	SG311	Harmonic	114.5	58.0	# PROT expt. MeEtS,     3/26/92 (FL)
-CG331	CG322	FGA1	UreyBradley	112.0	88.0	2.369	60.0	# FLUROALK fluoroalkanes
-CG331	CG322	HGA6	UreyBradley	112.0	62.0	2.168	6.0	# FLUROALK fluoroalkanes
-CG331	CG323	HGA2	UreyBradley	110.1	69.2	2.179	45.06	# PROT ethylthiolate, adm jr., 6/1/92
+CG331	CG322	FGA1	UreyBradley	112.0	44.0	2.369	30.0	# FLUROALK fluoroalkanes
+CG331	CG322	HGA6	UreyBradley	112.0	31.0	2.168	3.0	# FLUROALK fluoroalkanes
+CG331	CG323	HGA2	UreyBradley	110.1	34.6	2.179	22.53	# PROT ethylthiolate, adm jr., 6/1/92
 CG331	CG323	SG302	Harmonic	118.0	55.0	# PROT ethylthiolate, adm jr., 6/1/92
-CG331	CG324	HGA2	UreyBradley	110.1	69.2	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
-CG331	CG324	HGP5	UreyBradley	110.1	66.86	2.179	45.06	# LIPID alkane
+CG331	CG324	HGA2	UreyBradley	110.1	34.6	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
+CG331	CG324	HGP5	UreyBradley	110.1	33.43	2.179	22.53	# LIPID alkane
 CG331	CG324	NG3P0	Harmonic	115.0	67.7	# LIPID tetramethylammonium
 CG331	CG324	NG3P3	Harmonic	110.0	67.7	# PROT new aliphatics, adm jr., 2/3/92
-CG331	CG331	HGA3	UreyBradley	110.1	75.0	2.179	45.06	# PROT alkane update, adm jr., 3/2/92
+CG331	CG331	HGA3	UreyBradley	110.1	37.5	2.179	22.53	# PROT alkane update, adm jr., 3/2/92
 CG331	NG2S0	CG331	Harmonic	121.0	45.0	# DMF, Dimethylformamide, xxwy
 CG331	NG2S1	HGP1	Harmonic	117.0	35.0	# PROT NMA Vibrational Modes (LK)
 CG331	NG2S3	HGP1	Harmonic	109.0	35.0	# NABAKB phosphoramidates
-CG331	NG2S3	PG1	UreyBradley	118.3	220.0	2.33	70.0	# NABAKB phosphoramidates
+CG331	NG2S3	PG1	UreyBradley	118.3	110.0	2.33	35.0	# NABAKB phosphoramidates
 CG331	NG2S3	SG3O1	Harmonic	103.1	39.5	# NMSM, N-methyl-sulfamate, my
 CG331	NG311	HGP1	Harmonic	111.5	42.3	# MMSM, N-methylmethanesulfonamide; MBSM, N-methylbenzenesulfonamide; xxwy
 CG331	NG311	HGPAM1	Harmonic	104.0	45.0	# MGU2, methylguanidine2
 CG331	NG311	SG3O2	Harmonic	114.0	68.0	# MMSM, N-methylmethanesulfonamide; MBSM, N-methylbenzenesulfonamide; xxwy
 CG331	OG301	CG3C51	Harmonic	107.0	65.0	# THF2, THF-2'OMe c2'-om-cm, from Nucl. Acids, ed
 CG331	OG301	CG331	Harmonic	109.7	95.0	# diethylether, alex!from CG321  OG301  CCT2, DME viv
-CG331	OG303	PG0	UreyBradley	120.0	40.0	2.33	70.0	# LIPID phosphate !Reorganization:MP_0
-CG331	OG303	PG1	UreyBradley	120.0	40.0	2.33	70.0	# LIPID phosphate !Reorganization:MP_1
-CG331	OG303	PG2	UreyBradley	120.0	40.0	2.33	70.0	# LIPID phosphate !Reorganization:MP_2
-CG331	OG303	SG3O1	UreyBradley	109.0	30.0	1.9	54.0	# LIPID methylsulfate
+CG331	OG303	PG0	UreyBradley	120.0	20.0	2.33	35.0	# LIPID phosphate !Reorganization:MP_0
+CG331	OG303	PG1	UreyBradley	120.0	20.0	2.33	35.0	# LIPID phosphate !Reorganization:MP_1
+CG331	OG303	PG2	UreyBradley	120.0	20.0	2.33	35.0	# LIPID phosphate !Reorganization:MP_2
+CG331	OG303	SG3O1	UreyBradley	109.0	15.0	1.9	27.0	# LIPID methylsulfate
 CG331	OG303	SG3O2	Harmonic	113.0	48.0	# MMST, methyl methanesulfonate, xxwy
 CG331	OG311	HGP1	Harmonic	106.0	57.5	# Team Sugar, HCP1M OC311M CC331M; unchanged
 CG331	SG3O1	OG2P1	Harmonic	100.0	85.0	# MSNA, methyl sulfonate, xhe
@@ -2218,29 +2224,30 @@ CG331	SG301	SG301	Harmonic	103.3	72.5	# PROT expt. dimethyldisulfide,    3/26/92
 CG331	SG311	HGP3	Harmonic	95.0	43.0	# PROT methanethiol pure solvent, adm jr., 6/22/92
 CG334	NG2O1	OG2N1	Harmonic	120.0	60.0	# NIME, nitromethane, abar ! we'll tolerate the angle strain in this specific case - Kenno
 CG334	NG2P1	HGP2	Harmonic	120.0	40.4	# PROT methylguanidinium, adm jr., 3/26/92
-CG334	NG3P0	CG334	UreyBradley	109.5	120.0	2.466	52.0	# LIPID tetramethylammonium
+CG334	NG3P0	CG334	UreyBradley	109.5	60.0	2.466	26.0	# LIPID tetramethylammonium
 CG334	NG3P0	OG311	Harmonic	100.0	69.0	# TMAOP, Hydroxy(trimethyl)Ammonium, xxwy
 CG334	NG3P0	OG312	Harmonic	112.0	80.0	# TMAO, trimethylamine N-oxide, xxwy & ejd
-CG334	NG3P1	HGP2	UreyBradley	110.8	60.0	2.074	54.0	# FLAVOP PIP1,2,3
-CG334	NG3P3	HGP2	UreyBradley	109.5	60.0	2.074	40.0	# PROT new stretch and bend; methylammonium (KK 03/10/92)
+CG334	NG3P1	HGP2	UreyBradley	110.8	30.0	2.074	27.0	# FLAVOP PIP1,2,3
+CG334	NG3P3	HGP2	UreyBradley	109.5	30.0	2.074	20.0	# PROT new stretch and bend; methylammonium (KK 03/10/92)
 CLGA1	CG311	CLGA1	Harmonic	109.0	95.0	# DCLE
 CLGA1	CG311	HGA1	Harmonic	108.5	44.0	# DCLE
 CLGA1	CG321	HGA2	Harmonic	107.0	42.0	# CLET, chloroethane
 CLGA3	CG301	CLGA3	Harmonic	109.0	95.0	# TCLE
-FGA1	CG3C51	HGA6	UreyBradley	108.89	115.0	1.997	10.0	# FLUROALK fluoroalkanes
-FGA1	CG322	HGA6	UreyBradley	108.89	115.0	1.997	10.0	# FLUROALK fluoroalkanes
-FGA2	CG312	FGA2	UreyBradley	107.0	300.0	2.17	20.0	# FLUROALK fluoroalkanes
-FGA2	CG312	HGA7	UreyBradley	108.89	83.8	1.98	10.0	# FLUROALK fluoroalkanes
-FGA2	CG312	PG1	UreyBradley	122.0	100.0	2.357	60.0	# BDFP, Difuorobenzylphosphonate \ re-optimize?
-FGA2	CG312	PG2	UreyBradley	122.0	100.0	2.357	60.0	# BDFD, Difuorobenzylphosphonate / re-optimize?
-FGA3	CG302	FGA3	UreyBradley	107.0	236.0	2.155	60.0	# FLUROALK fluoroalkanes
+FGA1	CG3C51	HGA6	UreyBradley	108.89	57.5	1.997	5.0	# FLUROALK fluoroalkanes
+FGA1	CG322	HGA6	UreyBradley	108.89	57.5	1.997	5.0	# FLUROALK fluoroalkanes
+FGA2	CG312	FGA2	UreyBradley	107.0	150.0	2.17	10.0	# FLUROALK fluoroalkanes
+FGA2	CG312	HGA7	UreyBradley	108.89	41.9	1.98	5.0	# FLUROALK fluoroalkanes
+FGA2	CG312	PG1	UreyBradley	122.0	50.0	2.357	30.0	# BDFP, Difuorobenzylphosphonate \ re-optimize?
+FGA2	CG312	PG2	UreyBradley	122.0	50.0	2.357	30.0	# BDFD, Difuorobenzylphosphonate / re-optimize?
+FGA3	CG302	FGA3	UreyBradley	107.0	118.0	2.155	30.0	# FLUROALK fluoroalkanes
+FGP1	ALG1	FGP1	UreyBradley	109.47	23.0	2.8186	15.0	# aluminum tetrafluoride, ALF4, tetrahedral
 HGA1	CG3C31	OG3C31	Harmonic	118.5	64.0	# 1BOX, 1-butene oxide, sc
 HGA1	CG3C51	NG2R51	Harmonic	111.0	43.0	# NA From HGA1   CG3C51 NN2
 HGA1	CG3C51	NG2R61	Harmonic	111.0	43.0	# NA
 HGA1	CG3C51	NG2S0	Harmonic	112.0	48.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 HGA1	CG3C51	NG2S3	Harmonic	110.0	48.0	# NABAKB  phosphoramidates
 HGA1	CG3C51	NG301	Harmonic	111.0	43.0	# NADH, NDPH; Kenno: reverted to uncommented parameter from par_all27_na.prm
-HGA1	CG3C51	NG321	UreyBradley	109.5	64.8	2.14	100.0	# AMINE aliphatic amines
+HGA1	CG3C51	NG321	UreyBradley	109.5	32.4	2.14	50.0	# AMINE aliphatic amines
 HGA1	CG3C51	OG3C51	Harmonic	107.3	70.0	# THF 10/21/05, viv
 HGA1	CG3C51	OG301	Harmonic	108.5	45.9	# THF2, THF-2'OMe h2''-c2'-om, from Nucl. Acids, ed
 HGA1	CG3C51	OG303	Harmonic	109.5	60.0	# PROTNA Ser-Phos
@@ -2256,28 +2263,28 @@ HGA1	CG311	OG302	Harmonic	109.5	60.0	# PROTNA Ser-Phos
 HGA1	CG311	OG303	Harmonic	109.5	60.0	# PROTNA Ser-Phos
 HGA1	CG311	OG311	Harmonic	108.89	45.9	# PROT MeOH, EMB, 10/10/89
 HGA1	CG311	OG312	Harmonic	117.8	65.9	# BIPHENYL ANALOGS, peml
-HGA1	CG314	NG3P2	UreyBradley	102.3	90.0	2.101	70.0	# 2MRB, Alpha benzyl gamma 2-methyl piperidine, cacha
+HGA1	CG314	NG3P2	UreyBradley	102.3	45.0	2.101	35.0	# 2MRB, Alpha benzyl gamma 2-methyl piperidine, cacha
 HGA1	CG314	NG3P3	Harmonic	107.5	51.5	# PROT new aliphatics, adm jr., 2/3/92
-HGA2	CG3C31	HGA2	UreyBradley	117.0	46.0	1.802	10.8	# PROTMOD cyclopropane
+HGA2	CG3C31	HGA2	UreyBradley	117.0	23.0	1.802	5.4	# PROTMOD cyclopropane
 HGA2	CG3C31	OG3C31	Harmonic	115.0	68.5	# 1EOX, 1-ethylene oxide, sc
-HGA2	CG3C41	HGA2	UreyBradley	105.0	56.0	1.8067	10.8	# CBU, cyclobutane; AZDO, 2-azetidinone; QM by Nikolay Simakov; lsk & kevo
+HGA2	CG3C41	HGA2	UreyBradley	105.0	28.0	1.8067	5.4	# CBU, cyclobutane; AZDO, 2-azetidinone; QM by Nikolay Simakov; lsk & kevo
 HGA2	CG3C41	NG2R43	Harmonic	110.8	51.0	# AZDO, 2-azetidinone, lsk & kevo
-HGA2	CG3C52	HGA2	UreyBradley	106.8	77.0	1.802	10.8	# THF, 10/17/05 viv
+HGA2	CG3C52	HGA2	UreyBradley	106.8	38.5	1.802	5.4	# THF, 10/17/05 viv
 HGA2	CG3C52	NG2R50	Harmonic	109.8	44.0	# x 2IMI, 2-imidazoline; 2HPR, 2H-pyrrole, kevo
 HGA2	CG3C52	NG2R53	Harmonic	111.0	59.0	# 2PDO, 2-pyrrolidinone, kevo
 HGA2	CG3C52	NG2S0	Harmonic	108.0	48.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 HGA2	CG3C52	NG3C51	Harmonic	109.0	54.0	# v 107.7 PRLD, pyrrolidine; 110.8 2PRL, 2-pyrroline; 110.4 3PRL, 3-pyrroline; 111.4 2IMI, 2-imidazoline; 111.7 2PRZ, 2-pyrazoline, kevo
 HGA2	CG3C52	OG3C51	Harmonic	107.3	70.0	# THF 10/21/05, viv
-HGA2	CG3C54	HGA2	UreyBradley	109.0	71.0	1.802	10.8	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
+HGA2	CG3C54	HGA2	UreyBradley	109.0	35.5	1.802	5.4	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 HGA2	CG3C54	NG2R52	Harmonic	107.0	54.0	# x 2IMP, 2-imidazoline.H+; 2HPP, 2H-pyrrole.H+, kevo
 HGA2	CG3C54	NG3C51	Harmonic	114.6	53.0	# IMDP, imidazolidine, erh and kevo
 HGA2	CG3C54	NG3P2	Harmonic	109.15	51.5	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
-HGA2	CG321	HGA2	UreyBradley	109.0	71.0	1.802	10.8	# PROT alkane update, adm jr., 3/2/92
+HGA2	CG321	HGA2	UreyBradley	109.0	35.5	1.802	5.4	# PROT alkane update, adm jr., 3/2/92
 HGA2	CG321	NG2R51	Harmonic	110.1	33.43	# ETRZ, 1-Ethyl-1,2,3-trizaole, from NG2R51 CG331 HGA3, kevo
 HGA2	CG321	NG2S1	Harmonic	109.5	51.5	# PROT from NG2S1  CG331  HA, for lactams, adm jr.
 HGA2	CG321	NG2S3	Harmonic	105.2	38.3	# NESM, N-ethyl-sulfamate, my & kevo
-HGA2	CG321	NG311	UreyBradley	109.5	64.8	2.13	100.0	# PEI polymers, kevo
-HGA2	CG321	NG321	UreyBradley	109.5	64.8	2.14	100.0	# AMINE aliphatic amines
+HGA2	CG321	NG311	UreyBradley	109.5	32.4	2.13	50.0	# PEI polymers, kevo
+HGA2	CG321	NG321	UreyBradley	109.5	32.4	2.14	50.0	# AMINE aliphatic amines
 HGA2	CG321	OG3C61	Harmonic	109.5	45.0	# DIOX, dioxane
 HGA2	CG321	OG3R60	Harmonic	111.5	55.0	# PY02, 2h-pyran
 HGA2	CG321	OG301	Harmonic	108.89	45.9	# ETOB, Ethoxybenzene, cacha
@@ -2285,31 +2292,31 @@ HGA2	CG321	OG302	Harmonic	109.5	60.0	# PROT adm jr. 4/05/91, methyl acetate
 HGA2	CG321	OG303	Harmonic	109.5	60.0	# PROTNA Thr-Phos
 HGA2	CG321	OG311	Harmonic	108.89	45.9	# PROT MeOH, EMB, 10/10/89
 HGA2	CG321	OG312	Harmonic	118.3	65.0	# PROT ethoxide 6-31+G* geom/freq, adm jr., 6/1/92
-HGA2	CG321	PG1	UreyBradley	110.0	180.0	1.802	10.8	# BDFP, Benzylphosphonate \ re-optimize?
-HGA2	CG321	PG2	UreyBradley	110.0	180.0	1.802	10.8	# BDFD, Benzylphosphonate / re-optimize?
+HGA2	CG321	PG1	UreyBradley	110.0	90.0	1.802	5.4	# BDFP, Benzylphosphonate \ re-optimize?
+HGA2	CG321	PG2	UreyBradley	110.0	90.0	1.802	5.4	# BDFD, Benzylphosphonate / re-optimize?
 HGA2	CG321	SG3O1	Harmonic	109.0	49.0	# ESNA, ethyl sulfonate, xhe
 HGA2	CG321	SG3O2	Harmonic	107.0	45.0	# EESM, N-ethylethanesulfonamide; MESN, methyl ethyl sulfone; xxwy & xhe
 HGA2	CG321	SG3O3	Harmonic	107.0	45.0	# MESO, methylethylsulfoxide, mnoon
 HGA2	CG321	SG301	Harmonic	111.0	38.0	# PROT new S-S atom type 8/24/90
 HGA2	CG321	SG311	Harmonic	111.3	46.1	# PROT vib. freq. and HF/geo. (DTN) 8/24/90
-HGA2	CG323	HGA2	UreyBradley	108.4	71.0	1.775	28.0	# PROT methylthiolate, adm jr., 6/1/92
+HGA2	CG323	HGA2	UreyBradley	108.4	35.5	1.775	14.0	# PROT methylthiolate, adm jr., 6/1/92
 HGA2	CG323	SG302	Harmonic	112.3	40.0	# PROT methylthiolate, adm jr., 6/1/92
-HGA2	CG324	HGA2	UreyBradley	109.0	71.0	1.802	10.8	# PIP1,2,3
+HGA2	CG324	HGA2	UreyBradley	109.0	35.5	1.802	5.4	# PIP1,2,3
 HGA2	CG324	NG2O1	Harmonic	106.3	60.0	# NIPR, nitropropane, abar
 HGA2	CG324	NG2P1	Harmonic	110.1	42.0	# RETINOL SCK1, deprotonated Schiff's base #eq#
-HGA2	CG324	NG3P1	UreyBradley	102.3	90.0	2.101	70.0	# FLAVOP PIP1,2,3
-HGA2	CG324	NG3P2	UreyBradley	102.3	90.0	2.101	70.0	# PIP, piperidine
-HGA2	CG324	NG3P3	UreyBradley	107.5	90.0	2.101	70.0	# NA methylammonium
-HGA3	CG323	HGA3	UreyBradley	108.4	71.0	1.775	28.0	# PROT methylthiolate, adm jr., 6/1/92
+HGA2	CG324	NG3P1	UreyBradley	102.3	45.0	2.101	35.0	# FLAVOP PIP1,2,3
+HGA2	CG324	NG3P2	UreyBradley	102.3	45.0	2.101	35.0	# PIP, piperidine
+HGA2	CG324	NG3P3	UreyBradley	107.5	45.0	2.101	35.0	# NA methylammonium
+HGA3	CG323	HGA3	UreyBradley	108.4	35.5	1.775	14.0	# PROT methylthiolate, adm jr., 6/1/92
 HGA3	CG323	SG302	Harmonic	112.3	40.0	# PROT methylthiolate, adm jr., 6/1/92
-HGA3	CG331	HGA3	UreyBradley	108.4	71.0	1.802	10.8	# PROT alkane update, adm jr., 3/2/92
+HGA3	CG331	HGA3	UreyBradley	108.4	35.5	1.802	5.4	# PROT alkane update, adm jr., 3/2/92
 HGA3	CG331	NG2D1	Harmonic	113.5	42.0	# RETINOL SCH1, Schiff's base, deprotonated
 HGA3	CG331	NG2R51	Harmonic	110.1	33.43	# NA FOR 9-M-G(C), adm jr.
-HGA3	CG331	NG2R61	UreyBradley	110.1	66.86	2.179	45.06	# 1MTH, 1-Methyl-Thymine, kevo for gsk/ibm
+HGA3	CG331	NG2R61	UreyBradley	110.1	33.43	2.179	22.53	# 1MTH, 1-Methyl-Thymine, kevo for gsk/ibm
 HGA3	CG331	NG2S0	Harmonic	105.0	50.0	# DMF, Dimethylformamide, xxwy
 HGA3	CG331	NG2S1	Harmonic	109.5	51.5	# PROT NMA crystal (JCS)
 HGA3	CG331	NG2S3	Harmonic	107.5	51.5	# Was introduced for 'PROT methylguanidiniumi (MGU1, MGU2)', then (questionably) transferred to 'Phosphoramidate (PHA)'. In 2008, the atom types were split ==> RE-OPTIMIZE!!!
-HGA3	CG331	NG311	UreyBradley	109.7	61.0	2.14	100.0	# MGU2, methylguanidine2
+HGA3	CG331	NG311	UreyBradley	109.7	30.5	2.14	50.0	# MGU2, methylguanidine2
 HGA3	CG331	OG301	Harmonic	108.89	45.9	# MEOB, Methoxybenzene, cacha
 HGA3	CG331	OG302	Harmonic	109.5	60.0	# PROT adm jr. 4/05/91, methyl acetate
 HGA3	CG331	OG303	Harmonic	109.5	60.0	# NA DMP, ADM Jr.
@@ -2320,11 +2327,11 @@ HGA3	CG331	SG3O2	Harmonic	108.5	45.0	# DMSN, dimethyl sulfone; MSAM, methanesulf
 HGA3	CG331	SG3O3	Harmonic	111.3	46.1	# DMSO, dimethylsulfoxide (ML Strader, et al.JPC2002_A106_1074), sz
 HGA3	CG331	SG301	Harmonic	111.0	38.0	# PROT new S-S atom type 8/24/90
 HGA3	CG331	SG311	Harmonic	111.3	46.1	# PROT vib. freq. and HF/geo. (DTN) 8/24/90
-HGA3	CG334	HGA3	UreyBradley	108.4	71.0	1.802	10.8	# PROT alkane update, adm jr., 3/2/92
+HGA3	CG334	HGA3	UreyBradley	108.4	35.5	1.802	5.4	# PROT alkane update, adm jr., 3/2/92
 HGA3	CG334	NG2O1	Harmonic	108.0	47.8	# NIME, nitromethane, abar
 HGA3	CG334	NG2P1	Harmonic	110.1	42.0	# RETINOL SCH2, Schiff's base, protonated #eq#
-HGA3	CG334	NG3P1	UreyBradley	102.3	90.0	2.101	70.0	# FLAVOP PIP1,2,3
-HGA3	CG334	NG3P3	UreyBradley	107.5	90.0	2.101	70.0	# PROT methylammonium (KK 03/10/92)
+HGA3	CG334	NG3P1	UreyBradley	102.3	45.0	2.101	35.0	# FLAVOP PIP1,2,3
+HGA3	CG334	NG3P3	UreyBradley	107.5	45.0	2.101	35.0	# PROT methylammonium (KK 03/10/92)
 HGA4	CG2D1	NG2D1	Harmonic	119.5	49.0	# RETINOL SCH1, Schiff's base, deprotonated, adjusted for improper, xxwy
 HGA4	CG2D1O	NG301	Harmonic	119.0	42.0	# NADH, NDPH; Kenno: reverted to nad/ppi, jjp1/adm jr. 7/95
 HGA4	CG2D1O	NG311	Harmonic	119.0	42.0	# NICH; Kenno: reverted to nad/ppi, jjp1/adm jr. 7/95
@@ -2340,17 +2347,17 @@ HGA4	CG2DC1	NG2D1	Harmonic	123.0	38.0	# HDZ1b, hydrazone model cmpd 1b, kevo
 HGA4	CG2DC2	NG2D1	Harmonic	123.0	38.0	# HDZ1b, hydrazone model cmpd 1b, kevo
 HGA5	CG2D2	HGA5	Harmonic	119.0	19.0	# LIPID propene, yin,adm jr., 12/95
 HGA5	CG2DC3	HGA5	Harmonic	119.0	19.0	# RETINOL 13DB, 1,3-Butadiene
-HGA6	CG322	HGA6	UreyBradley	108.4	71.0	1.746	20.8	# FLUROALK fluoroalkanes
-HGAAM0	CG3AM0	HGAAM0	UreyBradley	108.4	71.0	1.802	10.8	# AMINE aliphatic amines
-HGAAM0	CG3AM0	NG301	UreyBradley	109.5	70.0	2.14	100.0	# AMINE aliphatic amines
-HGAAM1	CG3AM1	HGAAM1	UreyBradley	109.0	71.6	1.802	10.8	# AMINE aliphatic amines
-HGAAM1	CG3AM1	NG311	UreyBradley	109.7	61.0	2.14	100.0	# AMINE aliphatic amines
-HGAAM2	CG3AM2	HGAAM2	UreyBradley	109.47	70.0	1.802	10.8	# AMINE aliphatic amines
-HGAAM2	CG3AM2	NG321	UreyBradley	109.5	64.8	2.14	100.0	# AMINE aliphatic amines
+HGA6	CG322	HGA6	UreyBradley	108.4	35.5	1.746	10.4	# FLUROALK fluoroalkanes
+HGAAM0	CG3AM0	HGAAM0	UreyBradley	108.4	35.5	1.802	5.4	# AMINE aliphatic amines
+HGAAM0	CG3AM0	NG301	UreyBradley	109.5	35.0	2.14	50.0	# AMINE aliphatic amines
+HGAAM1	CG3AM1	HGAAM1	UreyBradley	109.0	35.8	1.802	5.4	# AMINE aliphatic amines
+HGAAM1	CG3AM1	NG311	UreyBradley	109.7	30.5	2.14	50.0	# AMINE aliphatic amines
+HGAAM2	CG3AM2	HGAAM2	UreyBradley	109.47	35.0	1.802	5.4	# AMINE aliphatic amines
+HGAAM2	CG3AM2	NG321	UreyBradley	109.5	32.4	2.14	50.0	# AMINE aliphatic amines
 HGP1	NG2R51	NG2R50	Harmonic	119.5	32.0	# PYRZ, pyrazole
 HGP1	NG2S1	NG2D1	Harmonic	122.0	34.0	# HDZ1, hydrazone model cmpd
 HGP1	NG2S2	HGP1	Harmonic	120.0	23.0	# PROT adm jr. 8/13/90  geometry and vibrations
-HGP1	NG2S3	PG1	UreyBradley	123.6	60.0	2.35	80.0	# NABAKB phosphoramidates
+HGP1	NG2S3	PG1	UreyBradley	123.6	30.0	2.35	40.0	# NABAKB phosphoramidates
 HGP1	NG2S3	SG3O1	Harmonic	113.1	47.0	# NMSM, N-methyl-sulfamate, my
 HGP1	NG3C51	NG2R50	Harmonic	103.6	50.0	# ~ 104.9 2PRZ, 2-pyrazoline, kevo
 HGP1	NG3C51	NG3P2	Harmonic	100.6	56.0	# PRZP, Pyrazolidine.H+, kevo
@@ -2360,33 +2367,33 @@ HGP1	NG311	SG3O2	Harmonic	113.2	42.3	# MMSM, N-methylmethanesulfonamide and othe
 HGP1	NG321	HGP1	Harmonic	110.0	38.0	# MSAM, methanesulfonamide; BSAM, benzenesulfonamide; xxwy
 HGP1	NG321	SG3O2	Harmonic	115.0	49.0	# MSAM, methanesulfonamide; BSAM, benzenesulfonamide; xxwy
 HGP1	OG311	NG3P0	Harmonic	101.5	60.0	# TMAOP, Hydroxy(trimethyl)Ammonium, xxwy
-HGP1	OG311	PG0	UreyBradley	115.0	60.0	2.35	80.0	# NA MP_1, ADM Jr. !Reorganization:MP_0
-HGP1	OG311	PG1	UreyBradley	115.0	60.0	2.35	80.0	# NA MP_1, ADM Jr. !Reorganization:MP_1
+HGP1	OG311	PG0	UreyBradley	115.0	30.0	2.35	40.0	# NA MP_1, ADM Jr. !Reorganization:MP_0
+HGP1	OG311	PG1	UreyBradley	115.0	30.0	2.35	40.0	# NA MP_1, ADM Jr. !Reorganization:MP_1
 HGP2	NG2P1	HGP2	Harmonic	120.0	25.0	# PROT 40.0->25.0 GUANIDINIUM (KK)
 HGP2	NG3P2	HGP2	Harmonic	107.5	51.0	# PROT AcProNH2, ProNH2, AcProNHCH3 RLD 4/23/93
 HGP2	NG3P2	NG3C51	Harmonic	106.3	42.0	# PRZP, Pyrazolidine.H+, kevo
 HGP2	NG3P3	HGP2	Harmonic	109.5	44.0	# PROT new stretch and bend; methylammonium (KK 03/10/92)
 HGP4	NG2S3	HGP4	Harmonic	117.0	31.0	# NA Ade C,A,G
-HGP5	CG324	HGP5	UreyBradley	109.5	48.0	1.767	56.0	# LIPID tetramethylammonium
-HGP5	CG324	NG3P0	UreyBradley	109.5	80.0	2.13	54.0	# LIPID tetramethylammonium
-HGP5	CG334	HGP5	UreyBradley	109.5	48.0	1.767	56.0	# LIPID tetramethylammonium
-HGP5	CG334	NG3P0	UreyBradley	109.5	80.0	2.13	54.0	# LIPID tetramethylammonium
+HGP5	CG324	HGP5	UreyBradley	109.5	24.0	1.767	28.0	# LIPID tetramethylammonium
+HGP5	CG324	NG3P0	UreyBradley	109.5	40.0	2.13	27.0	# LIPID tetramethylammonium
+HGP5	CG334	HGP5	UreyBradley	109.5	24.0	1.767	28.0	# LIPID tetramethylammonium
+HGP5	CG334	NG3P0	UreyBradley	109.5	40.0	2.13	27.0	# LIPID tetramethylammonium
 HGPAM2	NG321	HGPAM2	Harmonic	105.85	42.0	# AMINE aliphatic amines kevo: 29.50 -> 42.00 based on MAM1 molvib & AMET scans
 HGPAM3	NG331	HGPAM3	Harmonic	107.1	41.5	# AMINE aliphatic amines kevo: 29.00 -> 41.50 based on MAM1 molvib & AMET scans
 HGR52	CG2D1	NG2P1	Harmonic	114.0	39.0	# RETINOL SCH2, Schiff's base, protonated, adjusted for improper, xxwy
 HGR52	CG2DC1	NG2P1	Harmonic	114.0	38.0	# RETINOL SCH2, Schiff's base, protonated
 HGR52	CG2DC2	NG2P1	Harmonic	114.0	38.0	# RETINOL SCH2, Schiff's base, protonated
 HGR52	CG2O1	NG2S0	Harmonic	115.0	43.0	# DMF, Dimethylformamide, xxwy
-HGR52	CG2O1	NG2S2	UreyBradley	111.0	88.0	1.98	100.0	# PROT, formamide
+HGR52	CG2O1	NG2S2	UreyBradley	111.0	44.0	1.98	50.0	# PROT, formamide
 HGR52	CG2O1	OG2D1	Harmonic	122.0	44.0	# kevo reverted to adm jr., 5/13/91, formamide geometry and vibrations
 HGR52	CG2O2	OG2D1	Harmonic	119.0	39.0	# FORH, formic acid, xxwy
 HGR52	CG2O2	OG311	Harmonic	105.0	47.0	# FORH, formic acid, xxwy
 HGR52	CG2O3	OG2D2	Harmonic	116.0	45.0	# FORA, formate, kevo (sum=360)
 HGR52	CG2O4	OG2D1	Harmonic	118.0	65.0	# ALDEHYDE acetaldehyde adm 11/08
-HGR52	CG2R51	NG2R50	UreyBradley	120.0	50.0	2.14	40.0	# PROT adm jr., 3/24/92
-HGR52	CG2R51	NG2R51	UreyBradley	124.0	50.0	2.14	40.0	# PROT adm jr., 3/24/92
-HGR52	CG2R51	NG2R52	UreyBradley	122.0	44.0	2.18	30.0	# PROT his, adm jr., 6/27/90
-HGR52	CG2R51	NG2R57	UreyBradley	124.0	50.0	2.14	40.0	# 13BPO, 1,3-bipyrrole; from NG2R51 CG2R51 HGR52; lf
+HGR52	CG2R51	NG2R50	UreyBradley	120.0	25.0	2.14	20.0	# PROT adm jr., 3/24/92
+HGR52	CG2R51	NG2R51	UreyBradley	124.0	25.0	2.14	20.0	# PROT adm jr., 3/24/92
+HGR52	CG2R51	NG2R52	UreyBradley	122.0	22.0	2.18	15.0	# PROT his, adm jr., 6/27/90
+HGR52	CG2R51	NG2R57	UreyBradley	124.0	25.0	2.14	20.0	# 13BPO, 1,3-bipyrrole; from NG2R51 CG2R51 HGR52; lf
 HGR52	CG2R51	NG2RC0	Harmonic	121.8	31.0	# INDZ, indolizine, kevo
 HGR52	CG2R51	NG3C51	Harmonic	118.2	35.0	# 2PRL, 2-pyrroline, kevo
 HGR52	CG2R51	NG3P2	Harmonic	119.0	35.0	# 2PRP, 2-pyrroline.H+, kevo
@@ -2398,15 +2405,15 @@ HGR52	CG2R52	NG2R52	Harmonic	123.5	35.0	# 2HPP, 2H-pyrrole.H+ N1-C5-H5, kevo
 HGR52	CG2R53	NG2R50	Harmonic	124.8	39.0	# NA Ade h8, G,A
 HGR52	CG2R53	NG2R51	Harmonic	122.2	40.0	# NA Gua  h8 (NN4 CG2R53HN3 124.8)
 HGR52	CG2R53	NG3C51	Harmonic	117.8	32.0	# 2IMI, 2-imidazoline N1-C2-H2, kevo
-HGR52	CG2R53	OG2R50	UreyBradley	119.5	50.0	2.14	40.0	# OXAZ, oxazole @@@@@ Kenno: 120 -->119.5 @@@@@
+HGR52	CG2R53	OG2R50	UreyBradley	119.5	25.0	2.14	20.0	# OXAZ, oxazole @@@@@ Kenno: 120 -->119.5 @@@@@
 HGR52	CG2R53	SG2R50	Harmonic	118.0	30.0	# THAZ, thiazole
-HGR53	CG2R53	NG2R52	UreyBradley	126.0	64.0	2.14	50.0	# PROT his, adm jr., 6/27/90
-HGR62	CG2R61	NG2R60	UreyBradley	116.0	60.0	2.1	70.0	# PYR1, pyridine %%% Kenno: 112->116
+HGR53	CG2R53	NG2R52	UreyBradley	126.0	32.0	2.14	25.0	# PROT his, adm jr., 6/27/90
+HGR62	CG2R61	NG2R60	UreyBradley	116.0	30.0	2.1	35.0	# PYR1, pyridine %%% Kenno: 112->116
 HGR62	CG2R61	NG2R61	Harmonic	115.0	33.0	# URA24S, 2,4(1H,3H)-pyrimidinedithione, isg
-HGR62	CG2R61	NG2R62	UreyBradley	116.0	60.0	2.1	70.0	# PYRD, pyridazine %%% Kenno: 112->116
+HGR62	CG2R61	NG2R62	UreyBradley	116.0	30.0	2.1	35.0	# PYRD, pyridazine %%% Kenno: 112->116
 HGR62	CG2R61	NG2RC0	Harmonic	118.6	30.0	# INDZ, indolizine, kevo
 HGR62	CG2R62	NG2R61	Harmonic	115.0	44.0	# NA C, h6
-HGR62	CG2R62	NG2R62	UreyBradley	120.0	47.0	2.1	70.0	# 43HPY, 4(3H)-pyrimidinone, isg. Adjusting angle without UB (from NG2R62 CG2R61 HGR62) is problematic ==> RE-OPTIMIZE!
+HGR62	CG2R62	NG2R62	UreyBradley	120.0	23.5	2.1	35.0	# 43HPY, 4(3H)-pyrimidinone, isg. Adjusting angle without UB (from NG2R62 CG2R61 HGR62) is problematic ==> RE-OPTIMIZE!
 HGR62	CG2R62	NG2R67	Harmonic	118.1	44.0	# 1PH4PO, 1-phenyl-4(1H)-pyridinone, isg
 HGR62	CG2R64	NG2R61	Harmonic	119.0	80.0	# TC243C, 4(3H)-quinazolinone, isg
 HGR62	CG2R64	NG2R62	Harmonic	116.0	38.0	# NA Ade h2 %%% TEST 113.5 -> 118.9 %%%
@@ -2415,8 +2422,8 @@ HGR63	CG2R62	NG2R61	Harmonic	117.5	80.0	# NA nad/ppi, jjp1/adm jr. 7/95
 NG2D1	CG2N1	NG311	Harmonic	125.0	50.0	# MGU2, methylguanidine2
 NG2D1	CG2N1	NG321	Harmonic	125.0	100.0	# MGU1, methylguanidine; MGU2, methylguanidine2
 NG2D1	CG2O7	OG2D5	Harmonic	172.0	42.0	# MICY, EICY: isocyanates, xxwy
-NG2P1	CG2N1	NG2P1	UreyBradley	120.0	104.0	2.3642	180.0	# PROT changed from 60.0/120.3 for guanidinium (KK)
-NG2P1	CG2N2	NG2P1	UreyBradley	123.0	104.0	2.3642	180.0	# AMDN, amidinium, mp2 geom & movib, pram
+NG2P1	CG2N1	NG2P1	UreyBradley	120.0	52.0	2.3642	90.0	# PROT changed from 60.0/120.3 for guanidinium (KK)
+NG2P1	CG2N2	NG2P1	UreyBradley	123.0	52.0	2.3642	90.0	# AMDN, amidinium, mp2 geom & movib, pram
 NG2R43	CG2R53	OG2D1	Harmonic	134.3	60.0	# AZDO, 2-azetidinone, lsk & kevo
 NG2R50	CG2R53	NG2R50	Harmonic	111.0	100.0	# TRZ4, triazole124, xxwy
 NG2R50	CG2R53	NG2R51	Harmonic	113.0	100.0	# NA Gua 5R)
@@ -2435,7 +2442,7 @@ NG2R53	CG2R53	NG2R53	Harmonic	104.4	75.0	# MHYO, 5-methylenehydantoin, xxwy
 NG2R53	CG2R53	OG2D1	Harmonic	127.8	65.0	# 2PDO, 2-pyrrolidinone, kevo
 NG2R53	CG2R53	SG2D1	Harmonic	127.0	45.0	# MRDN, methylidene rhodanine, kevo & xxwy
 NG2R53	CG2R53	SG311	Harmonic	109.0	70.0	# MRDN, methylidene rhodanine, kevo & xxwy
-NG2R60	CG2R64	NG2S1	UreyBradley	120.0	80.0	2.4162	70.0	# 2AMP, 2-Amino pyridine, from PACP, p-acetamide-phenol, cacha (verified by kevo)
+NG2R60	CG2R64	NG2S1	UreyBradley	120.0	40.0	2.4162	35.0	# 2AMP, 2-Amino pyridine, from PACP, p-acetamide-phenol, cacha (verified by kevo)
 NG2R61	CG2R63	NG2R61	Harmonic	114.0	50.0	# NA U
 NG2R61	CG2R63	NG2R62	Harmonic	116.8	50.0	# NA C
 NG2R61	CG2R63	NG2R67	Harmonic	114.0	50.0	# 3PHURA, 3-phenyl-2,4(1H,3H)-pyrimidinedione; from NG2R61 CG2R63 NG2R61, NA; isg
@@ -2457,9 +2464,9 @@ NG2S0	CG2O1	OG2D1	Harmonic	124.0	80.0	# DMF, Dimethylformamide, xxwy
 NG2S1	CG2O1	OG2D1	Harmonic	122.5	80.0	# PROT NMA Vib Modes (LK)
 NG2S1	CG2O6	OG2D1	Harmonic	125.7	60.0	# DMCB & DECB, dimethyl & diehtyl carbamate, cacha & kevo
 NG2S1	CG2O6	OG302	Harmonic	110.3	90.0	# DMCB & DECB, dimethyl & diehtyl carbamate, cacha & kevo
-NG2S2	CG2O1	OG2D1	UreyBradley	122.5	150.0	2.37	100.0	# PROT adm jr. 4/10/91, acetamide update
+NG2S2	CG2O1	OG2D1	UreyBradley	122.5	75.0	2.37	50.0	# PROT adm jr. 4/10/91, acetamide update
 NG2S2	CG2O6	NG2S2	Harmonic	115.0	70.0	# UREA, Urea
-NG2S2	CG2O6	OG2D1	UreyBradley	122.5	150.0	2.37	100.0	# UREA, Urea. Uses a slack parameter from PROT adm jr. 4/10/91, acetamide update ==> re-optimize
+NG2S2	CG2O6	OG2D1	UreyBradley	122.5	75.0	2.37	50.0	# UREA, Urea. Uses a slack parameter from PROT adm jr. 4/10/91, acetamide update ==> re-optimize
 NG2S3	PG1	OG2P1	Harmonic	110.6	140.0	# NABAKB  phosphoramidates
 NG2S3	PG1	OG303	Harmonic	103.2	60.0	# NABAKB  phosphoramidates
 NG2S3	SG3O1	OG2P1	Harmonic	94.2	33.2	# NMSM, N-methyl-sulfamate, my
@@ -2472,13 +2479,13 @@ NG311	SG3O2	OG2P1	Harmonic	110.5	75.0	# MMSM, N-methylmethanesulfonamide and oth
 NG321	CG2N1	NG321	Harmonic	113.0	75.0	# MGU1, methylguanidine kevo: sum=363 (deliberate)
 NG321	SG3O2	OG2P1	Harmonic	111.0	80.0	# MSAM, methanesulfonamide; BSAM, benzenesulfonamide; xxwy
 NG321	SG3O2	OG303	Harmonic	102.0	100.0	# MSMT, methyl sulfamate, & PSMT, xxwy
-OG2D1	CG2O2	OG302	UreyBradley	125.9	180.0	2.2576	320.0	# LIPID acetic acid
-OG2D1	CG2O2	OG311	UreyBradley	123.0	100.0	2.262	420.0	# PROT adm jr, 10/17/90, acetic acid vibrations
+OG2D1	CG2O2	OG302	UreyBradley	125.9	90.0	2.2576	160.0	# LIPID acetic acid
+OG2D1	CG2O2	OG311	UreyBradley	123.0	50.0	2.262	210.0	# PROT adm jr, 10/17/90, acetic acid vibrations
 OG2D1	CG2O6	OG302	Harmonic	123.5	70.0	# DMCB & DECB & DMCA, dimethyl & diehtyl carbamate and dimethyl carbonate, cacha & kevo
 OG2D1	CG2R53	OG3C51	Harmonic	127.5	64.0	# GBL, Gamma-butyrolactone, ctsai & kevo
 OG2D1	CG2R53	SG311	Harmonic	125.0	55.0	# MTDO, 5-methylene-2,4-thiazolidinedione, xxwy & oashi
-OG2D2	CG2O3	OG2D2	UreyBradley	128.0	200.0	2.2587	140.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
-OG2D2	CG2O6	OG2D2	UreyBradley	120.0	80.0	2.2413	199.0	# PROTMOD carbonate
+OG2D2	CG2O3	OG2D2	UreyBradley	128.0	100.0	2.2587	70.0	# PROT adm jr. 7/23/91, correction, ACETATE (KK)
+OG2D2	CG2O6	OG2D2	UreyBradley	120.0	40.0	2.2413	99.5	# PROTMOD carbonate
 OG2D2	CG2O6	OG311	Harmonic	120.0	79.0	# CO31, bicarbonate, xxwy
 OG2D4	CG2R63	OG3R60	Harmonic	113.9	20.0	# RIN, coumarin, isg
 OG2D5	CG2O7	OG2D5	Harmonic	180.0	45.0	# PROT CO2, JES; re-optimized by kevo
@@ -2492,7 +2499,7 @@ OG2P1	PG1	OG311	Harmonic	111.0	98.9	# MP_1 reorganization, kevo
 OG2P1	PG2	OG2P1	Harmonic	121.0	104.0	# MP_2 reorganization, kevo
 OG2P1	PG2	OG303	Harmonic	111.0	88.9	# MP_2 reorganization, kevo
 OG2P1	PG2	OG304	Harmonic	111.6	88.9	# NA nad/ppi, jjp1/adm jr. 7/95 !Reorganization:PPI1, PPI2
-OG2P1	SG3O1	OG2P1	UreyBradley	109.47	260.0	2.45	70.0	# LIPID methylsulfate
+OG2P1	SG3O1	OG2P1	UreyBradley	109.47	130.0	2.45	35.0	# LIPID methylsulfate
 OG2P1	SG3O1	OG303	Harmonic	98.0	85.0	# LIPID methylsulfate
 OG2P1	SG3O2	OG2P1	Harmonic	121.0	85.0	# DMSN, dimethyl sulfone; MSAM, methanesulfonamide and other sulfonamides; xxwy & xhe
 OG2P1	SG3O2	OG303	Harmonic	109.0	90.0	# MMST, methyl methanesulfonate, xxwy
@@ -2508,10 +2515,10 @@ OG303	PG1	OG304	Harmonic	105.0	48.1	# PPI1, PPI2, METP reorganization, kevo
 OG303	PG1	OG311	Harmonic	108.0	48.1	# MP_1 reorganization, kevo
 OG304	PG1	OG304	Harmonic	107.5	48.1	# METP reorganization, kevo
 OG304	PG1	OG311	Harmonic	111.0	48.1	# PPI2 reorganization, kevo
-OG311	CG311	OG312	UreyBradley	111.0	223.8	2.35	200.0	# BIPHENYL ANALOGS, peml
+OG311	CG311	OG312	UreyBradley	111.0	111.9	2.35	100.0	# BIPHENYL ANALOGS, peml
 OG311	PG0	OG311	Harmonic	104.0	98.9	# NA MP_0, ADM Jr.
-PG1	OG304	PG1	UreyBradley	143.0	90.0	3.25	80.0	# PPI2, METP reorganization, kevo
-PG1	OG304	PG2	UreyBradley	139.5	90.0	3.05	80.0	# PPI1, METP reorganization, kevo
+PG1	OG304	PG1	UreyBradley	143.0	45.0	3.25	40.0	# PPI2, METP reorganization, kevo
+PG1	OG304	PG2	UreyBradley	139.5	45.0	3.05	40.0	# PPI1, METP reorganization, kevo
 SG2D1	CG2O6	SG311	Harmonic	124.0	70.0	# DMTT, dimethyl trithiocarbonate, kevo
 SG2D1	CG2R53	SG311	Harmonic	124.0	45.0	# MRDN, methylidene rhodanine, kevo & xxwy
 SG311	CG2O6	SG311	Harmonic	112.0	40.0	# DMTT, dimethyl trithiocarbonate, kevo
@@ -5659,126 +5666,127 @@ end TorsionTypes
 
 begin InversionTypes
 //Center	Sat1	Sat2	Sat3	ImproperCosine Kchi n delta
-CG2D1	CG331	HGA4	NG2D1	ImproperCosine	3.70383	2	180.0	# CHARMM K=25 g=0.544; satellites (B,D,C)=CG331 HGA4 NG2D1
-CG2D1	CG331	HGR52	NG2P1	ImproperCosine	3.04634	2	180.0	# CHARMM K=18 g=0.582; satellites (B,D,C)=CG331 HGR52 NG2P1
-CG2D1O	CG2D1	HGA4	NG301	ImproperCosine	8.0879	2	180.0	# CHARMM K=53 g=0.552; satellites (B,D,C)=CG2D1 HGA4 NG301
-CG2D1O	CG2D1	HGA4	NG311	ImproperCosine	8.0879	2	180.0	# CHARMM K=53 g=0.552; satellites (B,D,C)=CG2D1 HGA4 NG311
-CG2D1O	CG2D2	HGA4	NG321	ImproperCosine	9.4213	2	180.0	# CHARMM K=53 g=0.596; satellites (B,D,C)=CG2D2 HGA4 NG321
-CG2D1O	CG2D2	HGA4	OG301	ImproperCosine	3.75361	2	180.0	# CHARMM K=23 g=0.571; satellites (B,D,C)=CG2D2 HGA4 OG301
-CG2D1O	CG2DC1	HGA4	NG301	ImproperCosine	7.99961	2	180.0	# CHARMM K=53 g=0.549; satellites (B,D,C)=CG2DC1 HGA4 NG301
-CG2D1O	CG2DC1	HGA4	NG311	ImproperCosine	7.99961	2	180.0	# CHARMM K=53 g=0.549; satellites (B,D,C)=CG2DC1 HGA4 NG311
-CG2D1O	CG2DC1	HGA4	OG301	ImproperCosine	1.65098	2	180.0	# CHARMM K=10 g=0.575; satellites (B,D,C)=CG2DC1 HGA4 OG301
-CG2D2O	CG2D1	HGA4	NG301	ImproperCosine	8.0879	2	180.0	# CHARMM K=53 g=0.552; satellites (B,D,C)=CG2D1 HGA4 NG301
-CG2D2O	CG2D1	HGA4	NG311	ImproperCosine	8.0879	2	180.0	# CHARMM K=53 g=0.552; satellites (B,D,C)=CG2D1 HGA4 NG311
-CG2D2O	CG2D2	HGA4	NG321	ImproperCosine	9.4213	2	180.0	# CHARMM K=53 g=0.596; satellites (B,D,C)=CG2D2 HGA4 NG321
-CG2D2O	CG2D2	HGA4	OG301	ImproperCosine	3.75361	2	180.0	# CHARMM K=23 g=0.571; satellites (B,D,C)=CG2D2 HGA4 OG301
-CG2D2O	CG2DC2	HGA4	NG301	ImproperCosine	7.99961	2	180.0	# CHARMM K=53 g=0.549; satellites (B,D,C)=CG2DC2 HGA4 NG301
-CG2D2O	CG2DC2	HGA4	NG311	ImproperCosine	7.99961	2	180.0	# CHARMM K=53 g=0.549; satellites (B,D,C)=CG2DC2 HGA4 NG311
-CG2D2O	CG2DC2	HGA4	OG301	ImproperCosine	1.65098	2	180.0	# CHARMM K=10 g=0.575; satellites (B,D,C)=CG2DC2 HGA4 OG301
-CG2DC1	CG2DC2	HGR52	NG2P1	ImproperCosine	2.22453	2	180.0	# CHARMM K=13 g=0.585; satellites (B,D,C)=CG2DC2 HGR52 NG2P1
-CG2DC1	CG2R61	HGA4	NG2D1	ImproperCosine	3.90367	2	180.0	# CHARMM K=30 g=0.510; satellites (B,D,C)=CG2R61 HGA4 NG2D1
-CG2DC2	CG2DC1	HGR52	NG2P1	ImproperCosine	2.22453	2	180.0	# CHARMM K=13 g=0.585; satellites (B,D,C)=CG2DC1 HGR52 NG2P1
-CG2DC2	CG2R61	HGA4	NG2D1	ImproperCosine	3.90367	2	180.0	# CHARMM K=30 g=0.510; satellites (B,D,C)=CG2R61 HGA4 NG2D1
-CG2N1	NG2D1	NG311	NG321	ImproperCosine	17.49828	2	180.0	# CHARMM K=85 g=0.642; satellites (B,D,C)=NG2D1 NG321 NG311
-CG2N1	NG2D1	NG321	NG321	ImproperCosine	11.22193	2	180.0	# CHARMM K=85 g=0.514; satellites (B,D,C)=NG321 NG2D1 NG321
-CG2N1	NG2P1	NG2P1	NG2P1	ImproperCosine	6.66714	2	180.0	# CHARMM K=40 g=0.577; satellites (B,D,C)=NG2P1 NG2P1 NG2P1
-CG2N2	CG2R61	NG2P1	NG2P1	ImproperCosine	5.60715	2	180.0	# CHARMM K=30 g=0.611; satellites (B,D,C)=NG2P1 CG2R61 NG2P1
-CG2N2	CG331	NG2P1	NG2P1	ImproperCosine	5.74613	2	180.0	# CHARMM K=30 g=0.619; satellites (B,D,C)=NG2P1 CG331 NG2P1
-CG2O1	CG2DC1	NG2S1	OG2D1	ImproperCosine	16.69573	2	180.0	# CHARMM K=120 g=0.528; satellites (B,D,C)=CG2DC1 OG2D1 NG2S1
-CG2O1	CG2DC1	NG2S2	OG2D1	ImproperCosine	15.78482	2	180.0	# CHARMM K=120 g=0.513; satellites (B,D,C)=CG2DC1 OG2D1 NG2S2
-CG2O1	CG2DC2	NG2S1	OG2D1	ImproperCosine	16.69573	2	180.0	# CHARMM K=120 g=0.528; satellites (B,D,C)=CG2DC2 OG2D1 NG2S1
-CG2O1	CG2DC2	NG2S2	OG2D1	ImproperCosine	15.78482	2	180.0	# CHARMM K=120 g=0.513; satellites (B,D,C)=CG2DC2 OG2D1 NG2S2
-CG2O1	CG2R61	NG2S1	OG2D1	ImproperCosine	16.64173	2	180.0	# CHARMM K=120 g=0.527; satellites (B,D,C)=CG2R61 OG2D1 NG2S1
-CG2O1	CG2R61	NG2S2	OG2D1	ImproperCosine	15.06514	2	180.0	# CHARMM K=120 g=0.501; satellites (B,D,C)=CG2R61 OG2D1 NG2S2
-CG2O1	CG2R62	NG2S2	OG2D1	ImproperCosine	15.50973	2	180.0	# CHARMM K=120 g=0.508; satellites (B,D,C)=CG2R62 OG2D1 NG2S2
-CG2O1	CG3C51	NG2S0	OG2D1	ImproperCosine	14.91118	2	180.0	# CHARMM K=120 g=0.499; satellites (B,D,C)=CG3C51 OG2D1 NG2S0
-CG2O1	CG3C51	NG2S1	OG2D1	ImproperCosine	16.36857	2	180.0	# CHARMM K=120 g=0.522; satellites (B,D,C)=CG3C51 OG2D1 NG2S1
-CG2O1	CG3C51	NG2S2	OG2D1	ImproperCosine	15.31157	2	180.0	# CHARMM K=120 g=0.505; satellites (B,D,C)=CG3C51 OG2D1 NG2S2
-CG2O1	CG3C53	NG2S0	OG2D1	ImproperCosine	14.91118	2	180.0	# CHARMM K=120 g=0.499; satellites (B,D,C)=CG3C53 OG2D1 NG2S0
-CG2O1	CG3C53	NG2S1	OG2D1	ImproperCosine	16.36857	2	180.0	# CHARMM K=120 g=0.522; satellites (B,D,C)=CG3C53 OG2D1 NG2S1
-CG2O1	CG3C53	NG2S2	OG2D1	ImproperCosine	15.31157	2	180.0	# CHARMM K=120 g=0.505; satellites (B,D,C)=CG3C53 OG2D1 NG2S2
-CG2O1	CG311	NG2S0	OG2D1	ImproperCosine	15.15251	2	180.0	# CHARMM K=120 g=0.503; satellites (B,D,C)=CG311 OG2D1 NG2S0
-CG2O1	CG311	NG2S1	OG2D1	ImproperCosine	16.58388	2	180.0	# CHARMM K=120 g=0.526; satellites (B,D,C)=CG311 OG2D1 NG2S1
-CG2O1	CG311	NG2S2	OG2D1	ImproperCosine	16.50875	2	180.0	# CHARMM K=120 g=0.525; satellites (B,D,C)=CG311 OG2D1 NG2S2
-CG2O1	CG311	NG311	OG2D1	ImproperCosine	17.46225	2	180.0	# CHARMM K=120 g=0.539; satellites (B,D,C)=CG311 OG2D1 NG311
-CG2O1	CG321	NG2S0	OG2D1	ImproperCosine	15.15251	2	180.0	# CHARMM K=120 g=0.503; satellites (B,D,C)=CG321 OG2D1 NG2S0
-CG2O1	CG321	NG2S1	OG2D1	ImproperCosine	16.58388	2	180.0	# CHARMM K=120 g=0.526; satellites (B,D,C)=CG321 OG2D1 NG2S1
-CG2O1	CG321	NG2S2	OG2D1	ImproperCosine	16.50875	2	180.0	# CHARMM K=120 g=0.525; satellites (B,D,C)=CG321 OG2D1 NG2S2
-CG2O1	CG331	NG2S0	OG2D1	ImproperCosine	9.31679	2	180.0	# CHARMM K=71 g=0.512; satellites (B,D,C)=CG331 OG2D1 NG2S0
-CG2O1	CG331	NG2S1	OG2D1	ImproperCosine	16.58388	2	180.0	# CHARMM K=120 g=0.526; satellites (B,D,C)=CG331 OG2D1 NG2S1
-CG2O1	CG331	NG2S2	OG2D1	ImproperCosine	16.50875	2	180.0	# CHARMM K=120 g=0.525; satellites (B,D,C)=CG331 OG2D1 NG2S2
-CG2O1	HGR52	NG2S0	OG2D1	ImproperCosine	7.52384	2	180.0	# CHARMM K=50 g=0.549; satellites (B,D,C)=NG2S0 HGR52 OG2D1
-CG2O1	HGR52	NG2S2	OG2D1	ImproperCosine	9.56586	2	180.0	# CHARMM K=66 g=0.538; satellites (B,D,C)=NG2S2 HGR52 OG2D1
-CG2O2	CG2R61	OG2D1	OG302	ImproperCosine	10.87476	2	180.0	# CHARMM K=72 g=0.550; satellites (B,D,C)=CG2R61 OG302 OG2D1
-CG2O2	CG2R61	OG2D1	OG311	ImproperCosine	8.81596	2	180.0	# CHARMM K=53 g=0.577; satellites (B,D,C)=CG2R61 OG311 OG2D1
-CG2O2	CG311	OG2D1	OG302	ImproperCosine	9.48769	2	180.0	# CHARMM K=62 g=0.553; satellites (B,D,C)=CG311 OG302 OG2D1
-CG2O2	CG311	OG2D1	OG311	ImproperCosine	10.88583	2	180.0	# CHARMM K=65 g=0.579; satellites (B,D,C)=CG311 OG311 OG2D1
-CG2O2	CG321	OG2D1	OG302	ImproperCosine	9.48769	2	180.0	# CHARMM K=62 g=0.553; satellites (B,D,C)=CG321 OG302 OG2D1
-CG2O2	CG321	OG2D1	OG311	ImproperCosine	10.88583	2	180.0	# CHARMM K=65 g=0.579; satellites (B,D,C)=CG321 OG311 OG2D1
-CG2O2	CG331	OG2D1	OG302	ImproperCosine	9.48769	2	180.0	# CHARMM K=62 g=0.553; satellites (B,D,C)=CG331 OG302 OG2D1
-CG2O2	CG331	OG2D1	OG311	ImproperCosine	10.88583	2	180.0	# CHARMM K=65 g=0.579; satellites (B,D,C)=CG331 OG311 OG2D1
-CG2O2	HGR52	OG2D1	OG311	ImproperCosine	14.51124	2	180.0	# CHARMM K=75 g=0.622; satellites (B,D,C)=OG2D1 HGR52 OG311
-CG2O3	CG2DC1	OG2D2	OG2D2	ImproperCosine	20.62951	2	180.0	# CHARMM K=96 g=0.656; satellites (B,D,C)=OG2D2 CG2DC1 OG2D2
-CG2O3	CG2DC2	OG2D2	OG2D2	ImproperCosine	20.62951	2	180.0	# CHARMM K=96 g=0.656; satellites (B,D,C)=OG2D2 CG2DC2 OG2D2
-CG2O3	CG2O5	OG2D2	OG2D2	ImproperCosine	20.85904	2	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG2O5 OG2D2
-CG2O3	CG2R61	OG2D2	OG2D2	ImproperCosine	20.7116	2	180.0	# CHARMM K=96 g=0.657; satellites (B,D,C)=OG2D2 CG2R61 OG2D2
-CG2O3	CG301	OG2D2	OG2D2	ImproperCosine	20.87365	2	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG301 OG2D2
-CG2O3	CG311	OG2D2	OG2D2	ImproperCosine	20.87365	2	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG311 OG2D2
-CG2O3	CG314	OG2D2	OG2D2	ImproperCosine	20.87365	2	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG314 OG2D2
-CG2O3	CG321	OG2D2	OG2D2	ImproperCosine	20.87365	2	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG321 OG2D2
-CG2O3	CG331	OG2D2	OG2D2	ImproperCosine	20.87365	2	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG331 OG2D2
-CG2O3	HGR52	OG2D2	OG2D2	ImproperCosine	12.29523	2	180.0	# CHARMM K=67 g=0.606; satellites (B,D,C)=OG2D2 HGR52 OG2D2
-CG2O4	CG2DC1	HGR52	OG2D1	ImproperCosine	2.28773	2	180.0	# CHARMM K=14 g=0.572; satellites (B,D,C)=CG2DC1 HGR52 OG2D1
-CG2O4	CG2DC2	HGR52	OG2D1	ImproperCosine	2.28773	2	180.0	# CHARMM K=14 g=0.572; satellites (B,D,C)=CG2DC2 HGR52 OG2D1
-CG2O4	CG2R61	HGR52	OG2D1	ImproperCosine	8.66071	2	180.0	# CHARMM K=53 g=0.572; satellites (B,D,C)=CG2R61 HGR52 OG2D1
-CG2O4	CG321	HGR52	OG2D1	ImproperCosine	8.13765	2	180.0	# CHARMM K=50 g=0.571; satellites (B,D,C)=CG321 HGR52 OG2D1
-CG2O4	CG331	HGR52	OG2D1	ImproperCosine	8.13765	2	180.0	# CHARMM K=50 g=0.571; satellites (B,D,C)=CG331 HGR52 OG2D1
-CG2O5	CG2DC1	CG331	OG2D3	ImproperCosine	11.68929	2	180.0	# CHARMM K=88 g=0.515; satellites (B,D,C)=CG2DC1 OG2D3 CG331
-CG2O5	CG2DC2	CG331	OG2D3	ImproperCosine	11.68929	2	180.0	# CHARMM K=88 g=0.515; satellites (B,D,C)=CG2DC2 OG2D3 CG331
-CG2O5	CG2O3	CG2R61	OG2D3	ImproperCosine	9.88522	2	180.0	# CHARMM K=72 g=0.524; satellites (B,D,C)=CG2O3 OG2D3 CG2R61
-CG2O5	CG2R61	CG311	OG2D3	ImproperCosine	9.89176	2	180.0	# CHARMM K=72 g=0.524; satellites (B,D,C)=CG2R61 OG2D3 CG311
-CG2O5	CG2R61	CG321	OG2D3	ImproperCosine	9.66928	2	180.0	# CHARMM K=72 g=0.518; satellites (B,D,C)=CG2R61 OG2D3 CG321
-CG2O5	CG2R61	CG331	OG2D3	ImproperCosine	8.05773	2	180.0	# CHARMM K=60 g=0.518; satellites (B,D,C)=CG2R61 OG2D3 CG331
-CG2O5	CG321	CG321	OG2D3	ImproperCosine	9.20865	2	180.0	# CHARMM K=70 g=0.513; satellites (B,D,C)=CG321 OG2D3 CG321
-CG2O5	CG321	CG331	OG2D3	ImproperCosine	9.20865	2	180.0	# CHARMM K=70 g=0.513; satellites (B,D,C)=CG321 OG2D3 CG331
-CG2O5	CG331	CG331	OG2D3	ImproperCosine	9.20865	2	180.0	# CHARMM K=70 g=0.513; satellites (B,D,C)=CG331 OG2D3 CG331
-CG2O6	NG2S1	OG2D1	OG302	ImproperCosine	10.45901	2	180.0	# CHARMM K=62 g=0.581; satellites (B,D,C)=NG2S1 OG302 OG2D1
-CG2O6	NG2S2	NG2S2	OG2D1	ImproperCosine	11.1988	2	180.0	# CHARMM K=80 g=0.529; satellites (B,D,C)=NG2S2 OG2D1 NG2S2
-CG2O6	OG2D1	OG302	OG302	ImproperCosine	17.30143	2	180.0	# CHARMM K=145 g=0.489; satellites (B,D,C)=OG302 OG2D1 OG302
-CG2O6	OG2D2	OG2D2	OG2D2	ImproperCosine	17.83475	2	180.0	# CHARMM K=107 g=0.577; satellites (B,D,C)=OG2D2 OG2D2 OG2D2
-CG2O6	OG2D2	OG2D2	OG311	ImproperCosine	15.43325	2	180.0	# CHARMM K=85 g=0.603; satellites (B,D,C)=OG2D2 OG311 OG2D2
-CG2O6	SG2D1	SG311	SG311	ImproperCosine	10.73564	2	180.0	# CHARMM K=80 g=0.518; satellites (B,D,C)=SG311 SG2D1 SG311
-CG2R53	CG2R51	OG2D1	OG3C51	ImproperCosine	4.39449	2	180.0	# CHARMM K=28.6 g=0.554; satellites (B,D,C)=CG2R51 OG3C51 OG2D1
-CG2R53	CG3C41	NG2R43	OG2D1	ImproperCosine	11.728	2	180.0	# CHARMM K=120 g=0.442; satellites (B,D,C)=CG3C41 OG2D1 NG2R43
-CG2R53	CG3C52	NG2R53	OG2D1	ImproperCosine	9.60909	2	180.0	# CHARMM K=90 g=0.462; satellites (B,D,C)=CG3C52 OG2D1 NG2R53
-CG2R53	CG3C52	OG2D1	OG3C51	ImproperCosine	6.81248	2	180.0	# CHARMM K=45 g=0.550; satellites (B,D,C)=CG3C52 OG3C51 OG2D1
-CG2R53	CG25C1	NG2R51	OG2D1	ImproperCosine	9.94157	2	180.0	# CHARMM K=90 g=0.470; satellites (B,D,C)=CG25C1 OG2D1 NG2R51
-CG2R53	CG25C2	NG2R51	OG2D1	ImproperCosine	9.94157	2	180.0	# CHARMM K=90 g=0.470; satellites (B,D,C)=CG25C2 OG2D1 NG2R51
-CG2R53	CG251O	NG2R53	OG2D1	ImproperCosine	10.065	2	180.0	# CHARMM K=90 g=0.473; satellites (B,D,C)=CG251O OG2D1 NG2R53
-CG2R53	CG252O	NG2R53	OG2D1	ImproperCosine	10.065	2	180.0	# CHARMM K=90 g=0.473; satellites (B,D,C)=CG252O OG2D1 NG2R53
-CG2R53	NG2R53	NG2R53	OG2D1	ImproperCosine	9.90047	2	180.0	# CHARMM K=90 g=0.469; satellites (B,D,C)=NG2R53 OG2D1 NG2R53
-CG2R53	NG2R53	OG2D1	SG311	ImproperCosine	8.38822	2	180.0	# CHARMM K=43 g=0.625; satellites (B,D,C)=NG2R53 SG311 OG2D1
-CG2R53	NG2R53	SG2D1	SG311	ImproperCosine	7.96972	2	180.0	# CHARMM K=43 g=0.609; satellites (B,D,C)=NG2R53 SG311 SG2D1
-CG2R63	CG2R61	NG2R61	SG2D1	ImproperCosine	5.01317	2	180.0	# CHARMM K=31 g=0.569; satellites (B,D,C)=CG2R61 SG2D1 NG2R61
-CG2R63	CG2R61	NG2R67	SG2D1	ImproperCosine	6.4998	2	180.0	# CHARMM K=39 g=0.577; satellites (B,D,C)=CG2R61 SG2D1 NG2R67
-CG2R63	CG2R62	CG2R62	OG2D4	ImproperCosine	2.17067	2	180.0	# CHARMM K=15 g=0.538; satellites (B,D,C)=CG2R62 OG2D4 CG2R62
-CG2R63	CG2R62	NG2R61	OG2D4	ImproperCosine	12.9432	2	180.0	# CHARMM K=90 g=0.536; satellites (B,D,C)=CG2R62 OG2D4 NG2R61
-CG2R63	CG2R62	NG2R61	SG2D1	ImproperCosine	6.42257	2	180.0	# CHARMM K=39 g=0.574; satellites (B,D,C)=CG2R62 SG2D1 NG2R61
-CG2R63	CG2R62	NG2R67	OG2D4	ImproperCosine	13.42997	2	180.0	# CHARMM K=90 g=0.546; satellites (B,D,C)=CG2R62 OG2D4 NG2R67
-CG2R63	CG2R62	NG2R67	SG2D1	ImproperCosine	6.67676	2	180.0	# CHARMM K=39 g=0.585; satellites (B,D,C)=CG2R62 SG2D1 NG2R67
-CG2R63	CG2R62	OG2D4	OG3R60	ImproperCosine	10.41237	2	180.0	# CHARMM K=51 g=0.639; satellites (B,D,C)=CG2R62 OG3R60 OG2D4
-CG2R63	CG2RC0	NG2R61	OG2D4	ImproperCosine	12.07956	2	180.0	# CHARMM K=90 g=0.518; satellites (B,D,C)=CG2RC0 OG2D4 NG2R61
-CG2R63	NG2R61	NG2R61	OG2D4	ImproperCosine	12.82974	2	180.0	# CHARMM K=90 g=0.534; satellites (B,D,C)=NG2R61 OG2D4 NG2R61
-CG2R63	NG2R61	NG2R61	SG2D1	ImproperCosine	13.95311	2	180.0	# CHARMM K=84 g=0.576; satellites (B,D,C)=NG2R61 SG2D1 NG2R61
-CG2R63	NG2R61	NG2R62	OG2D4	ImproperCosine	12.5057	2	180.0	# CHARMM K=90 g=0.527; satellites (B,D,C)=NG2R61 OG2D4 NG2R62
-CG2R63	NG2R61	NG2R67	OG2D4	ImproperCosine	12.90147	2	180.0	# CHARMM K=90 g=0.535; satellites (B,D,C)=NG2R61 OG2D4 NG2R67
-CG2R63	NG2R61	NG2R67	SG2D1	ImproperCosine	14.08343	2	180.0	# CHARMM K=84 g=0.579; satellites (B,D,C)=NG2R61 SG2D1 NG2R67
-CG2R64	CG2R61	NG2R60	NG2S1	ImproperCosine	3.47206	2	180.0	# CHARMM K=19 g=0.605; satellites (B,D,C)=CG2R61 NG2S1 NG2R60
-CG2R64	CG2R62	NG2R62	NG2S3	ImproperCosine	9.41347	2	180.0	# CHARMM K=60 g=0.560; satellites (B,D,C)=CG2R62 NG2S3 NG2R62
-CG2R64	CG2RC0	NG2R62	NG2S3	ImproperCosine	5.59978	2	180.0	# CHARMM K=40 g=0.529; satellites (B,D,C)=CG2RC0 NG2S3 NG2R62
-CG2R64	NG2R61	NG2R62	NG2S3	ImproperCosine	6.49088	2	180.0	# CHARMM K=40 g=0.570; satellites (B,D,C)=NG2R61 NG2S3 NG2R62
-NG2O1	CG324	OG2N1	OG2N1	ImproperCosine	11.54924	2	180.0	# CHARMM K=53.6 g=0.656; satellites (B,D,C)=OG2N1 CG324 OG2N1
-NG2O1	CG334	OG2N1	OG2N1	ImproperCosine	10.50201	2	180.0	# CHARMM K=50.8 g=0.643; satellites (B,D,C)=OG2N1 CG334 OG2N1
-NG2S3	CG2R61	HGP4	HGP4	ImproperCosine	-0.54269	2	180.0	# CHARMM K=-2.5 g=0.659; satellites (B,D,C)=HGP4 CG2R61 HGP4
-NG2S3	CG2R64	HGP4	HGP4	ImproperCosine	1.71176	2	180.0	# CHARMM K=9 g=0.617; satellites (B,D,C)=HGP4 CG2R64 HGP4
+//  or  Harmonic d0 phi0   (V = 1/2 d0 (phi - phi0)^2; d0 in kcal/mol/deg^2, phi0 in deg)
+CG2D1	CG331	HGA4	NG2D1	Harmonic	0.004513	180.0	# CHARMM K=25 g=0.544; satellites (B,D,C)=CG331 HGA4 NG2D1
+CG2D1	CG331	HGR52	NG2P1	Harmonic	0.00371187	180.0	# CHARMM K=18 g=0.582; satellites (B,D,C)=CG331 HGR52 NG2P1
+CG2D1O	CG2D1	HGA4	NG301	Harmonic	0.00985486	180.0	# CHARMM K=53 g=0.552; satellites (B,D,C)=CG2D1 HGA4 NG301
+CG2D1O	CG2D1	HGA4	NG311	Harmonic	0.00985486	180.0	# CHARMM K=53 g=0.552; satellites (B,D,C)=CG2D1 HGA4 NG311
+CG2D1O	CG2D2	HGA4	NG321	Harmonic	0.0114796	180.0	# CHARMM K=53 g=0.596; satellites (B,D,C)=CG2D2 HGA4 NG321
+CG2D1O	CG2D2	HGA4	OG301	Harmonic	0.00457367	180.0	# CHARMM K=23 g=0.571; satellites (B,D,C)=CG2D2 HGA4 OG301
+CG2D1O	CG2DC1	HGA4	NG301	Harmonic	0.00974728	180.0	# CHARMM K=53 g=0.549; satellites (B,D,C)=CG2DC1 HGA4 NG301
+CG2D1O	CG2DC1	HGA4	NG311	Harmonic	0.00974728	180.0	# CHARMM K=53 g=0.549; satellites (B,D,C)=CG2DC1 HGA4 NG311
+CG2D1O	CG2DC1	HGA4	OG301	Harmonic	0.00201167	180.0	# CHARMM K=10 g=0.575; satellites (B,D,C)=CG2DC1 HGA4 OG301
+CG2D2O	CG2D1	HGA4	NG301	Harmonic	0.00985486	180.0	# CHARMM K=53 g=0.552; satellites (B,D,C)=CG2D1 HGA4 NG301
+CG2D2O	CG2D1	HGA4	NG311	Harmonic	0.00985486	180.0	# CHARMM K=53 g=0.552; satellites (B,D,C)=CG2D1 HGA4 NG311
+CG2D2O	CG2D2	HGA4	NG321	Harmonic	0.0114796	180.0	# CHARMM K=53 g=0.596; satellites (B,D,C)=CG2D2 HGA4 NG321
+CG2D2O	CG2D2	HGA4	OG301	Harmonic	0.00457367	180.0	# CHARMM K=23 g=0.571; satellites (B,D,C)=CG2D2 HGA4 OG301
+CG2D2O	CG2DC2	HGA4	NG301	Harmonic	0.00974728	180.0	# CHARMM K=53 g=0.549; satellites (B,D,C)=CG2DC2 HGA4 NG301
+CG2D2O	CG2DC2	HGA4	NG311	Harmonic	0.00974728	180.0	# CHARMM K=53 g=0.549; satellites (B,D,C)=CG2DC2 HGA4 NG311
+CG2D2O	CG2DC2	HGA4	OG301	Harmonic	0.00201167	180.0	# CHARMM K=10 g=0.575; satellites (B,D,C)=CG2DC2 HGA4 OG301
+CG2DC1	CG2DC2	HGR52	NG2P1	Harmonic	0.00271052	180.0	# CHARMM K=13 g=0.585; satellites (B,D,C)=CG2DC2 HGR52 NG2P1
+CG2DC1	CG2R61	HGA4	NG2D1	Harmonic	0.0047565	180.0	# CHARMM K=30 g=0.510; satellites (B,D,C)=CG2R61 HGA4 NG2D1
+CG2DC2	CG2DC1	HGR52	NG2P1	Harmonic	0.00271052	180.0	# CHARMM K=13 g=0.585; satellites (B,D,C)=CG2DC1 HGR52 NG2P1
+CG2DC2	CG2R61	HGA4	NG2D1	Harmonic	0.0047565	180.0	# CHARMM K=30 g=0.510; satellites (B,D,C)=CG2R61 HGA4 NG2D1
+CG2N1	NG2D1	NG311	NG321	Harmonic	0.0213211	180.0	# CHARMM K=85 g=0.642; satellites (B,D,C)=NG2D1 NG321 NG311
+CG2N1	NG2D1	NG321	NG321	Harmonic	0.0136736	180.0	# CHARMM K=85 g=0.514; satellites (B,D,C)=NG321 NG2D1 NG321
+CG2N1	NG2P1	NG2P1	NG2P1	Harmonic	0.00812371	180.0	# CHARMM K=40 g=0.577; satellites (B,D,C)=NG2P1 NG2P1 NG2P1
+CG2N2	CG2R61	NG2P1	NG2P1	Harmonic	0.00683214	180.0	# CHARMM K=30 g=0.611; satellites (B,D,C)=NG2P1 CG2R61 NG2P1
+CG2N2	CG331	NG2P1	NG2P1	Harmonic	0.00700149	180.0	# CHARMM K=30 g=0.619; satellites (B,D,C)=NG2P1 CG331 NG2P1
+CG2O1	CG2DC1	NG2S1	OG2D1	Harmonic	0.0203432	180.0	# CHARMM K=120 g=0.528; satellites (B,D,C)=CG2DC1 OG2D1 NG2S1
+CG2O1	CG2DC1	NG2S2	OG2D1	Harmonic	0.0192333	180.0	# CHARMM K=120 g=0.513; satellites (B,D,C)=CG2DC1 OG2D1 NG2S2
+CG2O1	CG2DC2	NG2S1	OG2D1	Harmonic	0.0203432	180.0	# CHARMM K=120 g=0.528; satellites (B,D,C)=CG2DC2 OG2D1 NG2S1
+CG2O1	CG2DC2	NG2S2	OG2D1	Harmonic	0.0192333	180.0	# CHARMM K=120 g=0.513; satellites (B,D,C)=CG2DC2 OG2D1 NG2S2
+CG2O1	CG2R61	NG2S1	OG2D1	Harmonic	0.0202774	180.0	# CHARMM K=120 g=0.527; satellites (B,D,C)=CG2R61 OG2D1 NG2S1
+CG2O1	CG2R61	NG2S2	OG2D1	Harmonic	0.0183564	180.0	# CHARMM K=120 g=0.501; satellites (B,D,C)=CG2R61 OG2D1 NG2S2
+CG2O1	CG2R62	NG2S2	OG2D1	Harmonic	0.0188981	180.0	# CHARMM K=120 g=0.508; satellites (B,D,C)=CG2R62 OG2D1 NG2S2
+CG2O1	CG3C51	NG2S0	OG2D1	Harmonic	0.0181688	180.0	# CHARMM K=120 g=0.499; satellites (B,D,C)=CG3C51 OG2D1 NG2S0
+CG2O1	CG3C51	NG2S1	OG2D1	Harmonic	0.0199446	180.0	# CHARMM K=120 g=0.522; satellites (B,D,C)=CG3C51 OG2D1 NG2S1
+CG2O1	CG3C51	NG2S2	OG2D1	Harmonic	0.0186567	180.0	# CHARMM K=120 g=0.505; satellites (B,D,C)=CG3C51 OG2D1 NG2S2
+CG2O1	CG3C53	NG2S0	OG2D1	Harmonic	0.0181688	180.0	# CHARMM K=120 g=0.499; satellites (B,D,C)=CG3C53 OG2D1 NG2S0
+CG2O1	CG3C53	NG2S1	OG2D1	Harmonic	0.0199446	180.0	# CHARMM K=120 g=0.522; satellites (B,D,C)=CG3C53 OG2D1 NG2S1
+CG2O1	CG3C53	NG2S2	OG2D1	Harmonic	0.0186567	180.0	# CHARMM K=120 g=0.505; satellites (B,D,C)=CG3C53 OG2D1 NG2S2
+CG2O1	CG311	NG2S0	OG2D1	Harmonic	0.0184629	180.0	# CHARMM K=120 g=0.503; satellites (B,D,C)=CG311 OG2D1 NG2S0
+CG2O1	CG311	NG2S1	OG2D1	Harmonic	0.020207	180.0	# CHARMM K=120 g=0.526; satellites (B,D,C)=CG311 OG2D1 NG2S1
+CG2O1	CG311	NG2S2	OG2D1	Harmonic	0.0201154	180.0	# CHARMM K=120 g=0.525; satellites (B,D,C)=CG311 OG2D1 NG2S2
+CG2O1	CG311	NG311	OG2D1	Harmonic	0.0212772	180.0	# CHARMM K=120 g=0.539; satellites (B,D,C)=CG311 OG2D1 NG311
+CG2O1	CG321	NG2S0	OG2D1	Harmonic	0.0184629	180.0	# CHARMM K=120 g=0.503; satellites (B,D,C)=CG321 OG2D1 NG2S0
+CG2O1	CG321	NG2S1	OG2D1	Harmonic	0.020207	180.0	# CHARMM K=120 g=0.526; satellites (B,D,C)=CG321 OG2D1 NG2S1
+CG2O1	CG321	NG2S2	OG2D1	Harmonic	0.0201154	180.0	# CHARMM K=120 g=0.525; satellites (B,D,C)=CG321 OG2D1 NG2S2
+CG2O1	CG331	NG2S0	OG2D1	Harmonic	0.0113522	180.0	# CHARMM K=71 g=0.512; satellites (B,D,C)=CG331 OG2D1 NG2S0
+CG2O1	CG331	NG2S1	OG2D1	Harmonic	0.020207	180.0	# CHARMM K=120 g=0.526; satellites (B,D,C)=CG331 OG2D1 NG2S1
+CG2O1	CG331	NG2S2	OG2D1	Harmonic	0.0201154	180.0	# CHARMM K=120 g=0.525; satellites (B,D,C)=CG331 OG2D1 NG2S2
+CG2O1	HGR52	NG2S0	OG2D1	Harmonic	0.00916757	180.0	# CHARMM K=50 g=0.549; satellites (B,D,C)=NG2S0 HGR52 OG2D1
+CG2O1	HGR52	NG2S2	OG2D1	Harmonic	0.0116557	180.0	# CHARMM K=66 g=0.538; satellites (B,D,C)=NG2S2 HGR52 OG2D1
+CG2O2	CG2R61	OG2D1	OG302	Harmonic	0.0132506	180.0	# CHARMM K=72 g=0.550; satellites (B,D,C)=CG2R61 OG302 OG2D1
+CG2O2	CG2R61	OG2D1	OG311	Harmonic	0.010742	180.0	# CHARMM K=53 g=0.577; satellites (B,D,C)=CG2R61 OG311 OG2D1
+CG2O2	CG311	OG2D1	OG302	Harmonic	0.0115605	180.0	# CHARMM K=62 g=0.553; satellites (B,D,C)=CG311 OG302 OG2D1
+CG2O2	CG311	OG2D1	OG311	Harmonic	0.0132641	180.0	# CHARMM K=65 g=0.579; satellites (B,D,C)=CG311 OG311 OG2D1
+CG2O2	CG321	OG2D1	OG302	Harmonic	0.0115605	180.0	# CHARMM K=62 g=0.553; satellites (B,D,C)=CG321 OG302 OG2D1
+CG2O2	CG321	OG2D1	OG311	Harmonic	0.0132641	180.0	# CHARMM K=65 g=0.579; satellites (B,D,C)=CG321 OG311 OG2D1
+CG2O2	CG331	OG2D1	OG302	Harmonic	0.0115605	180.0	# CHARMM K=62 g=0.553; satellites (B,D,C)=CG331 OG302 OG2D1
+CG2O2	CG331	OG2D1	OG311	Harmonic	0.0132641	180.0	# CHARMM K=65 g=0.579; satellites (B,D,C)=CG331 OG311 OG2D1
+CG2O2	HGR52	OG2D1	OG311	Harmonic	0.0176815	180.0	# CHARMM K=75 g=0.622; satellites (B,D,C)=OG2D1 HGR52 OG311
+CG2O3	CG2DC1	OG2D2	OG2D2	Harmonic	0.0251364	180.0	# CHARMM K=96 g=0.656; satellites (B,D,C)=OG2D2 CG2DC1 OG2D2
+CG2O3	CG2DC2	OG2D2	OG2D2	Harmonic	0.0251364	180.0	# CHARMM K=96 g=0.656; satellites (B,D,C)=OG2D2 CG2DC2 OG2D2
+CG2O3	CG2O5	OG2D2	OG2D2	Harmonic	0.0254161	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG2O5 OG2D2
+CG2O3	CG2R61	OG2D2	OG2D2	Harmonic	0.0252365	180.0	# CHARMM K=96 g=0.657; satellites (B,D,C)=OG2D2 CG2R61 OG2D2
+CG2O3	CG301	OG2D2	OG2D2	Harmonic	0.0254339	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG301 OG2D2
+CG2O3	CG311	OG2D2	OG2D2	Harmonic	0.0254339	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG311 OG2D2
+CG2O3	CG314	OG2D2	OG2D2	Harmonic	0.0254339	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG314 OG2D2
+CG2O3	CG321	OG2D2	OG2D2	Harmonic	0.0254339	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG321 OG2D2
+CG2O3	CG331	OG2D2	OG2D2	Harmonic	0.0254339	180.0	# CHARMM K=96 g=0.659; satellites (B,D,C)=OG2D2 CG331 OG2D2
+CG2O3	HGR52	OG2D2	OG2D2	Harmonic	0.0149814	180.0	# CHARMM K=67 g=0.606; satellites (B,D,C)=OG2D2 HGR52 OG2D2
+CG2O4	CG2DC1	HGR52	OG2D1	Harmonic	0.00278754	180.0	# CHARMM K=14 g=0.572; satellites (B,D,C)=CG2DC1 HGR52 OG2D1
+CG2O4	CG2DC2	HGR52	OG2D1	Harmonic	0.00278754	180.0	# CHARMM K=14 g=0.572; satellites (B,D,C)=CG2DC2 HGR52 OG2D1
+CG2O4	CG2R61	HGR52	OG2D1	Harmonic	0.0105528	180.0	# CHARMM K=53 g=0.572; satellites (B,D,C)=CG2R61 HGR52 OG2D1
+CG2O4	CG321	HGR52	OG2D1	Harmonic	0.00991548	180.0	# CHARMM K=50 g=0.571; satellites (B,D,C)=CG321 HGR52 OG2D1
+CG2O4	CG331	HGR52	OG2D1	Harmonic	0.00991548	180.0	# CHARMM K=50 g=0.571; satellites (B,D,C)=CG331 HGR52 OG2D1
+CG2O5	CG2DC1	CG331	OG2D3	Harmonic	0.014243	180.0	# CHARMM K=88 g=0.515; satellites (B,D,C)=CG2DC1 OG2D3 CG331
+CG2O5	CG2DC2	CG331	OG2D3	Harmonic	0.014243	180.0	# CHARMM K=88 g=0.515; satellites (B,D,C)=CG2DC2 OG2D3 CG331
+CG2O5	CG2O3	CG2R61	OG2D3	Harmonic	0.0120448	180.0	# CHARMM K=72 g=0.524; satellites (B,D,C)=CG2O3 OG2D3 CG2R61
+CG2O5	CG2R61	CG311	OG2D3	Harmonic	0.0120528	180.0	# CHARMM K=72 g=0.524; satellites (B,D,C)=CG2R61 OG2D3 CG311
+CG2O5	CG2R61	CG321	OG2D3	Harmonic	0.0117817	180.0	# CHARMM K=72 g=0.518; satellites (B,D,C)=CG2R61 OG2D3 CG321
+CG2O5	CG2R61	CG331	OG2D3	Harmonic	0.0098181	180.0	# CHARMM K=60 g=0.518; satellites (B,D,C)=CG2R61 OG2D3 CG331
+CG2O5	CG321	CG321	OG2D3	Harmonic	0.0112205	180.0	# CHARMM K=70 g=0.513; satellites (B,D,C)=CG321 OG2D3 CG321
+CG2O5	CG321	CG331	OG2D3	Harmonic	0.0112205	180.0	# CHARMM K=70 g=0.513; satellites (B,D,C)=CG321 OG2D3 CG331
+CG2O5	CG331	CG331	OG2D3	Harmonic	0.0112205	180.0	# CHARMM K=70 g=0.513; satellites (B,D,C)=CG331 OG2D3 CG331
+CG2O6	NG2S1	OG2D1	OG302	Harmonic	0.012744	180.0	# CHARMM K=62 g=0.581; satellites (B,D,C)=NG2S1 OG302 OG2D1
+CG2O6	NG2S2	NG2S2	OG2D1	Harmonic	0.0136454	180.0	# CHARMM K=80 g=0.529; satellites (B,D,C)=NG2S2 OG2D1 NG2S2
+CG2O6	OG2D1	OG302	OG302	Harmonic	0.0210813	180.0	# CHARMM K=145 g=0.489; satellites (B,D,C)=OG302 OG2D1 OG302
+CG2O6	OG2D2	OG2D2	OG2D2	Harmonic	0.0217311	180.0	# CHARMM K=107 g=0.577; satellites (B,D,C)=OG2D2 OG2D2 OG2D2
+CG2O6	OG2D2	OG2D2	OG311	Harmonic	0.0188049	180.0	# CHARMM K=85 g=0.603; satellites (B,D,C)=OG2D2 OG311 OG2D2
+CG2O6	SG2D1	SG311	SG311	Harmonic	0.0130811	180.0	# CHARMM K=80 g=0.518; satellites (B,D,C)=SG311 SG2D1 SG311
+CG2R53	CG2R51	OG2D1	OG3C51	Harmonic	0.00535455	180.0	# CHARMM K=28.6 g=0.554; satellites (B,D,C)=CG2R51 OG3C51 OG2D1
+CG2R53	CG3C41	NG2R43	OG2D1	Harmonic	0.0142902	180.0	# CHARMM K=120 g=0.442; satellites (B,D,C)=CG3C41 OG2D1 NG2R43
+CG2R53	CG3C52	NG2R53	OG2D1	Harmonic	0.0117084	180.0	# CHARMM K=90 g=0.462; satellites (B,D,C)=CG3C52 OG2D1 NG2R53
+CG2R53	CG3C52	OG2D1	OG3C51	Harmonic	0.0083008	180.0	# CHARMM K=45 g=0.550; satellites (B,D,C)=CG3C52 OG3C51 OG2D1
+CG2R53	CG25C1	NG2R51	OG2D1	Harmonic	0.0121135	180.0	# CHARMM K=90 g=0.470; satellites (B,D,C)=CG25C1 OG2D1 NG2R51
+CG2R53	CG25C2	NG2R51	OG2D1	Harmonic	0.0121135	180.0	# CHARMM K=90 g=0.470; satellites (B,D,C)=CG25C2 OG2D1 NG2R51
+CG2R53	CG251O	NG2R53	OG2D1	Harmonic	0.0122639	180.0	# CHARMM K=90 g=0.473; satellites (B,D,C)=CG251O OG2D1 NG2R53
+CG2R53	CG252O	NG2R53	OG2D1	Harmonic	0.0122639	180.0	# CHARMM K=90 g=0.473; satellites (B,D,C)=CG252O OG2D1 NG2R53
+CG2R53	NG2R53	NG2R53	OG2D1	Harmonic	0.0120634	180.0	# CHARMM K=90 g=0.469; satellites (B,D,C)=NG2R53 OG2D1 NG2R53
+CG2R53	NG2R53	OG2D1	SG311	Harmonic	0.0102208	180.0	# CHARMM K=43 g=0.625; satellites (B,D,C)=NG2R53 SG311 OG2D1
+CG2R53	NG2R53	SG2D1	SG311	Harmonic	0.00971086	180.0	# CHARMM K=43 g=0.609; satellites (B,D,C)=NG2R53 SG311 SG2D1
+CG2R63	CG2R61	NG2R61	SG2D1	Harmonic	0.0061084	180.0	# CHARMM K=31 g=0.569; satellites (B,D,C)=CG2R61 SG2D1 NG2R61
+CG2R63	CG2R61	NG2R67	SG2D1	Harmonic	0.0079198	180.0	# CHARMM K=39 g=0.577; satellites (B,D,C)=CG2R61 SG2D1 NG2R67
+CG2R63	CG2R62	CG2R62	OG2D4	Harmonic	0.0026449	180.0	# CHARMM K=15 g=0.538; satellites (B,D,C)=CG2R62 OG2D4 CG2R62
+CG2R63	CG2R62	NG2R61	OG2D4	Harmonic	0.0157709	180.0	# CHARMM K=90 g=0.536; satellites (B,D,C)=CG2R62 OG2D4 NG2R61
+CG2R63	CG2R62	NG2R61	SG2D1	Harmonic	0.00782571	180.0	# CHARMM K=39 g=0.574; satellites (B,D,C)=CG2R62 SG2D1 NG2R61
+CG2R63	CG2R62	NG2R67	OG2D4	Harmonic	0.016364	180.0	# CHARMM K=90 g=0.546; satellites (B,D,C)=CG2R62 OG2D4 NG2R67
+CG2R63	CG2R62	NG2R67	SG2D1	Harmonic	0.00813543	180.0	# CHARMM K=39 g=0.585; satellites (B,D,C)=CG2R62 SG2D1 NG2R67
+CG2R63	CG2R62	OG2D4	OG3R60	Harmonic	0.0126872	180.0	# CHARMM K=51 g=0.639; satellites (B,D,C)=CG2R62 OG3R60 OG2D4
+CG2R63	CG2RC0	NG2R61	OG2D4	Harmonic	0.0147186	180.0	# CHARMM K=90 g=0.518; satellites (B,D,C)=CG2RC0 OG2D4 NG2R61
+CG2R63	NG2R61	NG2R61	OG2D4	Harmonic	0.0156327	180.0	# CHARMM K=90 g=0.534; satellites (B,D,C)=NG2R61 OG2D4 NG2R61
+CG2R63	NG2R61	NG2R61	SG2D1	Harmonic	0.0170014	180.0	# CHARMM K=84 g=0.576; satellites (B,D,C)=NG2R61 SG2D1 NG2R61
+CG2R63	NG2R61	NG2R62	OG2D4	Harmonic	0.0152378	180.0	# CHARMM K=90 g=0.527; satellites (B,D,C)=NG2R61 OG2D4 NG2R62
+CG2R63	NG2R61	NG2R67	OG2D4	Harmonic	0.01572	180.0	# CHARMM K=90 g=0.535; satellites (B,D,C)=NG2R61 OG2D4 NG2R67
+CG2R63	NG2R61	NG2R67	SG2D1	Harmonic	0.0171602	180.0	# CHARMM K=84 g=0.579; satellites (B,D,C)=NG2R61 SG2D1 NG2R67
+CG2R64	CG2R61	NG2R60	NG2S1	Harmonic	0.00423061	180.0	# CHARMM K=19 g=0.605; satellites (B,D,C)=CG2R61 NG2S1 NG2R60
+CG2R64	CG2R62	NG2R62	NG2S3	Harmonic	0.01147	180.0	# CHARMM K=60 g=0.560; satellites (B,D,C)=CG2R62 NG2S3 NG2R62
+CG2R64	CG2RC0	NG2R62	NG2S3	Harmonic	0.00682316	180.0	# CHARMM K=40 g=0.529; satellites (B,D,C)=CG2RC0 NG2S3 NG2R62
+CG2R64	NG2R61	NG2R62	NG2S3	Harmonic	0.00790894	180.0	# CHARMM K=40 g=0.570; satellites (B,D,C)=NG2R61 NG2S3 NG2R62
+NG2O1	CG324	OG2N1	OG2N1	Harmonic	0.0140724	180.0	# CHARMM K=53.6 g=0.656; satellites (B,D,C)=OG2N1 CG324 OG2N1
+NG2O1	CG334	OG2N1	OG2N1	Harmonic	0.0127964	180.0	# CHARMM K=50.8 g=0.643; satellites (B,D,C)=OG2N1 CG334 OG2N1
+NG2S3	CG2R61	HGP4	HGP4	Harmonic	-0.000661252	180.0	# CHARMM K=-2.5 g=0.659; satellites (B,D,C)=HGP4 CG2R61 HGP4
+NG2S3	CG2R64	HGP4	HGP4	Harmonic	0.00208573	180.0	# CHARMM K=9 g=0.617; satellites (B,D,C)=HGP4 CG2R64 HGP4
 end InversionTypes

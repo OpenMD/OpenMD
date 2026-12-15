@@ -59,6 +59,12 @@ namespace OpenMD {
     RealType sigma;
     RealType epsilon;
     RealType sigmai;
+    // Parameters used for 1-4 (topological distance 3) pairs.  When
+    // hasOneFour is false they are identical to the ones above.
+    RealType sigma14;
+    RealType epsilon14;
+    RealType sigma14i;
+    bool hasOneFour;    
     bool explicitlySet;
   };
 
@@ -83,6 +89,8 @@ namespace OpenMD {
     void initialize();
     RealType getSigma(AtomType* atomType1, AtomType* atomType2);
     RealType getEpsilon(AtomType* atomType1, AtomType* atomType2);
+    RealType getSigma14(AtomType* atomType1, AtomType* atomType2);
+    RealType getEpsilon14(AtomType* atomType1, AtomType* atomType2);
 
     void getLJfunc(const RealType r, RealType& pot, RealType& deriv);
 

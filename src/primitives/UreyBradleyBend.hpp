@@ -67,6 +67,8 @@ namespace OpenMD {
                     UreyBradleyBendType* bt);
     virtual ~UreyBradleyBend();
     virtual void calcForce(RealType& angle, bool doParticlePot);
+    /** Also hands the snapshot manager to the internal 1-3 bond. */
+    virtual void setSnapshotManager(SnapshotManager* sman);
 
   protected:
     virtual UreyBradleyBendType* getUreyBradleyBendType() {

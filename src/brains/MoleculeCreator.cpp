@@ -59,6 +59,7 @@
 #include <typeinfo>
 
 #include "primitives/GhostBend.hpp"
+#include "primitives/UreyBradleyBend.hpp"
 #include "primitives/GhostTorsion.hpp"
 #include "types/AtomType.hpp"
 #include "types/BendTypeParser.hpp"
@@ -86,7 +87,7 @@ namespace OpenMD {
     for (size_t i = 0; i < nAtom; ++i) {
       stamp = molStamp->getAtomStamp(i);
       AtomType* atomType = ff->getAtomType(stamp->getType());
-    
+      
       if (atomType == NULL) {
 	snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
 		 "Can not find Matching Atom Type for[%s]",
@@ -488,7 +489,14 @@ namespace OpenMD {
         }
       }
 
-      bend = new Bend(atomA, atomB, atomC, bendType);
+      // Urey-Bradley bends carry an additional harmonic 1-3 (A-C) term:
+      UreyBradleyBendType* ubType =
+          dynamic_cast<UreyBradleyBendType*>(bendType);
+      if (ubType != NULL) {
+        bend = new UreyBradleyBend(atomA, atomB, atomC, ubType);
+      } else {
+        bend = new Bend(atomA, atomB, atomC, bendType);
+      }
 
     } else if (bendAtoms.size() == 2 && stamp->haveGhostVectorSource()) {
       int ghostIndex = stamp->getGhostVectorSource();

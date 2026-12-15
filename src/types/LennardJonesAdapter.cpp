@@ -109,16 +109,51 @@ namespace OpenMD {
     LJAtypeParameters ljParam = getLJParam();
     return ljParam.isSoft;
   }
+  
+  bool LennardJonesAdapter::hasOneFour() {
+    LJAtypeParameters ljParam = getLJParam();
+    return ljParam.hasOneFour;
+  }
+
+  RealType LennardJonesAdapter::getSigma14() {
+    LJAtypeParameters ljParam = getLJParam();
+    return ljParam.hasOneFour ? ljParam.sigma14 : ljParam.sigma;
+  }
+
+  RealType LennardJonesAdapter::getEpsilon14() {
+    LJAtypeParameters ljParam = getLJParam();
+    return ljParam.hasOneFour ? ljParam.epsilon14 : ljParam.epsilon;
+  }
 
   void LennardJonesAdapter::makeLennardJones(RealType sigma, RealType epsilon,
                                              bool isSoft) {
     if (isLennardJones()) { at_->removeProperty(LJtypeID); }
 
     LJAtypeParameters ljParam {};
-    ljParam.epsilon = epsilon;
-    ljParam.sigma   = sigma;
-    ljParam.isSoft  = isSoft;
+    ljParam.epsilon    = epsilon;
+    ljParam.sigma      = sigma;
+    ljParam.isSoft     = isSoft;
+    ljParam.sigma14    = sigma;
+    ljParam.epsilon14  = epsilon;
+    ljParam.hasOneFour = false;
 
     at_->addProperty(std::make_shared<LJAtypeData>(LJtypeID, ljParam));
   }
+
+  void LennardJonesAdapter::makeLennardJones(RealType sigma, RealType epsilon,
+                                             bool isSoft, RealType sigma14,
+                                             RealType epsilon14) {
+    if (isLennardJones()) { at_->removeProperty(LJtypeID); }
+
+    LJAtypeParameters ljParam {};
+    ljParam.epsilon    = epsilon;
+    ljParam.sigma      = sigma;
+    ljParam.isSoft     = isSoft;
+    ljParam.sigma14    = sigma14;
+    ljParam.epsilon14  = epsilon14;
+    ljParam.hasOneFour = true;
+ 
+    at_->addProperty(std::make_shared<LJAtypeData>(LJtypeID, ljParam));
+  }
+  
 }  // namespace OpenMD

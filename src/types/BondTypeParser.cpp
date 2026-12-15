@@ -166,6 +166,7 @@ namespace OpenMD {
           coefficient = tokenizer.nextTokenAsDouble();
           pbt->setCoefficient(power, coefficient);
         }
+	bondType = pbt;
       }
 
       break;
