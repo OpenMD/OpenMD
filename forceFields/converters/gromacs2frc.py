@@ -143,8 +143,7 @@ def main(argv=None):
     ap.add_argument('--fudge-qq', type=float, default=0.5)
     ap.add_argument('--keep-orphans', action='store_true')
     ap.add_argument('--atp', help='atomtypes.atp (default: <ff-dir>/atomtypes.atp)')
-    ap.add_argument('--no-water', action='store_true',
-                    help='omit the TIP4P water types')
+    O.add_water_args(ap)
     a = ap.parse_args(argv)
 
     ff = O.ForceField(a.name)
@@ -172,7 +171,7 @@ def main(argv=None):
     for typ in ff.atomtypes:
         ff.charges[typ] = (0.0, 'residue-dependent')
     if not a.no_water:
-        O.add_tip4p(ff)
+        O.add_water(ff, a.water_frc)
 
     O.default_options(ff, vdw14=a.fudge_lj, elec14=a.fudge_qq)
     ff.header = [
@@ -187,7 +186,7 @@ def main(argv=None):
         '',
         'ChargeAtomTypes are 0.0 for the OPLS-AA/M types: OPLS-AA charges depend on',
         'the residue and must be given per atom in the molecule definitions.',
-        'O_TIP4P/H_TIP4P/EP_TIP4P (rigid TIP4P water, tip4p.itp) carry their charges.',
+        'Water-model types (O_TIP4P, H_TIP4P-Ice, ...) come from Water.frc and carry their own charges.',
     ]
     O.write_frc(ff, a.output, banner='gromacs2frc.py', drop_zero_lj=a.drop_zero_lj)
     sys.stderr.write('wrote %s\n' % a.output)

@@ -58,6 +58,9 @@ S	32.06
 Cl	35.45
 Br	79.9
 I	126.9
+D	2.0141
+EP	0.0
+LP	0.0
 end BaseAtomTypes
 
 begin AtomTypes
@@ -162,6 +165,50 @@ sy	S		# Special s6 in conjugated systems
 cl	Cl		# Chlorine
 br	Br		# Bromine
 i	I		# Iodine
+// ---- water models (Water.frc) ----
+OW	O		# generic water O
+HW	H		# generic water H
+DW	D		# generic water D
+TIP3P-O	OW		# O of TIP3P water (Amber naming)
+TIP3P-H	HW		# H of TIP3P water (Amber naming)
+O_TIP3P	OW		# O TIP3P water
+O_TIP3P-FB	OW		# O TIP3P-FB water
+O_TIP4P	OW		# O TIP4P water
+O_TIP4P-Ice	OW		# O TIP4P-Ice water
+O_TIP4P-2005	OW		# O TIP4P-2005 water
+O_TIP4P-Ew	OW		# O TIP4P-Ew water
+O_TIP4P-FB	OW		# O TIP4P-FB water
+O_TIP5P	OW		# O TIP5P water
+O_TIP5P-E	OW		# O TIP5P-E water
+O_SPCE	OW		# O SPCE water
+O_SPC	OW		# O SPC water
+O_OPC	OW		# O OPC water
+O_OPC3	OW		# O OPC3 water
+O_SPC-HW	OW		# O SPC-HW water
+O_NE6	OW		# O NE6 water
+H_TIP3P	HW		# H TIP3P water
+H_TIP3P-FB	HW		# H TIP3P-FB water
+H_TIP4P	HW		# H TIP4P water
+H_TIP4P-Ice	HW		# H TIP4P-Ice water
+H_TIP4P-2005	HW		# H TIP4P-2005 water
+H_TIP4P-Ew	HW		# H TIP4P-Ew water
+H_TIP4P-FB	HW		# H TIP4P-FB water
+H_TIP5P	HW		# H TIP5P water
+H_SPCE	HW		# H SPCE water
+H_SPC	HW		# H SPC water
+H_OPC	HW		# H OPC water
+H_OPC3	HW		# H OPC3 water
+H_NE6	HW		# H NE6 water
+D_SPC-HW	DW		# D SPC-HW water
+EP_TIP4P	EP		# EP TIP4P water
+EP_TIP4P-Ice	EP		# EP TIP4P-Ice water
+EP_TIP4P-2005	EP		# EP TIP4P-2005 water
+EP_TIP4P-Ew	EP		# EP TIP4P-Ew water
+EP_TIP4P-FB	EP		# EP TIP4P-FB water
+EP_TIP5P	EP		# EP TIP5P water
+EP_OPC	EP		# EP OPC water
+EP_NE6	EP		# EP NE6 water
+LP_NE6	LP		# LP NE6 water
 end AtomTypes
 
 begin ChargeAtomTypes
@@ -266,6 +313,36 @@ sy	0.0
 cl	0.0
 br	0.0
 i	0.0
+// ---- water models (Water.frc) ----
+O_TIP3P	-0.834
+O_TIP3P-FB	-0.848448690103
+O_SPCE	-0.8476
+O_SPC	-0.82
+O_OPC3	-0.89517
+O_SPC-HW	-0.87
+H_TIP3P	0.417
+H_TIP3P-FB	0.424224345051
+H_TIP4P	0.52
+H_TIP4P-Ice	0.5897
+H_TIP4P-2005	0.5564
+H_TIP4P-Ew	0.52422
+H_TIP4P-FB	0.5258681107
+H_TIP5P	0.241
+H_SPCE	0.4238
+H_SPC	0.41
+H_OPC	0.6791
+H_OPC3	0.447585
+H_NE6	0.477
+D_SPC-HW	0.435
+EP_TIP4P	-1.04
+EP_TIP4P-Ice	-1.1794
+EP_TIP4P-2005	-1.1128
+EP_TIP4P-Ew	-1.04844
+EP_TIP4P-FB	-1.051736221353
+EP_TIP5P	-0.241
+EP_OPC	-1.3582
+EP_NE6	-0.866
+LP_NE6	-0.044
 end ChargeAtomTypes
 
 begin LennardJonesAtomTypes
@@ -368,6 +445,23 @@ sy	0.0614	4.0584
 cl	0.2638	3.465952
 br	0.3932	3.612594
 i	0.4955	3.841199
+// ---- water models (Water.frc) ----
+O_TIP3P	0.1521	3.15061
+O_TIP3P-FB	0.1558652008	3.178
+O_TIP4P	0.155	3.15365
+O_TIP4P-Ice	0.210842	3.1668
+O_TIP4P-2005	0.185207	3.1589
+O_TIP4P-Ew	0.16275	3.16435
+O_TIP4P-FB	0.179082218	3.1655
+O_TIP5P	0.16	3.12
+O_TIP5P-E	0.178	3.097
+O_SPCE	0.15532	3.16549
+O_SPC	0.15532	3.16549
+O_OPC	0.2128011472	3.16655
+O_OPC3	0.1634058317	3.17427
+O_SPC-HW	0.15532	3.16549
+O_NE6	0.170853052	3.115
+H_NE6	0.027585771	0.673
 end LennardJonesAtomTypes
 
 begin BondTypes

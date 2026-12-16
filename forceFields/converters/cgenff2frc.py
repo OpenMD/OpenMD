@@ -258,6 +258,7 @@ def main():
     ap.add_argument('--top', required=True)
     ap.add_argument('-o', '--output', required=True)
     O.add_drop_arg(ap)
+    O.add_water_args(ap)
     ap.add_argument('--no-lj14', action='store_true',
                     help='do not write per-type 1-4 LJ columns (ordinary '
                          'LJ values are then used for 1-4 pairs)')
@@ -270,6 +271,8 @@ def main():
     a = ap.parse_args()
     ff, _ = build(a.par, a.top, a.name, lj14=not a.no_lj14,
                   improper_form=a.improper_form)
+    if not a.no_water:
+        O.add_water(ff, a.water_frc)
     O.write_frc(ff, a.output, banner='cgenff2frc.py', drop_zero_lj=a.drop_zero_lj)
     O.report(ff)
     sys.stderr.write('  Urey-Bradley angles: %d\n' % len(ff.ub))

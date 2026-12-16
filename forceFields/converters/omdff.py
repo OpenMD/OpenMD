@@ -21,6 +21,7 @@ v_n = 2 K_n exactly (including the constant offset).
 """
 import datetime
 import math
+import os
 import re
 import sys
 from collections import Counter, OrderedDict, namedtuple
@@ -38,7 +39,7 @@ ELEMENT_Z = {
 Z_ELEMENT = {z: s for s, z in ELEMENT_Z.items()}
 ELEMENT_MASS = {  # only used to guess an element when none is given
     'H': 1.008, 'Li': 6.94, 'B': 10.81, 'C': 12.011, 'N': 14.007,
-    'O': 15.999, 'F': 18.998, 'Na': 22.990, 'Mg': 24.305, 'Al': 26.9815384, 'Si': 28.086,
+    'O': 15.999, 'F': 18.998, 'Na': 22.990, 'Mg': 24.305, 'Al': 26.982, 'Si': 28.086,
     'P': 30.974, 'S': 32.06, 'Cl': 35.45, 'K': 39.098, 'Ca': 40.078,
     'Fe': 55.845, 'Cu': 63.546, 'Zn': 65.38, 'Br': 79.904, 'I': 126.904,
 }
@@ -154,12 +155,14 @@ def torsion_value(terms, phi_deg):
 # ------------------------------------------------------------- model
 class AtomType:
     __slots__ = ('name', 'element', 'mass', 'sigma', 'epsilon', 'desc',
-                 'sigma14', 'epsilon14')
+                 'sigma14', 'epsilon14', 'base', 'group')
 
     def __init__(self, name, element, mass, sigma=None, epsilon=None, desc=''):
         self.name, self.element, self.mass = name, element, mass
         self.sigma, self.epsilon, self.desc = sigma, epsilon, desc
         self.sigma14 = self.epsilon14 = None   # optional 1-4 LJ (CHARMM style)
+        self.base = None    # parent atom type if not the element (water models)
+        self.group = None   # 'water' for types added from Water.frc
 
 
 class ForceField:
@@ -213,6 +216,34 @@ class ForceField:
                       f'{old[0]} vs {terms} (first kept)')
             return
         self.inversions[k] = (terms, note)
+
+    def rename_base_collisions(self, extra=('O', 'H', 'D', 'EP', 'LP')):
+        """OpenMD keeps BaseAtomTypes and AtomTypes in one namespace and
+        ignores an atom type named like a base type (its LJ/charge lines then
+        land on the base type).  Append '_' to any such atom type."""
+        bases = {at.element for at in self.atomtypes.values()} | set(extra)
+        ren = {n: n + '_' for n in self.atomtypes if n in bases}
+        if not ren:
+            return ren
+        f = lambda x: ren.get(x, x)
+        new = OrderedDict()
+        for n, at in self.atomtypes.items():
+            at.name = f(n)
+            if at.base in ren:
+                at.base = ren[at.base]
+            new[at.name] = at
+        self.atomtypes = new
+        self.charges = {f(k): v for k, v in self.charges.items()}
+        self.bonds = {bond_key(*map(f, k)): v for k, v in self.bonds.items()}
+        self.angles = {angle_key(*map(f, k)): v for k, v in self.angles.items()}
+        self.ub = {angle_key(*map(f, k)): v for k, v in self.ub.items()}
+        self.torsions = {torsion_key(*map(f, k)): v
+                         for k, v in self.torsions.items()}
+        self.inversions = {inversion_key(f(k[0]), map(f, k[1:])): v
+                           for k, v in self.inversions.items()}
+        self.warn('atom types renamed to avoid base-type name clash: '
+                  + ', '.join('%s->%s' % kv for kv in sorted(ren.items())))
+        return ren
 
     # -- consistency
     def referenced_types(self):
@@ -275,6 +306,7 @@ def add_drop_arg(ap):
 
 
 def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
+    ff.rename_base_collisions()
     L = []
     w = L.append
     w('// OpenMD force field file: %s' % ff.name)
@@ -304,32 +336,56 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
     w('end BaseAtomTypes')
     w('')
 
+    # water types (Water.frc) follow the force field's own types; a parent
+    # type is always written before its children
     names = sorted(ff.atomtypes, key=lambda n: (
-        ELEMENT_Z.get(ff.atomtypes[n].element, 99), natural_key(n)))
+        ff.atomtypes[n].group == 'water',
+        ELEMENT_Z.get(ff.atomtypes[n].element, 99),
+        ff.atomtypes[n].base is not None, natural_key(n)))
+
+    def water_banner(seq):
+        seen = [False]
+
+        def hit(n):
+            if ff.atomtypes[n].group == 'water' and not seen[0]:
+                seen[0] = True
+                w('// ---- water models (Water.frc) ----')
+        return hit
 
     w('begin AtomTypes')
     w('//name\tbaseatomtype')
+    hit = water_banner(names)
     for n in names:
+        hit(n)
         at = ff.atomtypes[n]
-        w('%s\t%s%s' % (n, at.element, ('\t\t# ' + at.desc) if at.desc else ''))
+        w('%s\t%s%s' % (n, at.base or at.element,
+                        ('\t\t# ' + at.desc) if at.desc else ''))
     w('end AtomTypes')
     w('')
 
     w('begin ChargeAtomTypes')
     w('//name\tcharge' + ('   ' + charge_note if charge_note else ''))
+    hit = water_banner(names)
     for n in names:
+        if ff.atomtypes[n].group == 'water' and n not in ff.charges:
+            continue            # neutral water site: no line (as in Water.frc)
+        hit(n)
         q, note = ff.charges.get(n, (0.0, ''))
-        w('%s\t%s%s' % (n, fmt(q, 4), ('\t# ' + note) if note else ''))
+        nd = 12 if ff.atomtypes[n].group == 'water' else 4  # keep Water.frc digits
+        w('%s\t%s%s' % (n, fmt(q, nd), ('\t# ' + note) if note else ''))
     w('end ChargeAtomTypes')
     w('')
 
     w('begin LennardJonesAtomTypes')
     w('//name\tepsilon(kcal/mol)\tsigma(Angstroms)\t[epsilon14\tsigma14: 1-4 pairs only]')
     dropped = []
+    hit = water_banner(names)
     for n in names:
         at = ff.atomtypes[n]
         if at.epsilon is None:
             continue
+        if at.group == 'water':
+            hit(n)
         if (drop_zero_lj and is_zero_lj(at.epsilon, at.sigma)
                 and at.epsilon14 is None):
             dropped.append(n)
@@ -337,7 +393,8 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
         extra = ''
         if at.epsilon14 is not None:
             extra = '\t%s\t%s' % (fmt(at.epsilon14, 6), fmt(at.sigma14, 6))
-        w('%s\t%s\t%s%s' % (n, fmt(at.epsilon, 6), fmt(at.sigma, 6), extra))
+        nd = 10 if at.group == 'water' else 6
+        w('%s\t%s\t%s%s' % (n, fmt(at.epsilon, nd), fmt(at.sigma, nd), extra))
     if dropped:
         w('// Omitted (epsilon = 0, sigma ~ 0; no LJ interaction): ' + ' '.join(dropped))
         eps_t = [n for n in dropped if n.startswith('EP') or ff.atomtypes[n].element == 'EP']
@@ -404,7 +461,7 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
             continue
         if len(terms) != 1:
             ff.warn(f'inversion {k}: {len(terms)} terms; ImproperCosine in '
-                    f'OpenMD only honors a single term')
+                    f'OpenMD only honours a single term')
         body = 'ImproperCosine\t' + '\t'.join(
             '%s\t%d\t%s' % (fmt(K, 5), n, fmt(d, 3)) for K, n, d in terms)
         w('\t'.join(k) + '\t' + body + (('\t# ' + note) if note else ''))
@@ -475,19 +532,94 @@ def apply_descriptions(ff, atp):
     return missing
 
 
-# TIP4P (opls_113/114/115 in ffnonbonded.itp, charges from tip4p.itp).
-# Rigid in OpenMD, so only nonbonded types are needed.  Names follow
-# Madrid2019.frc; the massless M site is an EP.
-TIP4P = (  # name, base element, mass, charge, epsilon (kcal/mol), sigma (A), desc
-    ('O_TIP4P', 'O', 15.9994, 0.0, 0.64852 / KJ_PER_KCAL, 3.15365,
-     'O TIP4P water (opls_113)'),
-    ('H_TIP4P', 'H', 1.008, 0.52, 0.0, 0.0, 'H TIP4P water (opls_114)'),
-    ('EP_TIP4P', 'EP', 0.0, -1.04, 0.0, 0.0,
-     'M (massless virtual site) TIP4P water (opls_115)'),
-)
+# ------------------------------------------------ water models (Water.frc)
+# OpenMD loads a single force field file, so every generated file carries the
+# point-charge water models of OpenMD's Water.frc (SSD and other
+# non-point-charge models are skipped).  Water.frc is read at generation
+# time: by default the copy next to these scripts, or --water-frc PATH.
+WATER_FRC = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         'Water.frc')
+WaterType = namedtuple('WaterType', 'name parent element mass charge '
+                                    'epsilon sigma desc')
 
 
-def add_tip4p(ff):
-    for n, el, m, q, eps, sig, desc in TIP4P:
-        ff.atomtypes[n] = AtomType(n, el, m, sig, eps, desc)
-        ff.charges[n] = (q, '')
+def add_water_args(ap):
+    ap.add_argument('--no-water', action='store_true',
+                    help='do not add the water models of Water.frc')
+    ap.add_argument('--water-frc', default=None, metavar='PATH',
+                    help='Water.frc to take the water models from '
+                         '(default: Water.frc next to the scripts)')
+
+
+def _water_desc(name):
+    if name in ('OW', 'HW', 'DW'):
+        return 'generic water %s' % name[0]
+    if '_' in name:
+        el, model = name.split('_', 1)
+        return '%s %s water' % (el, model)
+    if name.endswith(('-O', '-H')):
+        return '%s of %s water (Amber naming)' % (name[-1], name[:-2])
+    return ''
+
+
+def load_water(path=None, skip_prefixes=('SSD', 'TAP')):
+    """Parse the point-charge water types out of an OpenMD Water.frc.
+    Returns a list of WaterType, parents before children."""
+    path = path or WATER_FRC
+    if not os.path.exists(path):
+        raise SystemExit('Water.frc not found at %s: use --water-frc PATH '
+                         'or --no-water' % path)
+    sec, data = None, {}
+    with open(path) as fh:
+        for line in fh:
+            t = line.split('//')[0].split('#')[0].split()
+            if not t:
+                continue
+            if t[0] == 'begin':
+                sec = t[1]
+                data.setdefault(sec, [])
+            elif t[0] == 'end':
+                sec = None
+            elif sec:
+                data[sec].append(t)
+    masses = {t[0]: float(t[1]) for t in data.get('BaseAtomTypes', [])}
+    charges = {t[0]: float(t[1]) for t in data.get('ChargeAtomTypes', [])}
+    lj = {t[0]: (float(t[1]), float(t[2]))
+          for t in data.get('LennardJonesAtomTypes', [])}
+    parent = {t[0]: t[1] for t in data.get('AtomTypes', [])}
+    out = []
+    for name, par in parent.items():
+        if name.startswith(skip_prefixes):
+            continue
+        el = par
+        while el in parent:
+            el = parent[el]
+        if el not in masses:
+            raise SystemExit('Water.frc: %s has no base atom type' % name)
+        eps, sig = lj.get(name, (None, None))
+        out.append(WaterType(name, par, el, masses[el], charges.get(name),
+                             eps, sig, _water_desc(name)))
+    return out
+
+
+def add_water(ff, path=None):
+    """Add the Water.frc point-charge water models to a ForceField.  Types
+    the force field already defines (e.g. Amber OW/HW) are kept as they are."""
+    emass = {}
+    for at in ff.atomtypes.values():
+        emass.setdefault(at.element, at.mass)
+    n_new = 0
+    for wt in load_water(path):
+        if wt.name in ff.atomtypes:
+            ff.warn('water type %s already defined by the force field; kept'
+                    % wt.name)
+            continue
+        at = AtomType(wt.name, wt.element, emass.get(wt.element, wt.mass),
+                      wt.sigma, wt.epsilon, wt.desc)
+        at.base = wt.parent if wt.parent != wt.element else None
+        at.group = 'water'
+        ff.atomtypes[wt.name] = at
+        if wt.charge is not None:       # neutral sites: no line, as in Water.frc
+            ff.charges[wt.name] = (wt.charge, '')
+        n_new += 1
+    return n_new

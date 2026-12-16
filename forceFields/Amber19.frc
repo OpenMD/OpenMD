@@ -34,10 +34,18 @@
 // 8) Bonds/bends: V = K x^2 in AMBER; Bond/BendForceConstantScaling 2.0
 //    gives OpenMD's 1/2 k x^2 the same energy.
 // 9) 1-4 scaling: vdW 1/SCNB = 0.5, electrostatic 1/SCEE = 0.833333.
-
+// 10) The AMBER extra point EP (lone-pair virtual site on sp2 N/O/S) is
+//    NOT included: it is massless and positioned by frame definitions,
+//    which OpenMD cannot reproduce with bond/angle terms, and its name
+//    would clash with the EP base type of the water models.  Dropped
+//    with it: 9 bond, 32 angle and 17 torsion/0 improper terms.
+//    (--keep-ep keeps them.)
+// 11) Amber types (C H N O P S F Cl Br I Zn) clash with the element 
+//     base name. The generator appends _ to such types (C_, H_, ...) 
+//     in every section, and prints a warning listing the renames.
 
 begin Options
-	Name                        Amber
+	Name                        Amber19
 	DistanceMixingRule          Arithmetic
 	EnergyMixingRule            Geometric
 	vdW-14-scale                0.5
@@ -63,12 +71,13 @@ Cu	63.55
 Zn	65.4
 Br	79.9
 I	126.9
+D	2.0141
 EP	0.0
+LP	0.0
 end BaseAtomTypes
 
 begin AtomTypes
 //name	baseatomtype
-H	H		# H bonded to nitrogen atoms
 H1	H		# H aliph. bond. to C with 1 electrwd. group
 H2	H		# H aliph. bond. to C with 2 electrwd.groups
 H3	H		# H aliph. bond. to C with 3 eletrwd.groups
@@ -80,7 +89,7 @@ HO	H		# hydroxyl group
 HP	H		# H bonded to C next to positively charged gr
 HS	H		# hydrogen bonded to sulphur (pol?)
 HZ	H		# H bond sp C (Howard et al.JCC,16,243,1995)
-C	C		# sp2 C carbonyl group
+H_	H		# H bonded to nitrogen atoms
 C4	C		# sp2 C pyrimidines in pos. 5 & 6 (C)
 C5	C		# sp2 C 5 memb.ring in purines (A)
 C*	C		# sp2 arom. 5 memb.ring w/1 subst. (TRP)
@@ -102,8 +111,8 @@ CW	C		# sp2 arom. 5 memb.ring w/1 N-H and 1 H (HIS)
 CX	C		# protein C-alpha (new to ff10)
 CY	C		# nitrile C (Howard et al.JCC,16,243,1995)
 CZ	C		# sp C (Howard et al.JCC,16,243,1995)
+C_	C		# sp2 C carbonyl group
 XC	C		# protein C-alpha (new to ff19)
-N	N		# sp2 nitrogen in amide groups
 N2	N		# sp2 N in amino groups
 N3	N		# sp3 N for charged amino groups (Lys, etc)
 N*	N		# sp2 N
@@ -112,29 +121,72 @@ NB	N		# sp2 N in 5 memb.ring w/LP (HIS,ADE,GUA)
 NC	N		# sp2 N in 6 memb.ring w/LP (ADE,GUA)
 NT	N		# sp3 N for amino groups amino groups
 NY	N		# nitrile N (Howard et al.JCC,16,243,1995)
-O	O		# carbonyl group oxygen
+N_	N		# sp2 nitrogen in amide groups
 O2	O		# carboxyl and phosphate group oxygen
 OH	O		# oxygen in hydroxyl group
 OP	O		# 2- phosphate oxygen
 OS	O		# ether and ester oxygen
-F	F		# fluorine (not fluoride!)
+O_	O		# carbonyl group oxygen
+F_	F		# fluorine (not fluoride!)
 MG	Mg		# magnesium
-P	P		# phosphate,pol:JACS,112,8543,90,K.J.Miller
-S	S		# S in disulfide linkage,pol:JPC,102,2399,98
+P_	P		# phosphate,pol:JACS,112,8543,90,K.J.Miller
 SH	S		# S in cystine
-Cl	Cl		# chlorine (Applequist) (not chloride!)
+S_	S		# S in disulfide linkage,pol:JPC,102,2399,98
+Cl_	Cl		# chlorine (Applequist) (not chloride!)
 C0	Ca		# calcium
 FE	Fe		# iron
 CU	Cu		# copper
-Zn	Zn		# Zn2+
-Br	Br		# bromine (Applequist) (not bromide!)
-I	I		# iodine (Applequist) (not iodide!)
-EP	EP		# extra point
+Zn_	Zn		# Zn2+
+Br_	Br		# bromine (Applequist) (not bromide!)
+I_	I		# iodine (Applequist) (not iodide!)
+// ---- water models (Water.frc) ----
+OW	O		# generic water O
+HW	H		# generic water H
+DW	D		# generic water D
+TIP3P-O	OW		# O of TIP3P water (Amber naming)
+TIP3P-H	HW		# H of TIP3P water (Amber naming)
+O_TIP3P	OW		# O TIP3P water
+O_TIP3P-FB	OW		# O TIP3P-FB water
+O_TIP4P	OW		# O TIP4P water
+O_TIP4P-Ice	OW		# O TIP4P-Ice water
+O_TIP4P-2005	OW		# O TIP4P-2005 water
+O_TIP4P-Ew	OW		# O TIP4P-Ew water
+O_TIP4P-FB	OW		# O TIP4P-FB water
+O_TIP5P	OW		# O TIP5P water
+O_TIP5P-E	OW		# O TIP5P-E water
+O_SPCE	OW		# O SPCE water
+O_SPC	OW		# O SPC water
+O_OPC	OW		# O OPC water
+O_OPC3	OW		# O OPC3 water
+O_SPC-HW	OW		# O SPC-HW water
+O_NE6	OW		# O NE6 water
+H_TIP3P	HW		# H TIP3P water
+H_TIP3P-FB	HW		# H TIP3P-FB water
+H_TIP4P	HW		# H TIP4P water
+H_TIP4P-Ice	HW		# H TIP4P-Ice water
+H_TIP4P-2005	HW		# H TIP4P-2005 water
+H_TIP4P-Ew	HW		# H TIP4P-Ew water
+H_TIP4P-FB	HW		# H TIP4P-FB water
+H_TIP5P	HW		# H TIP5P water
+H_SPCE	HW		# H SPCE water
+H_SPC	HW		# H SPC water
+H_OPC	HW		# H OPC water
+H_OPC3	HW		# H OPC3 water
+H_NE6	HW		# H NE6 water
+D_SPC-HW	DW		# D SPC-HW water
+EP_TIP4P	EP		# EP TIP4P water
+EP_TIP4P-Ice	EP		# EP TIP4P-Ice water
+EP_TIP4P-2005	EP		# EP TIP4P-2005 water
+EP_TIP4P-Ew	EP		# EP TIP4P-Ew water
+EP_TIP4P-FB	EP		# EP TIP4P-FB water
+EP_TIP5P	EP		# EP TIP5P water
+EP_OPC	EP		# EP OPC water
+EP_NE6	EP		# EP NE6 water
+LP_NE6	LP		# LP NE6 water
 end AtomTypes
 
 begin ChargeAtomTypes
 //name	charge (all zero; charges are set in molecule files)
-H	0.0
 H1	0.0
 H2	0.0
 H3	0.0
@@ -146,7 +198,7 @@ HO	0.0
 HP	0.0
 HS	0.0
 HZ	0.0
-C	0.0
+H_	0.0
 C4	0.0
 C5	0.0
 C*	0.0
@@ -168,8 +220,8 @@ CW	0.0
 CX	0.0
 CY	0.0
 CZ	0.0
+C_	0.0
 XC	0.0
-N	0.0
 N2	0.0
 N3	0.0
 N*	0.0
@@ -178,29 +230,58 @@ NB	0.0
 NC	0.0
 NT	0.0
 NY	0.0
-O	0.0
+N_	0.0
 O2	0.0
 OH	0.0
 OP	0.0
 OS	0.0
-F	0.0
+O_	0.0
+F_	0.0
 MG	0.0
-P	0.0
-S	0.0
+P_	0.0
 SH	0.0
-Cl	0.0
+S_	0.0
+Cl_	0.0
 C0	0.0
 FE	0.0
 CU	0.0
-Zn	0.0
-Br	0.0
-I	0.0
-EP	0.0
+Zn_	0.0
+Br_	0.0
+I_	0.0
+// ---- water models (Water.frc) ----
+O_TIP3P	-0.834
+O_TIP3P-FB	-0.848448690103
+O_SPCE	-0.8476
+O_SPC	-0.82
+O_OPC3	-0.89517
+O_SPC-HW	-0.87
+H_TIP3P	0.417
+H_TIP3P-FB	0.424224345051
+H_TIP4P	0.52
+H_TIP4P-Ice	0.5897
+H_TIP4P-2005	0.5564
+H_TIP4P-Ew	0.52422
+H_TIP4P-FB	0.5258681107
+H_TIP5P	0.241
+H_SPCE	0.4238
+H_SPC	0.41
+H_OPC	0.6791
+H_OPC3	0.447585
+H_NE6	0.477
+D_SPC-HW	0.435
+EP_TIP4P	-1.04
+EP_TIP4P-Ice	-1.1794
+EP_TIP4P-2005	-1.1128
+EP_TIP4P-Ew	-1.04844
+EP_TIP4P-FB	-1.051736221353
+EP_TIP5P	-0.241
+EP_OPC	-1.3582
+EP_NE6	-0.866
+LP_NE6	-0.044
 end ChargeAtomTypes
 
 begin LennardJonesAtomTypes
 //name	epsilon(kcal/mol)	sigma(Angstroms)
-H	0.0157	1.069078
 H1	0.0157	2.471353
 H2	0.0157	2.293173
 H3	0.0157	2.114994
@@ -208,11 +289,10 @@ H4	0.015	2.510553
 H5	0.015	2.421463
 HA	0.015	2.599642
 HC	0.0157	2.649533
-HO	0.0	0.000178
 HP	0.0157	1.959977
 HS	0.0157	1.069078
 HZ	0.015	2.599642
-C	0.086	3.39967
+H_	0.0157	1.069078
 C4	0.086	3.39967
 C5	0.086	3.39967
 C*	0.086	3.39967
@@ -234,8 +314,8 @@ CW	0.086	3.39967
 CX	0.1094	3.39967
 CY	0.086	3.39967
 CZ	0.086	3.39967
+C_	0.086	3.39967
 XC	0.1094	3.39967
-N	0.17	3.249999
 N2	0.17	3.249999
 N3	0.17	3.249999
 N*	0.17	3.249999
@@ -244,47 +324,46 @@ NB	0.17	3.249999
 NC	0.17	3.249999
 NT	0.17	3.249999
 NY	0.17	3.249999
-O	0.21	2.959922
+N_	0.17	3.249999
 O2	0.21	2.959922
 OH	0.2104	3.066473
 OP	0.17	3.296325
 OS	0.17	3.000012
-F	0.061	3.118146
+O_	0.21	2.959922
+F_	0.061	3.118146
 MG	0.8947	1.412253
-P	0.2	3.741775
-S	0.25	3.563595
+P_	0.2	3.741775
 SH	0.25	3.563595
-Cl	0.265	3.470941
+S_	0.25	3.563595
+Cl_	0.265	3.470941
 C0	0.4598	3.052397
-Zn	0.0125	1.959977
-Br	0.32	3.95559
-I	0.4	4.187224
-EP	0.0	0.000178
+Zn_	0.0125	1.959977
+Br_	0.32	3.95559
+I_	0.4	4.187224
+// ---- water models (Water.frc) ----
+O_TIP3P	0.1521	3.15061
+O_TIP3P-FB	0.1558652008	3.178
+O_TIP4P	0.155	3.15365
+O_TIP4P-Ice	0.210842	3.1668
+O_TIP4P-2005	0.185207	3.1589
+O_TIP4P-Ew	0.16275	3.16435
+O_TIP4P-FB	0.179082218	3.1655
+O_TIP5P	0.16	3.12
+O_TIP5P-E	0.178	3.097
+O_SPCE	0.15532	3.16549
+O_SPC	0.15532	3.16549
+O_OPC	0.2128011472	3.16655
+O_OPC3	0.1634058317	3.17427
+O_SPC-HW	0.15532	3.16549
+O_NE6	0.170853052	3.115
+H_NE6	0.027585771	0.673
+// Omitted (epsilon = 0, sigma ~ 0; no LJ interaction): HO
 end LennardJonesAtomTypes
 
 begin BondTypes
 //Atom1	Atom2	Harmonic	b0 (A)	K (kcal/mol/A^2; V=K(r-b0)^2)
-Br	CA	Harmonic	1.89	172.0	# Junmei et al,99
-Br	CT	Harmonic	1.944	159.0	# Junmei et al,99
-C	C	Harmonic	1.525	310.0	# Junmei et al, 1999
-C	C4	Harmonic	1.444	410.0	# JCC,7,(1986),230; THY,URA
-C	CA	Harmonic	1.409	469.0	# JCC,7,(1986),230; (not used any more in TYR)
-C	CB	Harmonic	1.419	447.0	# JCC,7,(1986),230; GUA
-C	CM	Harmonic	1.444	410.0	# JCC,7,(1986),230; THY,URA
-C	CS	Harmonic	1.444	410.0	# JCC,7,(1986),230; THY,URA
-C	CT	Harmonic	1.522	317.0	# JCC,7,(1986),230; AA
-C	CX	Harmonic	1.522	317.0	# JCC,7,(1986),230; AA (was C-CT)
-C	H4	Harmonic	1.08	367.0	# Junmei et al, 1999
-C	H5	Harmonic	1.08	367.0	# Junmei et al, 1999
-C	N	Harmonic	1.335	490.0	# JCC,7,(1986),230; AA
-C	N*	Harmonic	1.383	424.0	# JCC,7,(1986),230; CYT,URA
-C	NA	Harmonic	1.388	418.0	# JCC,7,(1986),230; GUA.URA
-C	NC	Harmonic	1.358	457.0	# JCC,7,(1986),230; CYT
-C	O	Harmonic	1.229	570.0	# JCC,7,(1986),230; AA,CYT,GUA,THY,URA
-C	O2	Harmonic	1.25	656.0	# JCC,7,(1986),230; GLU,ASP
-C	OH	Harmonic	1.364	450.0	# JCC,7,(1986),230; (not used any more for TYR)
-C	OS	Harmonic	1.323	450.0	# Junmei et al, 1999
-C	XC	Harmonic	1.522	317.0	# JCC,7,(1986),230; AA (was C-CT)
+Br_	CA	Harmonic	1.89	172.0	# Junmei et al,99
+Br_	CT	Harmonic	1.944	159.0	# Junmei et al,99
 C4	C4	Harmonic	1.35	549.0	# JCC,7,(1986),230; CYT,THY,URA
 C4	CT	Harmonic	1.51	317.0	# JCC,7,(1986),230; THY
 C4	H4	Harmonic	1.08	367.0	# changed from 340. bsd on C6H6 nmodes; CYT,URA
@@ -361,15 +440,15 @@ CT	H2	Harmonic	1.09	340.0	# changed from 331 bsd on NMA nmodes; SUGARS
 CT	H3	Harmonic	1.09	340.0	# changed from 331 bsd on NMA nmodes; not assigned
 CT	HC	Harmonic	1.09	340.0	# changed from 331 bsd on NMA nmodes; AA, SUGARS
 CT	HP	Harmonic	1.09	340.0	# changed from 331; AA-lysine, methyl ammonium cation
-CT	N	Harmonic	1.449	337.0	# JCC,7,(1986),230; AA
 CT	N2	Harmonic	1.463	337.0	# JCC,7,(1986),230; ARG
 CT	N3	Harmonic	1.471	367.0	# JCC,7,(1986),230; LYS
 CT	N*	Harmonic	1.475	337.0	# JCC,7,(1986),230; ADE,CYT,GUA,THY,URA
 CT	NT	Harmonic	1.471	367.0	# for neutral amines
+CT	N_	Harmonic	1.449	337.0	# JCC,7,(1986),230; AA
 CT	OH	Harmonic	1.41	320.0	# JCC,7,(1986),230; SUGARS
 CT	OS	Harmonic	1.41	320.0	# JCC,7,(1986),230; NUCLEIC ACIDS
-CT	S	Harmonic	1.81	227.0	# changed from 222.0 based on dimethylS nmodes
 CT	SH	Harmonic	1.81	237.0	# changed from 222.0 based on methanethiol nmodes
+CT	S_	Harmonic	1.81	227.0	# changed from 222.0 based on dimethylS nmodes
 CV	H4	Harmonic	1.08	367.0	# changed from 340. bsd on C6H6 nmodes; HIS
 CV	NB	Harmonic	1.394	410.0	# JCC,7,(1986),230; HIS
 CW	H4	Harmonic	1.08	367.0	# changed from 340. bsd on C6H6 nmodes;HIS(epsilon,+)
@@ -377,120 +456,73 @@ CW	NA	Harmonic	1.381	427.0	# JCC,7,(1986),230; HIS,TRP
 CX	CT	Harmonic	1.526	310.0	# JCC,7,(1986),230; AA, SUGARS (was CT-CT)
 CX	H1	Harmonic	1.09	340.0	# changed from 331 bsd on NMA nmodes; AA, RIBOSE (was CT-H1)
 CX	HP	Harmonic	1.09	340.0	# changed from 331; AA-lysine, methyl ammonium cation (was CT-HP)
-CX	N	Harmonic	1.449	337.0	# JCC,7,(1986),230; AA (was CT-N)
 CX	N3	Harmonic	1.471	367.0	# JCC,7,(1986),230; LYS (was CT-N3)
+CX	N_	Harmonic	1.449	337.0	# JCC,7,(1986),230; AA (was CT-N)
 CY	NY	Harmonic	1.15	600.0	# Howard et al JCC,16,243,1995
 CZ	CZ	Harmonic	1.206	600.0	# Howard et al JCC,16,243,1995
 CZ	HZ	Harmonic	1.056	400.0	# Howard et al JCC,16,243,1995
-Cl	CA	Harmonic	1.727	193.0	# Junmei et al,99
-Cl	CT	Harmonic	1.766	232.0	# 6-31g* opt
-EP	N3	Harmonic	0.2	600.0	# or 0.35
-EP	NB	Harmonic	0.2	600.0	# or 0.35 histidines, nucleic acids
-EP	NC	Harmonic	0.2	600.0	# or 0.35 nucleic acids
-EP	NT	Harmonic	0.2	600.0	# or 0.35
-EP	O	Harmonic	0.2	600.0	# or 0.35
-EP	OH	Harmonic	0.2	600.0	# or 0.35
-EP	OS	Harmonic	0.2	600.0	# or 0.35
-EP	S	Harmonic	0.7	600.0	# cys,cyx,met
-EP	SH	Harmonic	0.7	600.0	# cys,cyx
-F	CA	Harmonic	1.359	386.0	# Junmei et al,99
-F	CT	Harmonic	1.38	367.0	# JCC,13,(1992),963;CF4; R0=1.332 FOR CHF3
-H	N	Harmonic	1.01	434.0	# JCC,7,(1986),230; AA
-H	N2	Harmonic	1.01	434.0	# JCC,7,(1986),230; ADE,CYT,GUA,ARG
-H	N3	Harmonic	1.01	434.0	# JCC,7,(1986),230; LYS
-H	N*	Harmonic	1.01	434.0	# for plain unmethylated bases ADE,CYT,GUA,ARG
-H	NA	Harmonic	1.01	434.0	# JCC,7,(1986),230; GUA,URA,HIS
-H	NT	Harmonic	1.01	434.0	# for neutral amines
+C_	C4	Harmonic	1.444	410.0	# JCC,7,(1986),230; THY,URA
+C_	CA	Harmonic	1.409	469.0	# JCC,7,(1986),230; (not used any more in TYR)
+C_	CB	Harmonic	1.419	447.0	# JCC,7,(1986),230; GUA
+C_	CM	Harmonic	1.444	410.0	# JCC,7,(1986),230; THY,URA
+C_	CS	Harmonic	1.444	410.0	# JCC,7,(1986),230; THY,URA
+C_	CT	Harmonic	1.522	317.0	# JCC,7,(1986),230; AA
+C_	CX	Harmonic	1.522	317.0	# JCC,7,(1986),230; AA (was C-CT)
+C_	C_	Harmonic	1.525	310.0	# Junmei et al, 1999
+C_	H4	Harmonic	1.08	367.0	# Junmei et al, 1999
+C_	H5	Harmonic	1.08	367.0	# Junmei et al, 1999
+C_	N*	Harmonic	1.383	424.0	# JCC,7,(1986),230; CYT,URA
+C_	NA	Harmonic	1.388	418.0	# JCC,7,(1986),230; GUA.URA
+C_	NC	Harmonic	1.358	457.0	# JCC,7,(1986),230; CYT
+C_	N_	Harmonic	1.335	490.0	# JCC,7,(1986),230; AA
+C_	O2	Harmonic	1.25	656.0	# JCC,7,(1986),230; GLU,ASP
+C_	OH	Harmonic	1.364	450.0	# JCC,7,(1986),230; (not used any more for TYR)
+C_	OS	Harmonic	1.323	450.0	# Junmei et al, 1999
+C_	O_	Harmonic	1.229	570.0	# JCC,7,(1986),230; AA,CYT,GUA,THY,URA
+C_	XC	Harmonic	1.522	317.0	# JCC,7,(1986),230; AA (was C-CT)
+Cl_	CA	Harmonic	1.727	193.0	# Junmei et al,99
+Cl_	CT	Harmonic	1.766	232.0	# 6-31g* opt
+F_	CA	Harmonic	1.359	386.0	# Junmei et al,99
+F_	CT	Harmonic	1.38	367.0	# JCC,13,(1992),963;CF4; R0=1.332 FOR CHF3
 HO	OH	Harmonic	0.96	553.0	# JCC,7,(1986),230; SUGARS,SER,TYR
 HO	OS	Harmonic	0.96	553.0	# JCC,7,(1986),230; NUCLEOTIDE ENDS
 HS	SH	Harmonic	1.336	274.0	# JCC,7,(1986),230; CYS
-I	CA	Harmonic	2.075	171.0	# Junmei et al,99
-I	CT	Harmonic	2.166	148.0	# Junmei et al,99
-NA	P	Harmonic	1.84	250.0	# phosphohistidine
-O2	P	Harmonic	1.48	525.0	# JCC,7,(1986),230; NA PHOSPHATES
+H_	N2	Harmonic	1.01	434.0	# JCC,7,(1986),230; ADE,CYT,GUA,ARG
+H_	N3	Harmonic	1.01	434.0	# JCC,7,(1986),230; LYS
+H_	N*	Harmonic	1.01	434.0	# for plain unmethylated bases ADE,CYT,GUA,ARG
+H_	NA	Harmonic	1.01	434.0	# JCC,7,(1986),230; GUA,URA,HIS
+H_	NT	Harmonic	1.01	434.0	# for neutral amines
+H_	N_	Harmonic	1.01	434.0	# JCC,7,(1986),230; AA
+I_	CA	Harmonic	2.075	171.0	# Junmei et al,99
+I_	CT	Harmonic	2.166	148.0	# Junmei et al,99
+NA	P_	Harmonic	1.84	250.0	# phosphohistidine
+O2	P_	Harmonic	1.48	525.0	# JCC,7,(1986),230; NA PHOSPHATES
 OH	CI	Harmonic	1.41	320.0	# parmbsc0
-OH	P	Harmonic	1.61	230.0	# JCC,7,(1986),230; NA PHOSPHATES
-OP	P	Harmonic	1.48	525.0	# JCC,7,(1986),230; NA PHOSPHATES
+OH	P_	Harmonic	1.61	230.0	# JCC,7,(1986),230; NA PHOSPHATES
+OP	P_	Harmonic	1.48	525.0	# JCC,7,(1986),230; NA PHOSPHATES
 OS	CI	Harmonic	1.41	320.0	# parmbsc0
-OS	P	Harmonic	1.61	230.0	# JCC,7,(1986),230; NA PHOSPHATES
-S	S	Harmonic	2.038	166.0	# JCC,7,(1986),230; CYX (SCHERAGA)
+OS	P_	Harmonic	1.61	230.0	# JCC,7,(1986),230; NA PHOSPHATES
+S_	S_	Harmonic	2.038	166.0	# JCC,7,(1986),230; CYX (SCHERAGA)
 XC	CT	Harmonic	1.526	310.0	# JCC,7,(1986),230; AA, SUGARS (was CT-CT)
 XC	H1	Harmonic	1.09	340.0	# changed from 331 bsd on NMA nmodes; AA, RIBOSE (was CT-H1)
 XC	HP	Harmonic	1.09	340.0	# changed from 331; AA-lysine, methyl ammonium cation (was CT-HP)
-XC	N	Harmonic	1.449	337.0	# JCC,7,(1986),230; AA (was CT-N)
 XC	N3	Harmonic	1.471	367.0	# JCC,7,(1986),230; LYS (was CT-N3)
+XC	N_	Harmonic	1.449	337.0	# JCC,7,(1986),230; AA (was CT-N)
 end BondTypes
 
 begin BendTypes
 //Atom1	Atom2	Atom3	Harmonic	theta0 (deg)	K (kcal/mol/rad^2; V=K(theta-theta0)^2)
-Br	CA	CA	Harmonic	118.8	70.0	# Junmei et al,99
-Br	CT	CT	Harmonic	108.0	50.0	# Junmei et al 99
-Br	CT	H1	Harmonic	106.5	50.0	# Junmei et al 99
-C	C	O	Harmonic	120.0	80.0	# Junmei et al, 1999 acrolein
-C	C	OH	Harmonic	120.0	80.0	# Junmei et al, 1999
-C	C4	C4	Harmonic	120.7	63.0	# changed from 85.0 bsd on C6H6 nmodes; NA thy
-C	C4	CT	Harmonic	119.7	70.0	# 
-C	C4	H4	Harmonic	119.7	50.0	# 
-C	C4	HA	Harmonic	119.7	50.0	# 
-C	CA	CA	Harmonic	120.0	63.0	# changed from 85.0 bsd on C6H6 nmodes
-C	CA	HA	Harmonic	120.0	50.0	# AA (not used in tyr)
-C	CB	CB	Harmonic	119.2	63.0	# changed from 85.0 bsd on C6H6 nmodes; NA gua
-C	CB	NB	Harmonic	130.0	70.0	# 
-C	CM	CM	Harmonic	120.7	63.0	# changed from 85.0 bsd on C6H6 nmodes; NA thy
-C	CM	CT	Harmonic	119.7	70.0	# 
-C	CM	H4	Harmonic	119.7	50.0	# 
-C	CM	HA	Harmonic	119.7	50.0	# 
-C	CS	CS	Harmonic	120.7	63.0	# changed from 85.0 bsd on C6H6 nmodes; NA thy
-C	CS	CT	Harmonic	119.7	70.0	# 
-C	CS	H4	Harmonic	119.7	50.0	# 
-C	CS	HA	Harmonic	119.7	50.0	# 
-C	CT	CT	Harmonic	111.1	63.0	# AA general
-C	CT	CX	Harmonic	111.1	63.0	# AA general (was C -CT-CT)
-C	CT	H1	Harmonic	109.5	50.0	# AA general changed based on NMA nmodes
-C	CT	HC	Harmonic	109.5	50.0	# AA gln changed based on NMA nmodes
-C	CT	HP	Harmonic	109.5	50.0	# AA zwitterion changed based on NMA nmodes
-C	CT	N	Harmonic	110.1	63.0	# AA general
-C	CT	N3	Harmonic	111.2	80.0	# AA amino terminal residues
-C	CT	OS	Harmonic	109.5	60.0	# Junmei et al, 1999
-C	CT	XC	Harmonic	111.1	63.0	# AA general (was C -CT-CT)
-C	CX	CT	Harmonic	111.1	63.0	# AA general (was C-CT-CT)
-C	CX	H1	Harmonic	109.5	50.0	# AA general (was C-CT-H1)
-C	CX	HP	Harmonic	109.5	50.0	# AA zwitterion changed based on NMA nmodes (was C -CT-HP)
-C	CX	N	Harmonic	110.1	63.0	# AA general (was C-CT-N)
-C	CX	N3	Harmonic	111.2	80.0	# AA amino terminal residues (was C -CT-N3)
-C	N	CT	Harmonic	121.9	50.0	# AA general
-C	N	CX	Harmonic	121.9	50.0	# AA general (was C-N-CT)
-C	N	H	Harmonic	120.0	50.0	# AA general, gln, asn,changed based on NMA nmodes
-C	N	XC	Harmonic	121.9	50.0	# AA general (was C-N-CT)
-C	N*	C4	Harmonic	121.6	70.0	# 
-C	N*	CM	Harmonic	121.6	70.0	# 
-C	N*	CS	Harmonic	121.6	70.0	# 
-C	N*	CT	Harmonic	117.6	70.0	# 
-C	N*	H	Harmonic	119.2	50.0	# changed based on NMA nmodes
-C	NA	C	Harmonic	126.4	70.0	# 
-C	NA	CA	Harmonic	125.2	70.0	# 
-C	NA	H	Harmonic	116.8	50.0	# changed based on NMA nmodes
-C	NC	CA	Harmonic	120.5	70.0	# 
-C	NC	EP	Harmonic	120.0	150.0	# NA
-C	O	EP	Harmonic	120.0	150.0	# 
-C	OH	EP	Harmonic	120.0	150.0	# 
-C	OH	HO	Harmonic	113.0	50.0	# (not used in tyr anymore)
-C	OS	CT	Harmonic	117.0	60.0	# Junmei et al, 1999
-C	OS	EP	Harmonic	109.5	150.0	# 
-C	OS	P	Harmonic	120.5	100.0	# phosphotyrosine
-C	XC	CT	Harmonic	111.1	63.0	# AA general (was C-CT-CT)
-C	XC	H1	Harmonic	109.5	50.0	# AA general (was C-CT-H1)
-C	XC	HP	Harmonic	109.5	50.0	# AA zwitterion changed based on NMA nmodes (was C -CT-HP)
-C	XC	N	Harmonic	110.1	63.0	# AA general (was C-CT-N)
-C	XC	N3	Harmonic	111.2	80.0	# AA amino terminal residues (was C -CT-N3)
-C4	C	NA	Harmonic	114.1	70.0	# 
-C4	C	O	Harmonic	125.3	80.0	# 
+Br_	CA	CA	Harmonic	118.8	70.0	# Junmei et al,99
+Br_	CT	CT	Harmonic	108.0	50.0	# Junmei et al 99
+Br_	CT	H1	Harmonic	106.5	50.0	# Junmei et al 99
 C4	C4	CT	Harmonic	119.7	70.0	# 
 C4	C4	H4	Harmonic	119.7	50.0	# 
 C4	C4	HA	Harmonic	119.7	50.0	# 
 C4	C4	N*	Harmonic	121.2	70.0	# 
 C4	CA	N2	Harmonic	120.1	70.0	# 
 C4	CA	NC	Harmonic	121.5	70.0	# 
+C4	C_	NA	Harmonic	114.1	70.0	# 
+C4	C_	O_	Harmonic	125.3	80.0	# 
 C4	N*	CT	Harmonic	121.2	70.0	# 
 C5	N*	CT	Harmonic	128.8	70.0	# 
 C*	CB	CA	Harmonic	134.9	63.0	# changed from 85.0 bsd on C6H6 nmodes; AA trp
@@ -501,9 +533,6 @@ C*	CT	HC	Harmonic	109.5	50.0	# AA trp changed based on NMA nmodes
 C*	CT	XC	Harmonic	115.6	63.0	# AA trp (was C*-CT-CT)
 C*	CW	H4	Harmonic	120.0	50.0	# AA trp
 C*	CW	NA	Harmonic	108.7	70.0	# AA trp
-CA	C	CA	Harmonic	120.0	63.0	# changed from 85.0 bsd on C6H6 nmodes; AA
-CA	C	OH	Harmonic	120.0	70.0	# AA (not used in tyr)
-CA	C	OS	Harmonic	120.0	70.0	# phosphotyrosine
 CA	C4	C4	Harmonic	117.0	63.0	# changed from 85.0 bsd on C6H6 nmodes; NA cyt
 CA	C4	H4	Harmonic	123.3	50.0	# 
 CA	C4	HA	Harmonic	123.3	50.0	# 
@@ -526,15 +555,15 @@ CA	CS	CS	Harmonic	117.0	63.0	# changed from 85.0 bsd on C6H6 nmodes; NA cyt
 CA	CS	H4	Harmonic	123.3	50.0	# 
 CA	CS	HA	Harmonic	123.3	50.0	# 
 CA	CT	HC	Harmonic	109.5	50.0	# AA tyr changed based on NMA nmodes
+CA	C_	CA	Harmonic	120.0	63.0	# changed from 85.0 bsd on C6H6 nmodes; AA
+CA	C_	OH	Harmonic	120.0	70.0	# AA (not used in tyr)
+CA	C_	OS	Harmonic	120.0	70.0	# phosphotyrosine
 CA	N2	CT	Harmonic	123.2	50.0	# AA arg
-CA	N2	H	Harmonic	120.0	50.0	# 
-CA	NA	H	Harmonic	118.0	50.0	# changed based on NMA nmodes
+CA	N2	H_	Harmonic	120.0	50.0	# 
+CA	NA	H_	Harmonic	118.0	50.0	# changed based on NMA nmodes
 CA	NC	CB	Harmonic	112.2	70.0	# 
 CA	NC	CQ	Harmonic	118.6	70.0	# 
-CA	NC	EP	Harmonic	120.0	150.0	# NA
 CA	OH	HO	Harmonic	113.0	50.0	# replacement in tyr
-CB	C	NA	Harmonic	111.3	70.0	# NA
-CB	C	O	Harmonic	128.8	80.0	# 
 CB	C*	CT	Harmonic	128.6	70.0	# AA trp
 CB	C*	CW	Harmonic	106.4	63.0	# changed from 85.0 bsd on C6H6 nmodes; AA trp
 CB	CA	H4	Harmonic	120.0	50.0	# 
@@ -545,17 +574,17 @@ CB	CB	N*	Harmonic	106.2	70.0	#
 CB	CB	NB	Harmonic	110.4	70.0	# 
 CB	CB	NC	Harmonic	127.7	70.0	# 
 CB	CN	NA	Harmonic	104.4	70.0	# AA trp
+CB	C_	NA	Harmonic	111.3	70.0	# NA
+CB	C_	O_	Harmonic	128.8	80.0	# 
 CB	N*	C5	Harmonic	105.4	70.0	# 
 CB	N*	CK	Harmonic	105.4	70.0	# 
 CB	N*	CP	Harmonic	105.4	70.0	# 
 CB	N*	CT	Harmonic	125.8	70.0	# 
-CB	N*	H	Harmonic	125.8	50.0	# for unmethylated n.a. bases,chngd bsd NMA nmodes
+CB	N*	H_	Harmonic	125.8	50.0	# for unmethylated n.a. bases,chngd bsd NMA nmodes
 CB	NB	C5	Harmonic	103.8	70.0	# 
 CB	NB	CK	Harmonic	103.8	70.0	# 
 CB	NB	CP	Harmonic	103.8	70.0	# 
-CB	NB	EP	Harmonic	126.0	150.0	# NA
 CB	NC	CQ	Harmonic	111.0	70.0	# 
-CB	NC	EP	Harmonic	120.0	150.0	# NA
 CC	CT	CT	Harmonic	113.1	63.0	# AA his
 CC	CT	CX	Harmonic	113.1	63.0	# AA his (was CC-CT-CT)
 CC	CT	HC	Harmonic	109.5	50.0	# AA his changed based on NMA nmodes
@@ -565,10 +594,9 @@ CC	CV	NB	Harmonic	120.0	70.0	# AA his
 CC	CW	H4	Harmonic	120.0	50.0	# AA his
 CC	CW	NA	Harmonic	120.0	70.0	# AA his
 CC	NA	CR	Harmonic	120.0	70.0	# AA his
-CC	NA	H	Harmonic	120.0	50.0	# AA his, changed based on NMA nmodes
-CC	NA	P	Harmonic	125.1	76.7	# phosphohistidine
+CC	NA	H_	Harmonic	120.0	50.0	# AA his, changed based on NMA nmodes
+CC	NA	P_	Harmonic	125.1	76.7	# phosphohistidine
 CC	NB	CR	Harmonic	117.0	70.0	# AA his
-CC	NB	EP	Harmonic	126.0	150.0	# his,NA
 CD	CD	CM	Harmonic	120.0	63.0	# Junmei et al, 1999
 CD	CD	CS	Harmonic	120.0	63.0	# Junmei et al, 1999
 CD	CD	CT	Harmonic	120.0	70.0	# Junmei et al, 1999
@@ -576,10 +604,7 @@ CI	CT	CT	Harmonic	109.5	40.0	# parmbsc0
 CI	CT	H1	Harmonic	109.5	50.0	# parmbsc0
 CI	CT	OS	Harmonic	109.5	50.0	# parmbsc0
 CK	N*	CT	Harmonic	128.8	70.0	# 
-CK	N*	H	Harmonic	128.8	50.0	# for unmethylated n.a. bases,chngd bsd NMA nmodes
-CK	NB	EP	Harmonic	126.0	150.0	# NA
-CM	C	NA	Harmonic	114.1	70.0	# 
-CM	C	O	Harmonic	125.3	80.0	# 
+CK	N*	H_	Harmonic	128.8	50.0	# for unmethylated n.a. bases,chngd bsd NMA nmodes
 CM	CA	N2	Harmonic	120.1	70.0	# 
 CM	CA	NC	Harmonic	121.5	70.0	# 
 CM	CD	CT	Harmonic	120.0	70.0	# Junmei et al, 1999
@@ -591,24 +616,20 @@ CM	CM	OS	Harmonic	125.0	80.0	# Junmei et al, 1999
 CM	CS	CT	Harmonic	119.7	70.0	# 
 CM	CT	CT	Harmonic	111.0	63.0	# Junmei et al, 1999 (last change: Mar24,99)
 CM	CT	OS	Harmonic	109.5	50.0	# Junmei et al, 1999
+CM	C_	NA	Harmonic	114.1	70.0	# 
+CM	C_	O_	Harmonic	125.3	80.0	# 
 CM	N*	CT	Harmonic	121.2	70.0	# 
-CM	N*	H	Harmonic	121.2	50.0	# for unmethylated n.a. bases,chngd bsd NMA nmodes
+CM	N*	H_	Harmonic	121.2	50.0	# for unmethylated n.a. bases,chngd bsd NMA nmodes
 CM	OS	CT	Harmonic	117.0	60.0	# Junmei et al, 1999
-CM	OS	EP	Harmonic	109.5	150.0	# methyl vinyl ether
 CN	CA	HA	Harmonic	120.0	50.0	# AA trp
 CN	NA	CW	Harmonic	111.6	70.0	# AA trp
-CN	NA	H	Harmonic	123.1	50.0	# AA trp, changed based on NMA nmodes
+CN	NA	H_	Harmonic	123.1	50.0	# AA trp, changed based on NMA nmodes
 CP	N*	CT	Harmonic	128.8	70.0	# 
-CP	N*	H	Harmonic	128.8	50.0	# for unmethylated n.a. bases,chngd bsd NMA nmodes
-CP	NB	EP	Harmonic	126.0	150.0	# NA
-CQ	NC	EP	Harmonic	120.0	150.0	# NA
+CP	N*	H_	Harmonic	128.8	50.0	# for unmethylated n.a. bases,chngd bsd NMA nmodes
 CR	NA	CW	Harmonic	120.0	70.0	# AA his
-CR	NA	H	Harmonic	120.0	50.0	# AA his, changed based on NMA nmodes
-CR	NA	P	Harmonic	125.1	76.7	# phosphohistidine
+CR	NA	H_	Harmonic	120.0	50.0	# AA his, changed based on NMA nmodes
+CR	NA	P_	Harmonic	125.1	76.7	# phosphohistidine
 CR	NB	CV	Harmonic	117.0	70.0	# AA his
-CR	NB	EP	Harmonic	126.0	150.0	# his,NA
-CS	C	NA	Harmonic	114.1	70.0	# 
-CS	C	O	Harmonic	125.3	80.0	# 
 CS	CA	N2	Harmonic	120.1	70.0	# 
 CS	CA	NC	Harmonic	121.5	70.0	# 
 CS	CD	CT	Harmonic	120.0	70.0	# Junmei et al, 1999
@@ -618,16 +639,11 @@ CS	CS	N*	Harmonic	121.2	70.0	#
 CS	CS	OS	Harmonic	125.0	80.0	# Junmei et al, 1999
 CS	CT	CT	Harmonic	111.0	63.0	# Junmei et al, 1999 (last change: Mar24,99)
 CS	CT	OS	Harmonic	109.5	50.0	# Junmei et al, 1999
+CS	C_	NA	Harmonic	114.1	70.0	# 
+CS	C_	O_	Harmonic	125.3	80.0	# 
 CS	N*	CT	Harmonic	121.2	70.0	# 
-CS	N*	H	Harmonic	121.2	50.0	# for unmethylated n.a. bases,chngd bsd NMA nmodes
+CS	N*	H_	Harmonic	121.2	50.0	# for unmethylated n.a. bases,chngd bsd NMA nmodes
 CS	OS	CT	Harmonic	117.0	60.0	# Junmei et al, 1999
-CS	OS	EP	Harmonic	109.5	150.0	# methyl vinyl ether
-CT	C	CT	Harmonic	117.0	63.0	# Junmei et al, 1999
-CT	C	N	Harmonic	116.6	70.0	# AA general
-CT	C	O	Harmonic	120.4	80.0	# 
-CT	C	O2	Harmonic	117.0	70.0	# 
-CT	C	OH	Harmonic	110.0	80.0	# Junmei et al, 1999
-CT	C	OS	Harmonic	115.0	80.0	# Junmei et al, 1999
 CT	C*	CW	Harmonic	125.0	70.0	# AA trp
 CT	CC	CV	Harmonic	120.0	70.0	# AA his
 CT	CC	CW	Harmonic	120.0	70.0	# AA his
@@ -642,87 +658,127 @@ CT	CT	H1	Harmonic	109.5	50.0	# changed based on NMA nmodes
 CT	CT	H2	Harmonic	109.5	50.0	# changed based on NMA nmodes
 CT	CT	HC	Harmonic	109.5	50.0	# changed based on NMA nmodes
 CT	CT	HP	Harmonic	109.5	50.0	# changed based on NMA nmodes
-CT	CT	N	Harmonic	109.7	80.0	# AA ala, general (JACS 94, 2657)
 CT	CT	N2	Harmonic	111.2	80.0	# AA arg (JCP 76, 1439)
 CT	CT	N3	Harmonic	111.2	80.0	# AA lys (JCP 76, 1439)
 CT	CT	N*	Harmonic	109.5	50.0	# 
 CT	CT	NT	Harmonic	111.2	80.0	# neutral amines
+CT	CT	N_	Harmonic	109.7	80.0	# AA ala, general (JACS 94, 2657)
 CT	CT	OH	Harmonic	109.5	50.0	# 
 CT	CT	OS	Harmonic	109.5	50.0	# 
-CT	CT	S	Harmonic	114.7	50.0	# AA cyx (SCHERAGA JPC 79,1428)
 CT	CT	SH	Harmonic	108.6	50.0	# AA cys
+CT	CT	S_	Harmonic	114.7	50.0	# AA cyx (SCHERAGA JPC 79,1428)
 CT	CT	XC	Harmonic	109.5	40.0	# (was CT-CT-CT)
 CT	CX	H1	Harmonic	109.5	50.0	# changed based on NMA nmodes (was CT-CT-H1)
 CT	CX	HP	Harmonic	109.5	50.0	# changed based on NMA nmodes (was CT-CT-HP)
-CT	CX	N	Harmonic	109.7	80.0	# AA ala, general (was CT-CT-N)
 CT	CX	N3	Harmonic	111.2	80.0	# AA lys (JCP 76, 1439) (was CT-CT-N3)
+CT	CX	N_	Harmonic	109.7	80.0	# AA ala, general (was CT-CT-N)
 CT	CY	NY	Harmonic	180.0	80.0	# Junmei et al, 1999
 CT	CZ	CZ	Harmonic	180.0	80.0	# Junmei et al, 1999
-CT	N	CT	Harmonic	118.0	50.0	# AA pro (DETAR JACS 99,1232)
-CT	N	CX	Harmonic	118.0	50.0	# AA pro (DETAR JACS 99,1232) (was CT-N -CT)
-CT	N	H	Harmonic	118.04	50.0	# AA general, changed based on NMA nmodes
-CT	N	XC	Harmonic	118.0	50.0	# AA pro (DETAR JACS 99,1232) (was CT-N -CT)
-CT	N2	H	Harmonic	118.4	50.0	# AA arg
+CT	C_	CT	Harmonic	117.0	63.0	# Junmei et al, 1999
+CT	C_	N_	Harmonic	116.6	70.0	# AA general
+CT	C_	O2	Harmonic	117.0	70.0	# 
+CT	C_	OH	Harmonic	110.0	80.0	# Junmei et al, 1999
+CT	C_	OS	Harmonic	115.0	80.0	# Junmei et al, 1999
+CT	C_	O_	Harmonic	120.4	80.0	# 
+CT	N2	H_	Harmonic	118.4	50.0	# AA arg
 CT	N3	CT	Harmonic	109.5	50.0	# AA pro/nt
 CT	N3	CX	Harmonic	109.5	50.0	# AA pro/nt (was CT-N3-CT)
-CT	N3	EP	Harmonic	109.5	150.0	# in neutral lysine
-CT	N3	H	Harmonic	109.5	50.0	# AA lys, changed based on NMA nmodes
+CT	N3	H_	Harmonic	109.5	50.0	# AA lys, changed based on NMA nmodes
 CT	N3	XC	Harmonic	109.5	50.0	# AA pro/nt (was CT-N3-CT)
 CT	NT	CT	Harmonic	109.5	50.0	# neutral amines
-CT	NT	EP	Harmonic	109.5	150.0	# 
-CT	NT	H	Harmonic	109.5	50.0	# neutral amines
-CT	OH	EP	Harmonic	109.5	150.0	# 
+CT	NT	H_	Harmonic	109.5	50.0	# neutral amines
+CT	N_	CT	Harmonic	118.0	50.0	# AA pro (DETAR JACS 99,1232)
+CT	N_	CX	Harmonic	118.0	50.0	# AA pro (DETAR JACS 99,1232) (was CT-N -CT)
+CT	N_	H_	Harmonic	118.04	50.0	# AA general, changed based on NMA nmodes
+CT	N_	XC	Harmonic	118.0	50.0	# AA pro (DETAR JACS 99,1232) (was CT-N -CT)
 CT	OH	HO	Harmonic	108.5	55.0	# 
 CT	OS	CT	Harmonic	109.5	60.0	# 
-CT	OS	EP	Harmonic	109.5	150.0	# 
-CT	OS	P	Harmonic	120.5	100.0	# 
-CT	S	CT	Harmonic	98.9	62.0	# AA met
-CT	S	EP	Harmonic	90.0	150.0	# cys,cyx,met
-CT	S	S	Harmonic	103.7	68.0	# AA cyx (SCHERAGA JPC 79,1428)
-CT	SH	EP	Harmonic	90.0	150.0	# cys,cyx,met
+CT	OS	P_	Harmonic	120.5	100.0	# 
 CT	SH	HS	Harmonic	96.0	43.0	# changed from 44.0 based on methanethiol nmodes
+CT	S_	CT	Harmonic	98.9	62.0	# AA met
+CT	S_	S_	Harmonic	103.7	68.0	# AA cyx (SCHERAGA JPC 79,1428)
 CT	XC	H1	Harmonic	109.5	50.0	# changed based on NMA nmodes (was CT-CT-H1)
 CT	XC	HP	Harmonic	109.5	50.0	# changed based on NMA nmodes (was CT-CT-HP)
-CT	XC	N	Harmonic	109.7	80.0	# AA ala, general (was CT-CT-N)
 CT	XC	N3	Harmonic	111.2	80.0	# AA lys (JCP 76, 1439) (was CT-CT-N3)
+CT	XC	N_	Harmonic	109.7	80.0	# AA ala, general (was CT-CT-N)
 CV	CC	NA	Harmonic	120.0	70.0	# AA his
-CV	NB	EP	Harmonic	126.0	150.0	# his,NA
 CW	CC	NA	Harmonic	120.0	70.0	# AA his
 CW	CC	NB	Harmonic	120.0	70.0	# AA his
-CW	NA	H	Harmonic	120.0	50.0	# AA his, changed based on NMA nmodes
-CX	C	N	Harmonic	116.6	70.0	# AA general (was CT-C-N)
-CX	C	O	Harmonic	120.4	80.0	# (was CT-C-O)
-CX	C	O2	Harmonic	117.0	70.0	# (was CT-C -O2)
-CX	C	OH	Harmonic	110.0	80.0	# Junmei et al, 1999 (was CT-C-OH)
+CW	NA	H_	Harmonic	120.0	50.0	# AA his, changed based on NMA nmodes
 CX	CT	CA	Harmonic	114.0	63.0	# AA phe tyr (SCH JPC 79,2379) (was CT-CT-CA)
 CX	CT	H1	Harmonic	109.5	50.0	# changed based on NMA nmodes (was CT-CT-H1)
 CX	CT	HC	Harmonic	109.5	50.0	# changed based on NMA nmodes (was CT-CT-HC)
 CX	CT	OH	Harmonic	109.5	50.0	# (was CT-CT-OH)
-CX	CT	S	Harmonic	114.7	50.0	# AA cyx (SCHERAGA JPC 79,1428) (was CT-CT-S )
 CX	CT	SH	Harmonic	108.6	50.0	# AA cys (was CT-CT-SH)
-CX	N	H	Harmonic	118.04	50.0	# AA general, (was CT-N-H)
-CX	N3	H	Harmonic	109.5	50.0	# AA lys, changed based on NMA nmodes (was CT-N3-H )
+CX	CT	S_	Harmonic	114.7	50.0	# AA cyx (SCHERAGA JPC 79,1428) (was CT-CT-S )
+CX	C_	N_	Harmonic	116.6	70.0	# AA general (was CT-C-N)
+CX	C_	O2	Harmonic	117.0	70.0	# (was CT-C -O2)
+CX	C_	OH	Harmonic	110.0	80.0	# Junmei et al, 1999 (was CT-C-OH)
+CX	C_	O_	Harmonic	120.4	80.0	# (was CT-C-O)
+CX	N3	H_	Harmonic	109.5	50.0	# AA lys, changed based on NMA nmodes (was CT-N3-H )
+CX	N_	H_	Harmonic	118.04	50.0	# AA general, (was CT-N-H)
 CZ	CZ	HZ	Harmonic	180.0	50.0	# Junmei et al, 1999
-Cl	CA	CA	Harmonic	118.8	70.0	# Junmei et al,99
-Cl	CT	CT	Harmonic	108.5	50.0	# (6-31g* opt value)
-Cl	CT	H1	Harmonic	108.5	50.0	# (6-31g* opt value)
-EP	O	EP	Harmonic	120.0	150.0	# 
-EP	OH	EP	Harmonic	109.5	150.0	# 
-EP	OS	EP	Harmonic	109.5	150.0	# 
-EP	S	EP	Harmonic	180.0	150.0	# cys,cyx,met
-EP	S	S	Harmonic	96.7	150.0	# AA cyx (dac, from parm91 LP-S-S)
-EP	SH	EP	Harmonic	180.0	150.0	# cys,cyx,met
-F	CA	CA	Harmonic	121.0	70.0	# Junmei et al,99
-F	CT	CT	Harmonic	109.0	50.0	# 
-F	CT	F	Harmonic	109.1	77.0	# JCC,13,(1992),963;
-F	CT	H1	Harmonic	109.5	50.0	# JCC,13,(1992),963;
-F	CT	H2	Harmonic	109.5	50.0	# 
-H	N	H	Harmonic	120.0	35.0	# ade,cyt,gua,gln,asn **
-H	N2	H	Harmonic	120.0	35.0	# 
-H	N3	EP	Harmonic	109.5	150.0	# in neutral lysine
-H	N3	H	Harmonic	109.5	35.0	# AA lys, AA(end)
-H	NT	EP	Harmonic	109.5	150.0	# 
-H	NT	H	Harmonic	109.5	35.0	# neutral amines
+C_	C4	C4	Harmonic	120.7	63.0	# changed from 85.0 bsd on C6H6 nmodes; NA thy
+C_	C4	CT	Harmonic	119.7	70.0	# 
+C_	C4	H4	Harmonic	119.7	50.0	# 
+C_	C4	HA	Harmonic	119.7	50.0	# 
+C_	CA	CA	Harmonic	120.0	63.0	# changed from 85.0 bsd on C6H6 nmodes
+C_	CA	HA	Harmonic	120.0	50.0	# AA (not used in tyr)
+C_	CB	CB	Harmonic	119.2	63.0	# changed from 85.0 bsd on C6H6 nmodes; NA gua
+C_	CB	NB	Harmonic	130.0	70.0	# 
+C_	CM	CM	Harmonic	120.7	63.0	# changed from 85.0 bsd on C6H6 nmodes; NA thy
+C_	CM	CT	Harmonic	119.7	70.0	# 
+C_	CM	H4	Harmonic	119.7	50.0	# 
+C_	CM	HA	Harmonic	119.7	50.0	# 
+C_	CS	CS	Harmonic	120.7	63.0	# changed from 85.0 bsd on C6H6 nmodes; NA thy
+C_	CS	CT	Harmonic	119.7	70.0	# 
+C_	CS	H4	Harmonic	119.7	50.0	# 
+C_	CS	HA	Harmonic	119.7	50.0	# 
+C_	CT	CT	Harmonic	111.1	63.0	# AA general
+C_	CT	CX	Harmonic	111.1	63.0	# AA general (was C -CT-CT)
+C_	CT	H1	Harmonic	109.5	50.0	# AA general changed based on NMA nmodes
+C_	CT	HC	Harmonic	109.5	50.0	# AA gln changed based on NMA nmodes
+C_	CT	HP	Harmonic	109.5	50.0	# AA zwitterion changed based on NMA nmodes
+C_	CT	N3	Harmonic	111.2	80.0	# AA amino terminal residues
+C_	CT	N_	Harmonic	110.1	63.0	# AA general
+C_	CT	OS	Harmonic	109.5	60.0	# Junmei et al, 1999
+C_	CT	XC	Harmonic	111.1	63.0	# AA general (was C -CT-CT)
+C_	CX	CT	Harmonic	111.1	63.0	# AA general (was C-CT-CT)
+C_	CX	H1	Harmonic	109.5	50.0	# AA general (was C-CT-H1)
+C_	CX	HP	Harmonic	109.5	50.0	# AA zwitterion changed based on NMA nmodes (was C -CT-HP)
+C_	CX	N3	Harmonic	111.2	80.0	# AA amino terminal residues (was C -CT-N3)
+C_	CX	N_	Harmonic	110.1	63.0	# AA general (was C-CT-N)
+C_	C_	OH	Harmonic	120.0	80.0	# Junmei et al, 1999
+C_	C_	O_	Harmonic	120.0	80.0	# Junmei et al, 1999 acrolein
+C_	N*	C4	Harmonic	121.6	70.0	# 
+C_	N*	CM	Harmonic	121.6	70.0	# 
+C_	N*	CS	Harmonic	121.6	70.0	# 
+C_	N*	CT	Harmonic	117.6	70.0	# 
+C_	N*	H_	Harmonic	119.2	50.0	# changed based on NMA nmodes
+C_	NA	CA	Harmonic	125.2	70.0	# 
+C_	NA	C_	Harmonic	126.4	70.0	# 
+C_	NA	H_	Harmonic	116.8	50.0	# changed based on NMA nmodes
+C_	NC	CA	Harmonic	120.5	70.0	# 
+C_	N_	CT	Harmonic	121.9	50.0	# AA general
+C_	N_	CX	Harmonic	121.9	50.0	# AA general (was C-N-CT)
+C_	N_	H_	Harmonic	120.0	50.0	# AA general, gln, asn,changed based on NMA nmodes
+C_	N_	XC	Harmonic	121.9	50.0	# AA general (was C-N-CT)
+C_	OH	HO	Harmonic	113.0	50.0	# (not used in tyr anymore)
+C_	OS	CT	Harmonic	117.0	60.0	# Junmei et al, 1999
+C_	OS	P_	Harmonic	120.5	100.0	# phosphotyrosine
+C_	XC	CT	Harmonic	111.1	63.0	# AA general (was C-CT-CT)
+C_	XC	H1	Harmonic	109.5	50.0	# AA general (was C-CT-H1)
+C_	XC	HP	Harmonic	109.5	50.0	# AA zwitterion changed based on NMA nmodes (was C -CT-HP)
+C_	XC	N3	Harmonic	111.2	80.0	# AA amino terminal residues (was C -CT-N3)
+C_	XC	N_	Harmonic	110.1	63.0	# AA general (was C-CT-N)
+Cl_	CA	CA	Harmonic	118.8	70.0	# Junmei et al,99
+Cl_	CT	CT	Harmonic	108.5	50.0	# (6-31g* opt value)
+Cl_	CT	H1	Harmonic	108.5	50.0	# (6-31g* opt value)
+F_	CA	CA	Harmonic	121.0	70.0	# Junmei et al,99
+F_	CT	CT	Harmonic	109.0	50.0	# 
+F_	CT	F_	Harmonic	109.1	77.0	# JCC,13,(1992),963;
+F_	CT	H1	Harmonic	109.5	50.0	# JCC,13,(1992),963;
+F_	CT	H2	Harmonic	109.5	50.0	# 
 H1	CI	CT	Harmonic	109.5	50.0	# parmbsc0
 H1	CI	H1	Harmonic	109.5	35.0	# parmbsc0
 H1	CT	C4	Harmonic	109.5	50.0	# Junmei et al, 1999
@@ -731,27 +787,21 @@ H1	CT	CS	Harmonic	109.5	50.0	# Junmei et al, 1999
 H1	CT	CY	Harmonic	110.0	50.0	# Junmei et al, 1999
 H1	CT	CZ	Harmonic	110.0	50.0	# Junmei et al, 1999
 H1	CT	H1	Harmonic	109.5	35.0	# 
-H1	CT	N	Harmonic	109.5	50.0	# AA general changed based on NMA nmodes
 H1	CT	N2	Harmonic	109.5	50.0	# AA arg changed based on NMA nmodes
 H1	CT	N*	Harmonic	109.5	50.0	# changed based on NMA nmodes
 H1	CT	NT	Harmonic	109.5	50.0	# neutral amines
+H1	CT	N_	Harmonic	109.5	50.0	# AA general changed based on NMA nmodes
 H1	CT	OH	Harmonic	109.5	50.0	# changed based on NMA nmodes
 H1	CT	OS	Harmonic	109.5	50.0	# changed based on NMA nmodes
-H1	CT	S	Harmonic	109.5	50.0	# AA cys changed based on NMA nmodes
 H1	CT	SH	Harmonic	109.5	50.0	# AA cyx changed based on NMA nmodes
+H1	CT	S_	Harmonic	109.5	50.0	# AA cys changed based on NMA nmodes
 H1	CX	H1	Harmonic	109.5	35.0	# (was H1-CT-H1)
-H1	CX	N	Harmonic	109.5	50.0	# AA general (was H1-CT-N)
+H1	CX	N_	Harmonic	109.5	50.0	# AA general (was H1-CT-N)
 H1	XC	H1	Harmonic	109.5	35.0	# (was H1-CT-H1)
-H1	XC	N	Harmonic	109.5	50.0	# AA general (was H1-CT-N)
+H1	XC	N_	Harmonic	109.5	50.0	# AA general (was H1-CT-N)
 H2	CT	H2	Harmonic	109.5	35.0	# AA lys
 H2	CT	N*	Harmonic	109.5	50.0	# changed based on NMA nmodes
 H2	CT	OS	Harmonic	109.5	50.0	# changed based on NMA nmodes
-H4	C	C	Harmonic	120.0	50.0	# Junmei et al, 1999
-H4	C	CM	Harmonic	115.0	50.0	# Junmei et al, 1999
-H4	C	CS	Harmonic	115.0	50.0	# Junmei et al, 1999
-H4	C	CT	Harmonic	115.0	50.0	# Junmei et al, 1999
-H4	C	O	Harmonic	120.0	50.0	# Junmei et al, 1999
-H4	C	OH	Harmonic	120.0	50.0	# Junmei et al, 1999
 H4	C4	N*	Harmonic	119.1	50.0	# 
 H4	CM	N*	Harmonic	119.1	50.0	# 
 H4	CM	OS	Harmonic	113.0	50.0	# Junmei et al, 1999
@@ -759,10 +809,12 @@ H4	CS	N*	Harmonic	119.1	50.0	#
 H4	CS	OS	Harmonic	113.0	50.0	# Junmei et al, 1999
 H4	CV	NB	Harmonic	120.0	50.0	# AA his
 H4	CW	NA	Harmonic	120.0	50.0	# AA his
-H5	C	N	Harmonic	120.0	50.0	# Junmei et al, 1999
-H5	C	O	Harmonic	119.0	50.0	# Junmei et al, 1999
-H5	C	OH	Harmonic	107.0	50.0	# Junmei et al, 1999
-H5	C	OS	Harmonic	107.0	50.0	# Junmei et al, 1999
+H4	C_	CM	Harmonic	115.0	50.0	# Junmei et al, 1999
+H4	C_	CS	Harmonic	115.0	50.0	# Junmei et al, 1999
+H4	C_	CT	Harmonic	115.0	50.0	# Junmei et al, 1999
+H4	C_	C_	Harmonic	120.0	50.0	# Junmei et al, 1999
+H4	C_	OH	Harmonic	120.0	50.0	# Junmei et al, 1999
+H4	C_	O_	Harmonic	120.0	50.0	# Junmei et al, 1999
 H5	C5	N*	Harmonic	123.05	50.0	# 
 H5	C5	NB	Harmonic	123.05	50.0	# 
 H5	CK	N*	Harmonic	123.05	50.0	# 
@@ -772,6 +824,10 @@ H5	CP	NB	Harmonic	123.05	50.0	#
 H5	CQ	NC	Harmonic	115.45	50.0	# 
 H5	CR	NA	Harmonic	120.0	50.0	# AA his
 H5	CR	NB	Harmonic	120.0	50.0	# AA his
+H5	C_	N_	Harmonic	120.0	50.0	# Junmei et al, 1999
+H5	C_	OH	Harmonic	107.0	50.0	# Junmei et al, 1999
+H5	C_	OS	Harmonic	107.0	50.0	# Junmei et al, 1999
+H5	C_	O_	Harmonic	119.0	50.0	# Junmei et al, 1999
 HA	CD	CD	Harmonic	120.0	50.0	# Junmei et al, 1999
 HA	CD	CM	Harmonic	120.0	50.0	# Junmei et al, 1999
 HA	CD	CS	Harmonic	120.0	50.0	# Junmei et al, 1999
@@ -789,162 +845,145 @@ HC	CT	CS	Harmonic	109.5	50.0	# changed based on NMA nmodes
 HC	CT	CZ	Harmonic	110.0	50.0	# Junmei et al, 1999
 HC	CT	HC	Harmonic	109.5	35.0	# 
 HO	OH	CI	Harmonic	108.5	55.0	# parmbsc0
-HO	OH	EP	Harmonic	109.5	150.0	# 
-HO	OH	P	Harmonic	108.5	45.0	# 
+HO	OH	P_	Harmonic	108.5	45.0	# 
 HP	CT	HP	Harmonic	109.5	35.0	# AA lys, ch3nh4+
 HP	CT	N3	Harmonic	109.5	50.0	# AA lys, ch3nh3+, changed based on NMA nmodes
 HP	CX	HP	Harmonic	109.5	35.0	# AA lys, ch3nh4+ (was HP-CT-HP)
 HP	CX	N3	Harmonic	109.5	50.0	# AA lys, ch3nh3+, changed based on NMA nmodes (was HP-CT-N3)
 HP	XC	HP	Harmonic	109.5	35.0	# AA lys, ch3nh4+ (was HP-CT-HP)
 HP	XC	N3	Harmonic	109.5	50.0	# AA lys, ch3nh3+, changed based on NMA nmodes (was HP-CT-N3)
-HS	SH	EP	Harmonic	90.0	150.0	# cys
 HS	SH	HS	Harmonic	92.07	35.0	# AA cys
-I	CA	CA	Harmonic	118.8	70.0	# Junmei et al,99
-I	CT	CT	Harmonic	106.0	50.0	# Junmei et al,99
-N	C	O	Harmonic	122.9	80.0	# AA general
+H_	N2	H_	Harmonic	120.0	35.0	# 
+H_	N3	H_	Harmonic	109.5	35.0	# AA lys, AA(end)
+H_	NT	H_	Harmonic	109.5	35.0	# neutral amines
+H_	N_	H_	Harmonic	120.0	35.0	# ade,cyt,gua,gln,asn **
+I_	CA	CA	Harmonic	118.8	70.0	# Junmei et al,99
+I_	CT	CT	Harmonic	106.0	50.0	# Junmei et al,99
 N2	CA	N2	Harmonic	120.0	70.0	# AA arg
 N2	CA	NA	Harmonic	116.0	70.0	# 
 N2	CA	NC	Harmonic	119.3	70.0	# 
-N*	C	NA	Harmonic	115.4	70.0	# 
-N*	C	NC	Harmonic	118.6	70.0	# 
-N*	C	O	Harmonic	120.9	80.0	# 
 N*	C5	NB	Harmonic	113.9	70.0	# 
 N*	CB	NC	Harmonic	126.2	70.0	# 
 N*	CK	NB	Harmonic	113.9	70.0	# 
 N*	CP	NB	Harmonic	113.9	70.0	# 
-NA	C	O	Harmonic	120.6	80.0	# 
+N*	C_	NA	Harmonic	115.4	70.0	# 
+N*	C_	NC	Harmonic	118.6	70.0	# 
+N*	C_	O_	Harmonic	120.9	80.0	# 
 NA	CA	NC	Harmonic	123.3	70.0	# 
 NA	CR	NA	Harmonic	120.0	70.0	# AA his
 NA	CR	NB	Harmonic	120.0	70.0	# AA his
-NA	P	OP	Harmonic	102.38	42.9	# phosphohistidine
-NC	C	O	Harmonic	122.5	80.0	# 
+NA	C_	O_	Harmonic	120.6	80.0	# 
+NA	P_	OP	Harmonic	102.38	42.9	# phosphohistidine
 NC	CQ	NC	Harmonic	129.1	70.0	# 
-O	C	O	Harmonic	126.0	80.0	# AA COO- terminal residues
-O	C	OH	Harmonic	120.0	80.0	# (check with Junmei for: theta0:120.0?)
-O	C	OS	Harmonic	125.0	80.0	# Junmei et al, 1999
-O2	C	O2	Harmonic	126.0	80.0	# AA GLU (SCH JPC 79,2379)
-O2	P	O2	Harmonic	119.9	140.0	# 
-O2	P	OH	Harmonic	108.23	45.0	# 
-O2	P	OS	Harmonic	108.23	100.0	# 
+NC	C_	O_	Harmonic	122.5	80.0	# 
+N_	C_	O_	Harmonic	122.9	80.0	# AA general
+O2	C_	O2	Harmonic	126.0	80.0	# AA GLU (SCH JPC 79,2379)
+O2	P_	O2	Harmonic	119.9	140.0	# 
+O2	P_	OH	Harmonic	108.23	45.0	# 
+O2	P_	OS	Harmonic	108.23	100.0	# 
 OH	CI	CT	Harmonic	109.5	50.0	# parmbsc0
 OH	CI	H1	Harmonic	109.5	50.0	# parmbsc0
-OH	P	OS	Harmonic	102.6	45.0	# 
-OP	P	OP	Harmonic	119.9	140.0	# 
-OP	P	OS	Harmonic	108.23	100.0	# 
+OH	P_	OS	Harmonic	102.6	45.0	# 
+OP	P_	OP	Harmonic	119.9	140.0	# 
+OP	P_	OS	Harmonic	108.23	100.0	# 
 OS	CI	CT	Harmonic	109.5	50.0	# parmbsc0
 OS	CI	H1	Harmonic	109.5	50.0	# parmbsc0
 OS	CT	CY	Harmonic	110.0	50.0	# Junmei et al, 1999
 OS	CT	CZ	Harmonic	110.0	50.0	# Junmei et al, 1999
 OS	CT	N*	Harmonic	109.5	50.0	# 
 OS	CT	OS	Harmonic	101.0	160.0	# Junmei et al, 1999
-OS	P	OS	Harmonic	102.6	45.0	# 
-P	OS	CI	Harmonic	120.5	100.0	# parmbsc0
-P	OS	EP	Harmonic	109.5	150.0	# NA
-P	OS	P	Harmonic	120.5	100.0	# 
-XC	C	N	Harmonic	116.6	70.0	# AA general (was CT-C-N)
-XC	C	O	Harmonic	120.4	80.0	# (was CT-C-O)
-XC	C	O2	Harmonic	117.0	70.0	# (was CT-C -O2)
-XC	C	OH	Harmonic	110.0	80.0	# Junmei et al, 1999 (was CT-C-OH)
+OS	P_	OS	Harmonic	102.6	45.0	# 
+O_	C_	OH	Harmonic	120.0	80.0	# (check with Junmei for: theta0:120.0?)
+O_	C_	OS	Harmonic	125.0	80.0	# Junmei et al, 1999
+O_	C_	O_	Harmonic	126.0	80.0	# AA COO- terminal residues
+P_	OS	CI	Harmonic	120.5	100.0	# parmbsc0
+P_	OS	P_	Harmonic	120.5	100.0	# 
 XC	CT	CA	Harmonic	114.0	63.0	# AA phe tyr (SCH JPC 79,2379) (was CT-CT-CA)
 XC	CT	H1	Harmonic	109.5	50.0	# changed based on NMA nmodes (was CT-CT-H1)
 XC	CT	HC	Harmonic	109.5	50.0	# changed based on NMA nmodes (was CT-CT-HC)
 XC	CT	OH	Harmonic	109.5	50.0	# (was CT-CT-OH)
-XC	CT	S	Harmonic	114.7	50.0	# AA cyx (SCHERAGA JPC 79,1428) (was CT-CT-S )
 XC	CT	SH	Harmonic	108.6	50.0	# AA cys (was CT-CT-SH)
-XC	N	H	Harmonic	118.04	50.0	# AA general, (was CT-N-H)
-XC	N3	H	Harmonic	109.5	50.0	# AA lys, changed based on NMA nmodes (was CT-N3-H )
+XC	CT	S_	Harmonic	114.7	50.0	# AA cyx (SCHERAGA JPC 79,1428) (was CT-CT-S )
+XC	C_	N_	Harmonic	116.6	70.0	# AA general (was CT-C-N)
+XC	C_	O2	Harmonic	117.0	70.0	# (was CT-C -O2)
+XC	C_	OH	Harmonic	110.0	80.0	# Junmei et al, 1999 (was CT-C-OH)
+XC	C_	O_	Harmonic	120.4	80.0	# (was CT-C-O)
+XC	N3	H_	Harmonic	109.5	50.0	# AA lys, changed based on NMA nmodes (was CT-N3-H )
+XC	N_	H_	Harmonic	118.04	50.0	# AA general, (was CT-N-H)
 end BendTypes
 
 begin TorsionTypes
 //Atom1	Atom2	Atom3	Atom4	Charmm	Kchi=PK/IDIVF	n	delta  [...]
-Br	CT	CT	Br	Charmm	0.0	3	0.0	0.0	1	180.0	# JCC,7,(1986),230 Junmei et al, 1999
-C	N	CX	C	Charmm	0.0	4	0.0	0.42	3	0.0	0.27	2	0.0	0.0	1	0.0	# four amplitudes and phases for phi
-C	N	XC	C	Charmm	0.0	4	0.0	0.42	3	0.0	0.27	2	0.0	0.0	1	0.0	# four amplitudes and phases for phi
-C4	C4	C	O	Charmm	2.175	2	180.0	0.3	3	0.0	# Junmei et al, 1999
-CC	NA	P	OP	Charmm	0.24	3	0.0	# phosphohistidine
+Br_	CT	CT	Br_	Charmm	0.0	3	0.0	0.0	1	180.0	# JCC,7,(1986),230 Junmei et al, 1999
+C4	C4	C_	O_	Charmm	2.175	2	180.0	0.3	3	0.0	# Junmei et al, 1999
+CC	NA	P_	OP	Charmm	0.24	3	0.0	# phosphohistidine
 CI	CT	CT	CT	Charmm	0.18	3	0.0	0.25	2	180.0	0.2	1	180.0
-CM	CM	C	O	Charmm	2.175	2	180.0	0.3	3	0.0	# Junmei et al, 1999
-CM	CM	OS	EP	Charmm	0.0	2	180.0
-CR	NA	P	OP	Charmm	0.0	3	0.0	# phosphohistidine
-CS	CS	C	O	Charmm	2.175	2	180.0	0.3	3	0.0	# Junmei et al, 1999
-CS	CS	OS	EP	Charmm	0.0	2	180.0
-CT	C	N	EP	Charmm	0.0	2	180.0
+CM	CM	C_	O_	Charmm	2.175	2	180.0	0.3	3	0.0	# Junmei et al, 1999
+CR	NA	P_	OP	Charmm	0.0	3	0.0	# phosphohistidine
+CS	CS	C_	O_	Charmm	2.175	2	180.0	0.3	3	0.0	# Junmei et al, 1999
 CT	CM	CM	CT	Charmm	6.65	2	180.0	1.9	1	180.0	# Junmei et al, 1999
 CT	CS	CS	CT	Charmm	6.65	2	180.0	1.9	1	180.0	# Junmei et al, 1999
-CT	CT	C	N	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
 CT	CT	CI	OH	Charmm	1.17804	1	190.977	0.092102	2	295.633	0.96283	3	348.095	# gamma
 CT	CT	CI	OS	Charmm	1.17804	1	190.977	0.092102	2	295.633	0.96283	3	348.095	# gamma
 CT	CT	CT	CT	Charmm	0.18	3	0.0	0.25	2	180.0	0.2	1	180.0	# Junmei et al, 1999
-CT	CT	N	C	Charmm	0.0	4	0.0	0.4	3	0.0	2.0	2	0.0	2.0	1	0.0	# four amplitudes and phases for phi'
+CT	CT	C_	N_	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
 CT	CT	NT	CT	Charmm	0.3	3	0.0	0.48	2	180.0	# Junmei et al, 1999
-CT	CT	NT	EP	Charmm	0.0	3	0.0
-CT	CT	OH	EP	Charmm	0.0	3	0.0
-CT	CT	OS	C	Charmm	0.383	3	0.0	0.8	1	180.0	# Junmei et al, 1999
+CT	CT	N_	C_	Charmm	0.0	4	0.0	0.4	3	0.0	2.0	2	0.0	2.0	1	0.0	# four amplitudes and phases for phi'
 CT	CT	OS	CT	Charmm	0.383	3	0.0	0.1	2	180.0
-CT	CT	OS	EP	Charmm	0.0	3	0.0
-CT	CX	C	N	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
-CT	CX	N	C	Charmm	0.0	4	0.0	0.4	3	0.0	2.0	2	0.0	2.0	1	0.0	# four amplitudes and phases for phi'
+CT	CT	OS	C_	Charmm	0.383	3	0.0	0.8	1	180.0	# Junmei et al, 1999
+CT	CX	C_	N_	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
+CT	CX	N_	C_	Charmm	0.0	4	0.0	0.4	3	0.0	2.0	2	0.0	2.0	1	0.0	# four amplitudes and phases for phi'
 CT	CZ	CZ	HZ	Charmm	0.0	1	0.0	# Junmei et al, 1999
 CT	OS	CT	CI	Charmm	0.383	3	0.0	0.1	2	180.0
 CT	OS	CT	N*	Charmm	0.383	3	0.0	0.65	2	0.0	# parm98.dat, TC,PC,PAK Piotr et al.
 CT	OS	CT	OS	Charmm	0.1	3	0.0	0.85	2	180.0	1.35	1	180.0	# Junmei et al, 1999
-CT	S	S	CT	Charmm	3.5	2	0.0	0.6	3	0.0	# JCC,7,(1986),230
-CT	XC	C	N	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
-CT	XC	N	C	Charmm	0.0	4	0.0	0.4	3	0.0	2.0	2	0.0	2.0	1	0.0	# four amplitudes and phases for phi'
-CX	CT	C	N	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
+CT	S_	S_	CT	Charmm	3.5	2	0.0	0.6	3	0.0	# JCC,7,(1986),230
+CT	XC	C_	N_	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
+CT	XC	N_	C_	Charmm	0.0	4	0.0	0.4	3	0.0	2.0	2	0.0	2.0	1	0.0	# four amplitudes and phases for phi'
 CX	CT	CT	CT	Charmm	0.18	3	0.0	0.25	2	180.0	0.2	1	180.0	# Junmei et al, 1999 (was CT-CT-CT-CT)
-Cl	CT	CT	Cl	Charmm	0.0	3	0.0	0.45	1	180.0	# JCC,7,(1986),230 Junmei et al, 1999
-EP	S	S	CT	Charmm	0.0	3	0.0	# cyx (dac)
-EP	S	S	EP	Charmm	0.0	3	0.0	# cyx (dac)
-F	CT	CT	F	Charmm	0.0	3	0.0	1.2	1	180.0	# JCC,7,(1986),230 Junmei et al, 1999
-H	N	C	O	Charmm	2.5	2	180.0	2.0	1	0.0	# JCC,7,(1986),230 J.C.cistrans-NMA DE
+CX	CT	C_	N_	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
+C_	N_	CX	C_	Charmm	0.0	4	0.0	0.42	3	0.0	0.27	2	0.0	0.0	1	0.0	# four amplitudes and phases for phi
+C_	N_	XC	C_	Charmm	0.0	4	0.0	0.42	3	0.0	0.27	2	0.0	0.0	1	0.0	# four amplitudes and phases for phi
+Cl_	CT	CT	Cl_	Charmm	0.0	3	0.0	0.45	1	180.0	# JCC,7,(1986),230 Junmei et al, 1999
+F_	CT	CT	F_	Charmm	0.0	3	0.0	1.2	1	180.0	# JCC,7,(1986),230 Junmei et al, 1999
 H1	CI	CT	OH	Charmm	0.0	3	0.0	0.25	1	0.0
 H1	CI	CT	OS	Charmm	0.0	3	0.0	0.25	1	0.0
-H1	CT	C	O	Charmm	0.8	1	0.0	0.0	2	0.0	0.08	3	180.0	# Junmei et al, 1999 Explicit of wild card X-C-CT-X
 H1	CT	CI	OH	Charmm	0.0	3	0.0	0.25	1	0.0
 H1	CT	CI	OS	Charmm	0.0	3	0.0	0.25	1	0.0
-H1	CT	CT	Br	Charmm	0.0	3	0.0	0.55	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
-H1	CT	CT	Cl	Charmm	0.0	3	0.0	0.25	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
-H1	CT	CT	F	Charmm	0.0	3	0.0	0.19	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
+H1	CT	CT	Br_	Charmm	0.0	3	0.0	0.55	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
+H1	CT	CT	Cl_	Charmm	0.0	3	0.0	0.25	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
+H1	CT	CT	F_	Charmm	0.0	3	0.0	0.19	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
 H1	CT	CT	OH	Charmm	0.0	3	0.0	0.25	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
 H1	CT	CT	OS	Charmm	0.0	3	0.0	0.25	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
-H1	CT	NT	EP	Charmm	0.0	3	0.0
-H1	CT	OH	EP	Charmm	0.0	3	0.0
-H1	CT	OS	EP	Charmm	0.0	3	0.0
-H1	CX	C	O	Charmm	0.8	1	0.0	0.0	2	0.0	0.08	3	180.0	# Junmei et al, 1999 (was H1-CT-C -O ) Explicit of wild card X-C-CT-X
+H1	CT	C_	O_	Charmm	0.8	1	0.0	0.0	2	0.0	0.08	3	180.0	# Junmei et al, 1999 Explicit of wild card X-C-CT-X
 H1	CX	CT	OH	Charmm	0.0	3	0.0	0.25	1	0.0	# JCC,7,(1986),230 (was H1-CT-CT-OH) Junmei et al, 1999 (was H1-CT-CT-OH)
+H1	CX	C_	O_	Charmm	0.8	1	0.0	0.0	2	0.0	0.08	3	180.0	# Junmei et al, 1999 (was H1-CT-C -O ) Explicit of wild card X-C-CT-X
 H1	XC	CT	OH	Charmm	0.0	3	0.0	0.25	1	0.0	# JCC,7,(1986),230 (was H1-CT-CT-OH) Junmei et al, 1999 (was H1-CT-CT-OH)
-H2	CT	OS	EP	Charmm	0.0	3	0.0
-H4	CM	OS	EP	Charmm	0.0	2	180.0
-H4	CS	OS	EP	Charmm	0.0	2	180.0
-HA	CM	OS	EP	Charmm	0.0	2	180.0
-HA	CS	OS	EP	Charmm	0.0	2	180.0
-HC	CT	C	O	Charmm	0.8	1	0.0	0.0	2	0.0	0.08	3	180.0	# Junmei et al, 1999 Explicit of wild card X-C-CT-X
 HC	CT	C4	C4	Charmm	0.38	3	180.0	1.15	1	0.0	# Junmei et al, 1999
 HC	CT	CM	CM	Charmm	0.38	3	180.0	1.15	1	0.0	# Junmei et al, 1999
 HC	CT	CS	CS	Charmm	0.38	3	180.0	1.15	1	0.0	# Junmei et al, 1999
-HC	CT	CT	Br	Charmm	0.0	3	0.0	0.55	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
+HC	CT	CT	Br_	Charmm	0.0	3	0.0	0.55	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
 HC	CT	CT	CT	Charmm	0.16	3	0.0	# Junmei et al, 1999
 HC	CT	CT	CX	Charmm	0.16	3	0.0	# Junmei et al, 1999 (was HC-CT-CT-CT)
-HC	CT	CT	Cl	Charmm	0.0	3	0.0	0.25	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
-HC	CT	CT	F	Charmm	0.0	3	0.0	0.19	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
+HC	CT	CT	Cl_	Charmm	0.0	3	0.0	0.25	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
+HC	CT	CT	F_	Charmm	0.0	3	0.0	0.19	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
 HC	CT	CT	HC	Charmm	0.15	3	0.0	# Junmei et al, 1999
 HC	CT	CT	OH	Charmm	0.0	3	0.0	0.25	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
 HC	CT	CT	OS	Charmm	0.0	3	0.0	0.25	1	0.0	# JCC,7,(1986),230 Junmei et al, 1999
 HC	CT	CT	XC	Charmm	0.16	3	0.0	# Junmei et al, 1999 (was HC-CT-CT-CT)
-HO	OH	C	O	Charmm	2.3	2	180.0	1.9	1	0.0	# Junmei et al, 1999
+HC	CT	C_	O_	Charmm	0.8	1	0.0	0.0	2	0.0	0.08	3	180.0	# Junmei et al, 1999 Explicit of wild card X-C-CT-X
 HO	OH	CT	CT	Charmm	0.16	3	0.0	0.25	1	0.0	# Junmei et al, 1999
 HO	OH	CT	CX	Charmm	0.16	3	0.0	0.25	1	0.0	# Junmei et al, 1999 (was HO-OH-CT-CT)
 HO	OH	CT	XC	Charmm	0.16	3	0.0	0.25	1	0.0	# Junmei et al, 1999 (was HO-OH-CT-CT)
-N	CT	CT	OH	Charmm	0.0	1	0.0	1.49	2	0.0	0.156	3	0.0	0.0	4	0.0	# HYP HYP (JCC 26:1612,2005)
-N	CX	C	N	Charmm	0.0	4	0.0	0.55	3	180.0	1.58	2	180.0	0.45	1	180.0	# four amplitudes and phases for psi
-N	XC	C	N	Charmm	0.0	4	0.0	0.55	3	180.0	1.58	2	180.0	0.45	1	180.0	# four amplitudes and phases for psi
-O	C	N	EP	Charmm	0.0	2	180.0
-O	C	OS	CT	Charmm	2.7	2	180.0	1.4	1	180.0	# Junmei et al, 1999
+HO	OH	C_	O_	Charmm	2.3	2	180.0	1.9	1	0.0	# Junmei et al, 1999
+H_	N_	C_	O_	Charmm	2.5	2	180.0	2.0	1	0.0	# JCC,7,(1986),230 J.C.cistrans-NMA DE
+N_	CT	CT	OH	Charmm	0.0	1	0.0	1.49	2	0.0	0.156	3	0.0	0.0	4	0.0	# HYP HYP (JCC 26:1612,2005)
+N_	CX	C_	N_	Charmm	0.0	4	0.0	0.55	3	180.0	1.58	2	180.0	0.45	1	180.0	# four amplitudes and phases for psi
+N_	XC	C_	N_	Charmm	0.0	4	0.0	0.55	3	180.0	1.58	2	180.0	0.45	1	180.0	# four amplitudes and phases for psi
 OH	CT	CT	OH	Charmm	0.144	3	0.0	1.175	2	0.0	# parm98, TC,PC,PAK
-OH	P	OS	CI	Charmm	0.185181	1	31.795	1.256531	2	351.96	0.354858	3	357.247	# alfa
-OH	P	OS	CT	Charmm	0.25	3	0.0	1.2	2	0.0	# JCC,7,(1986),230 gg&gt ene.631g*/mp2
-OP	P	OS	CA	Charmm	0.0	3	180.0	0.0	1	180.0	# phosphotyrosine
+OH	P_	OS	CI	Charmm	0.185181	1	31.795	1.256531	2	351.96	0.354858	3	357.247	# alfa
+OH	P_	OS	CT	Charmm	0.25	3	0.0	1.2	2	0.0	# JCC,7,(1986),230 gg&gt ene.631g*/mp2
+OP	P_	OS	CA	Charmm	0.0	3	180.0	0.0	1	180.0	# phosphotyrosine
 OS	CT	CT	OH	Charmm	0.144	3	0.0	1.175	2	0.0	# parm98, TC,PC,PAK
 OS	CT	CT	OS	Charmm	0.144	3	0.0	1.175	2	0.0	# parm98, TC,PC,PAK Piotr et al.
 OS	CT	N*	C4	Charmm	1.22506	1	146.989	1.63459	2	16.477	0.93747	3	185.877	0.31033	4	32.159	# ol3 chi cyt
@@ -953,24 +992,9 @@ OS	CT	N*	CK	Charmm	0.0	2	0.0	2.5	1	0.0	# parm98, TC,PC,PAK
 OS	CT	N*	CM	Charmm	0.0	2	0.0	2.5	1	0.0	# parm98, TC,PC,PAK
 OS	CT	N*	CP	Charmm	0.7051	1	74.756	1.06546	2	6.229	0.44273	3	168.65	0.25602	4	3.975	# ol3 chi gua
 OS	CT	N*	CS	Charmm	1.02514	1	149.858	1.74876	2	16.765	0.5815	3	179.347	0.35148	4	16.002	# ol3 chi ura
-OS	P	OS	CI	Charmm	0.185181	1	31.795	1.256531	2	351.96	0.354858	3	357.247	# alfa
-OS	P	OS	CT	Charmm	0.25	3	0.0	1.2	2	0.0	# JCC,7,(1986),230 gg&gt ene.631g*/mp2
-X	C	C	X	Charmm	3.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=14.5; Junmei et al, 1999
-X	C	C4	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
-X	C	CA	X	Charmm	3.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=14.5; intrpol.bsd.on C6H6
-X	C	CB	X	Charmm	3.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=12.0; intrpol.bsd.on C6H6
-X	C	CM	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
-X	C	CS	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
-X	C	CT	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
-X	C	CX	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 (was X -C -CT-X )
-X	C	N	X	Charmm	2.5	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=10.0; AA,NMA
-X	C	N*	X	Charmm	1.45	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.8; JCC,7,(1986),230
-X	C	NA	X	Charmm	1.35	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.4; JCC,7,(1986),230
-X	C	NC	X	Charmm	4.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.0; JCC,7,(1986),230
-X	C	O	X	Charmm	2.8	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=11.2; Junmei et al, 1999
-X	C	OH	X	Charmm	2.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.6; Junmei et al, 1999
-X	C	OS	X	Charmm	2.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.4; Junmei et al, 1999
-X	C	XC	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 (was X -C -CT-X )
+OS	P_	OS	CI	Charmm	0.185181	1	31.795	1.256531	2	351.96	0.354858	3	357.247	# alfa
+OS	P_	OS	CT	Charmm	0.25	3	0.0	1.2	2	0.0	# JCC,7,(1986),230 gg&gt ene.631g*/mp2
+O_	C_	OS	CT	Charmm	2.7	2	180.0	1.4	1	180.0	# Junmei et al, 1999
 X	C4	C4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; intrpol.bsd.on C6H6
 X	C4	CT	X	Charmm	0.0	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
 X	C4	N*	X	Charmm	1.85	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=7.4; JCC,7,(1986),230
@@ -1027,45 +1051,52 @@ X	CT	CT	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(198
 X	CT	CX	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(1986),230 (was X -CT-CT-X )
 X	CT	CY	X	Charmm	0.0	1	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0; Junmei et al, 1999
 X	CT	CZ	X	Charmm	0.0	1	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0; Junmei et al, 1999
-X	CT	N	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
 X	CT	N2	X	Charmm	0.0	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
 X	CT	N3	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(1986),230
 X	CT	N*	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
 X	CT	NT	X	Charmm	0.3	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.8; Junmei et al, 1999
+X	CT	N_	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
 X	CT	OH	X	Charmm	0.166667	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.5; JCC,7,(1986),230
 X	CT	OS	X	Charmm	0.383333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.15; JCC,7,(1986),230
-X	CT	S	X	Charmm	0.333333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.0; JCC,7,(1986),230
 X	CT	SH	X	Charmm	0.25	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.75; JCC,7,(1986),230
+X	CT	S_	X	Charmm	0.333333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.0; JCC,7,(1986),230
 X	CT	XC	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(1986),230 (was X -CT-CT-X )
 X	CV	NB	X	Charmm	2.4	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.8; JCC,7,(1986),230
 X	CW	NA	X	Charmm	1.5	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.0; JCC,7,(1986),230
-X	CX	N	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 (was X -CT-N -X )
 X	CX	N3	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(1986),230 (was X -CT-N3-X )
-X	OH	P	X	Charmm	0.25	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.75; JCC,7,(1986),230
-X	OS	P	X	Charmm	0.25	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.75; JCC,7,(1986),230
-X	XC	N	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 (was X -CT-N -X )
+X	CX	N_	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 (was X -CT-N -X )
+X	C_	C4	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
+X	C_	CA	X	Charmm	3.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=14.5; intrpol.bsd.on C6H6
+X	C_	CB	X	Charmm	3.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=12.0; intrpol.bsd.on C6H6
+X	C_	CM	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
+X	C_	CS	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
+X	C_	CT	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
+X	C_	CX	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 (was X -C -CT-X )
+X	C_	C_	X	Charmm	3.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=14.5; Junmei et al, 1999
+X	C_	N*	X	Charmm	1.45	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.8; JCC,7,(1986),230
+X	C_	NA	X	Charmm	1.35	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.4; JCC,7,(1986),230
+X	C_	NC	X	Charmm	4.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.0; JCC,7,(1986),230
+X	C_	N_	X	Charmm	2.5	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=10.0; AA,NMA
+X	C_	OH	X	Charmm	2.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.6; Junmei et al, 1999
+X	C_	OS	X	Charmm	2.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.4; Junmei et al, 1999
+X	C_	O_	X	Charmm	2.8	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=11.2; Junmei et al, 1999
+X	C_	XC	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 (was X -C -CT-X )
+X	OH	P_	X	Charmm	0.25	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.75; JCC,7,(1986),230
+X	OS	P_	X	Charmm	0.25	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.75; JCC,7,(1986),230
 X	XC	N3	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(1986),230 (was X -CT-N3-X )
-XC	CT	C	N	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
+X	XC	N_	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 (was X -CT-N -X )
 XC	CT	CT	CT	Charmm	0.18	3	0.0	0.25	2	180.0	0.2	1	180.0	# Junmei et al, 1999 (was CT-CT-CT-CT)
+XC	CT	C_	N_	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
 end TorsionTypes
 
 begin InversionTypes
 //Center	Sat1	Sat2	Sat3	AmberImproper v2 (= 2 x PK)
-C	CA	CA	OH	AmberImproper	2.2	# PK=1.1; (not used in tyr!)
-C	CA	CA	OS	AmberImproper	2.2	# PK=1.1; phosphotyrosine
-C	CM	H4	O	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
-C	CS	H4	O	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
-C	CT	O	OH	AmberImproper	21.0	# PK=10.5; 
-C	H5	O	OH	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
-C	H5	O	OS	AmberImproper	2.2	# PK=1.1; 
-C	X	O2	O2	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
-C	X	X	O	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
-C4	C	C4	CT	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
+C4	C_	C4	CT	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
 C4	X	X	H4	AmberImproper	2.2	# PK=1.1; 
 C4	X	X	HA	AmberImproper	2.2	# PK=1.1; 
 C5	X	X	H5	AmberImproper	2.2	# PK=1.1; 
 C*	CB	CT	CW	AmberImproper	2.2	# PK=1.1; 
-CA	Br	CA	CA	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
+CA	Br_	CA	CA	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 CA	C4	N2	NC	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
 CA	CA	CA	CT	AmberImproper	2.2	# PK=1.1; 
 CA	CA	CA	OH	AmberImproper	2.2	# PK=1.1; in tyr
@@ -1079,42 +1110,51 @@ CA	X	X	H5	AmberImproper	2.2	# PK=1.1; bsd.on C6H6 nmodes
 CA	X	X	HA	AmberImproper	2.2	# PK=1.1; bsd.on C6H6 nmodes
 CB	C*	CN	CA	AmberImproper	0.0	# PK=0.0; # zero improper for rings
 CB	N*	CB	NC	AmberImproper	0.0	# PK=0.0; # before
-CB	NB	C	CB	AmberImproper	0.0	# PK=0.0; 
 CB	NB	CA	CB	AmberImproper	0.0	# PK=0.0; 
+CB	NB	C_	CB	AmberImproper	0.0	# PK=0.0; 
 CC	CT	CV	NA	AmberImproper	2.2	# PK=1.1; 
 CC	CT	CW	NA	AmberImproper	2.2	# PK=1.1; 
 CC	CT	CW	NB	AmberImproper	2.2	# PK=1.1; 
 CK	X	X	H5	AmberImproper	2.2	# PK=1.1; 
-CM	C	CM	CT	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
-CM	C	CS	CT	AmberImproper	2.2	# PK=1.1; 
 CM	CM	CT	HA	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
+CM	C_	CM	CT	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
+CM	C_	CS	CT	AmberImproper	2.2	# PK=1.1; 
 CM	X	X	H4	AmberImproper	2.2	# PK=1.1; 
 CM	X	X	HA	AmberImproper	2.2	# PK=1.1; 
 CN	NA	CA	CB	AmberImproper	0.0	# PK=0.0; # that were not defined
 CP	X	X	H5	AmberImproper	2.2	# PK=1.1; 
 CQ	X	X	H5	AmberImproper	2.2	# PK=1.1; 
 CR	X	X	H5	AmberImproper	2.2	# PK=1.1; 
-CS	C	CS	CT	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
 CS	CS	CT	HA	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
+CS	C_	CS	CT	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
 CS	X	X	H4	AmberImproper	2.2	# PK=1.1; 
 CS	X	X	HA	AmberImproper	2.2	# PK=1.1; 
 CV	X	X	H4	AmberImproper	2.2	# PK=1.1; 
 CW	X	X	H4	AmberImproper	2.2	# PK=1.1; 
-N	C	CT	H	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
-N	C	CT	O	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
-N	C	CX	H	AmberImproper	2.2	# PK=1.1; Junmei et al.1999 (was C -CT-N -H )
-N	C	XC	H	AmberImproper	2.2	# PK=1.1; Junmei et al.1999 (was C -CT-N -H )
-N	X	CT	CT	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
-N	X	CT	CX	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230 (was X -CT-N -CT)
-N	X	CT	XC	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230 (was X -CT-N -CT)
-N	X	X	H	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
-N2	X	X	H	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
-N*	C	C4	CT	AmberImproper	2.0	# PK=1.0; dac guess, 9/94
-N*	C	CM	CT	AmberImproper	2.0	# PK=1.0; dac guess, 9/94
-N*	C	CS	CT	AmberImproper	2.0	# PK=1.0; dac guess, 9/94
+C_	CA	CA	OH	AmberImproper	2.2	# PK=1.1; (not used in tyr!)
+C_	CA	CA	OS	AmberImproper	2.2	# PK=1.1; phosphotyrosine
+C_	CM	H4	O_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
+C_	CS	H4	O_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
+C_	CT	O_	OH	AmberImproper	21.0	# PK=10.5; 
+C_	H5	O_	OH	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
+C_	H5	O_	OS	AmberImproper	2.2	# PK=1.1; 
+C_	X	O2	O2	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
+C_	X	X	O_	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
+N2	X	X	H_	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
 N*	CB	C5	CT	AmberImproper	2.0	# PK=1.0; 
 N*	CB	CK	CT	AmberImproper	2.0	# PK=1.0; 
 N*	CB	CP	CT	AmberImproper	2.0	# PK=1.0; 
-NA	CR	CC	P	AmberImproper	2.2	# PK=1.1; phosphohistine
-NA	X	X	H	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
+N*	C_	C4	CT	AmberImproper	2.0	# PK=1.0; dac guess, 9/94
+N*	C_	CM	CT	AmberImproper	2.0	# PK=1.0; dac guess, 9/94
+N*	C_	CS	CT	AmberImproper	2.0	# PK=1.0; dac guess, 9/94
+NA	CR	CC	P_	AmberImproper	2.2	# PK=1.1; phosphohistine
+NA	X	X	H_	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
+N_	C_	CT	H_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
+N_	C_	CT	O_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
+N_	C_	CX	H_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999 (was C -CT-N -H )
+N_	C_	XC	H_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999 (was C -CT-N -H )
+N_	X	CT	CT	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
+N_	X	CT	CX	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230 (was X -CT-N -CT)
+N_	X	CT	XC	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230 (was X -CT-N -CT)
+N_	X	X	H_	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
 end InversionTypes

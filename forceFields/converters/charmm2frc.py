@@ -363,8 +363,7 @@ def main(argv=None):
     ap.add_argument('--name', default='OPLS-AA/M')
     ap.add_argument('--atp', help='GROMACS atomtypes.atp: source of the atom type '
                                   'descriptions written as comments')
-    ap.add_argument('--no-water', action='store_true',
-                    help='omit the TIP4P water types')
+    O.add_water_args(ap)
     ap.add_argument('--keep-orphans', action='store_true',
                     help='keep bonded parameters whose atom types have no MASS line')
     ap.add_argument('--charges', choices=('unique', 'zero'), default='unique',
@@ -406,7 +405,7 @@ def main(argv=None):
         if miss:
             ff.warn('no description in atomtypes.atp for: ' + ' '.join(miss))
     if not a.no_water:
-        O.add_tip4p(ff)
+        O.add_water(ff, a.water_frc)
 
     O.default_options(ff, vdw14=vdw14, elec14=e14fac if e14fac is not None else 0.5)
     ff.header = [
@@ -423,7 +422,7 @@ def main(argv=None):
         'ChargeAtomTypes: charges in OPLS-AA depend on the residue.  Types whose',
         'charge is the same in every residue carry it here; the rest are 0.0 and',
         'must be overridden per atom in the molecule definitions (%d types).' % ncharge_var,
-        'O_TIP4P/H_TIP4P/EP_TIP4P (rigid TIP4P water, from tip4p.itp) carry their charges.',
+        'Water-model types (O_TIP4P, H_TIP4P-Ice, ...) come from Water.frc and carry their own charges.',
     ]
     O.write_frc(ff, a.output, banner='charmm2frc.py', drop_zero_lj=a.drop_zero_lj)
     sys.stderr.write('wrote %s\n' % a.output)

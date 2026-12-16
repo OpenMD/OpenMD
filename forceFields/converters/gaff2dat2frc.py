@@ -47,12 +47,40 @@ SPECIAL_ELEMENT = {'Cl': 'Cl', 'cl': 'Cl', 'Br': 'Br', 'br': 'Br',
                    'Zn': 'Zn', 'EP': 'EP', 'ep': 'EP', 'XC': 'C'}
 
 
+RENAMED = {}      # renamed type -> element (see rename_collisions)
+RESERVED_BASE = {'O', 'H', 'D', 'EP', 'LP'}      # base names used by Water.frc
+
+
 def element_of(t):
     """AMBER/GAFF type name -> element.  Exact-case special names first
     (Amber 'CI' is carbon, 'Cl' chlorine; 'C0' is calcium)."""
+    if t in RENAMED:
+        return RENAMED[t]
     if t in SPECIAL_ELEMENT:
         return SPECIAL_ELEMENT[t]
     return t[0].upper()
+
+
+def rename_collisions(d):
+    """OpenMD keeps BaseAtomTypes and AtomTypes in one namespace and silently
+    ignores an atom type whose name equals a base type, so e.g. Amber 'C',
+    'H', 'O', 'N' (and the water base O/H) would corrupt the base types.
+    Append '_' to any atom type named like a base type (element symbol)."""
+    bases = {element_of(t) for t in d['atoms']} | RESERVED_BASE
+    ren = {t: t + '_' for t in d['atoms'] if t in bases}
+    if not ren:
+        return
+    for t, n in ren.items():
+        RENAMED[n] = element_of(t)
+    f = lambda x: ren.get(x, x)
+    d['atoms'] = OrderedDict((f(k), v) for k, v in d['atoms'].items())
+    d['lj'] = {f(k): v for k, v in d['lj'].items()}
+    for key in ('bonds', 'angles', 'tors', 'imps'):
+        d[key] = OrderedDict((tuple(f(x) for x in k), v)
+                             for k, v in d[key].items())
+    d['equiv'] = [[f(x) for x in g] for g in d['equiv']]
+    d['warnings'].append('atom types renamed to avoid base-type name clash: '
+                         + ', '.join('%s->%s' % kv for kv in sorted(ren.items())))
 
 
 def parse_dat(path):
@@ -130,6 +158,7 @@ def parse_dat(path):
             continue
         for t in grp[1:]:
             d['lj'].setdefault(t, d['lj'][rep])
+    rename_collisions(d)
     known = set(d['atoms']) | {'X'}
     for key in ('bonds', 'angles', 'tors', 'imps'):
         for ty in list(d[key]):
@@ -141,7 +170,8 @@ def parse_dat(path):
     return d
 
 
-def build_text(d, name, imp_scale, scee, scnb, src, drop_zero_lj=False):
+def build_text(d, name, imp_scale, scee, scnb, src, drop_zero_lj=False,
+               water=()):
     w = []
     out = w.append
     out('// OpenMD force field file: %s' % name)
@@ -211,6 +241,13 @@ def build_text(d, name, imp_scale, scee, scnb, src, drop_zero_lj=False):
         if len(ms) > 1:
             d['warnings'].append('element %s has several masses %s' % (el, ms))
         out('%s\t%s' % (el, O.fmt(ms[0], 5)))
+    # base types needed only by water models (D, EP, LP; O/H already there)
+    wbase = OrderedDict()
+    for wt in water:
+        if wt.element not in elmass and wt.element not in wbase:
+            wbase[wt.element] = wt.mass
+    for el, m in wbase.items():
+        out('%s\t%s' % (el, O.fmt(m, 5)))
     out('end BaseAtomTypes')
     out('')
     names = sorted(d['atoms'], key=lambda n: (
@@ -220,12 +257,27 @@ def build_text(d, name, imp_scale, scee, scnb, src, drop_zero_lj=False):
     for n in names:
         desc = d['atoms'][n][1]
         out('%s\t%s%s' % (n, element_of(n), ('\t\t# ' + desc) if desc else ''))
+    wnew = [wt for wt in water if wt.name not in d['atoms']]
+    for wt in water:
+        if wt.name in d['atoms']:
+            d['warnings'].append('water type %s already defined by the force '
+                                 'field; kept' % wt.name)
+    if wnew:
+        out('// ---- water models (Water.frc) ----')
+    for wt in wnew:
+        out('%s\t%s%s' % (wt.name, wt.parent,
+                          ('\t\t# ' + wt.desc) if wt.desc else ''))
     out('end AtomTypes')
     out('')
     out('begin ChargeAtomTypes')
     out('//name\tcharge (all zero; charges are set in molecule files)')
     for n in names:
         out('%s\t0.0' % n)
+    if wnew:
+        out('// ---- water models (Water.frc) ----')
+    for wt in wnew:
+        if wt.charge is not None:       # neutral sites: no line, as in Water.frc
+            out('%s\t%s' % (wt.name, O.fmt(wt.charge, 12)))
     out('end ChargeAtomTypes')
     out('')
     out('begin LennardJonesAtomTypes')
@@ -241,6 +293,11 @@ def build_text(d, name, imp_scale, scee, scnb, src, drop_zero_lj=False):
             dropped.append(n)
             continue
         out('%s\t%s\t%s' % (n, O.fmt(eps, 4), O.fmt(2 * rs * O.RMIN_TO_SIGMA, 6)))
+    wlj = [wt for wt in wnew if wt.epsilon is not None]
+    if wlj:
+        out('// ---- water models (Water.frc) ----')
+    for wt in wlj:
+        out('%s\t%s\t%s' % (wt.name, O.fmt(wt.epsilon, 10), O.fmt(wt.sigma, 10)))
     if dropped:
         out('// Omitted (epsilon = 0, sigma ~ 0; no LJ interaction): ' + ' '.join(dropped))
         if any(element_of(n) == 'EP' for n in dropped):
@@ -313,12 +370,14 @@ def main():
     ap.add_argument('--improper-scale', type=float, default=2.0,
                     help='AmberImproper v2 = scale * PK (default 2; see docstring)')
     O.add_drop_arg(ap)
+    O.add_water_args(ap)
     ap.add_argument('--scee', type=float, default=1.2)
     ap.add_argument('--scnb', type=float, default=2.0)
     a = ap.parse_args()
     d = parse_dat(a.dat)
     txt = build_text(d, a.name, a.improper_scale, a.scee, a.scnb,
-                     a.dat.split('/')[-1], a.drop_zero_lj)
+                     a.dat.split('/')[-1], a.drop_zero_lj,
+                     water=[] if a.no_water else O.load_water(a.water_frc))
     open(a.output, 'w').write(txt)
     sys.stderr.write(
         '  atom types %d, LJ %d, bonds %d, angles %d, torsions %d '
