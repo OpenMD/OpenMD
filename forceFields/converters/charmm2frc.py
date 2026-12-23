@@ -16,7 +16,8 @@ What is converted
   DIHEDRAL      -> `Opls v1 v2 v3` when every term is a standard OPLS Fourier
                    term (n=1,2,3; phases 0,180,0), otherwise `Charmm`
   IMPROPER      -> `ImproperCosine K n delta` inversions.  The central atom is
-                   identified from the topology bond graph (OPLS CHARMM
+                   identified from the topology bond graph, or else from the
+                   BOND parameters (OPLS CHARMM
                    impropers do not use a consistent atom ordering), and
                    OpenMD matches on (center, unordered satellites).
   ATOM charges  -> ChargeAtomTypes where the charge of a type is the same in
@@ -320,9 +321,22 @@ def build_inversions(ff, impropers, residues):
         if center_by_set.setdefault(k, pat[pos]) != pat[pos]:
             ff.warn(f'improper types {k}: more than one central atom type')
 
+    def bonded_center(pat):
+        """Position of the only atom whose type has bond parameters with all
+        three others, or None."""
+        if O.WILDCARD in pat:
+            return None
+        hits = [i for i in range(4)
+                if all(O.bond_key(pat[i], pat[j]) in ff.bonds
+                       for j in range(4) if j != i)]
+        return hits[0] if len({pat[i] for i in hits}) == 1 else None
+
     assumed = []
     for pat, terms in impropers:
-        pos_counter = seen_pos.get(pat) or seen_pos.get(pat[::-1])
+        # an instance may have matched this pattern read backwards, in which
+        # case the center is at the mirrored position
+        pos_counter = seen_pos.get(pat) or Counter(
+            {3 - i: n for i, n in seen_pos.get(pat[::-1], {}).items()})
         note = ''
         if pos_counter:
             pos = pos_counter.most_common(1)[0][0]
@@ -332,6 +346,8 @@ def build_inversions(ff, impropers, residues):
         elif tuple(sorted(pat)) in center_by_set:
             ctype = center_by_set[tuple(sorted(pat))]
             pos = pat.index(ctype)
+        elif bonded_center(pat) is not None:
+            pos = bonded_center(pat)
         else:
             pos = 1
             assumed.append(pat)

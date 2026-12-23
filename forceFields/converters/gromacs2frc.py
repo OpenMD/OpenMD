@@ -5,9 +5,14 @@
 Reads the OPLS-AA/M additions only:
     ffnonbonded_new.itp   [ atomtypes ]
     ffbonded_new.itp      [ bondtypes ] [ angletypes ] [ dihedraltypes ]
-The legacy OPLS-AA/L files (ffnonbonded.itp / ffbonded.itp) are not
-supported: their bonded terms are keyed on shared bond_type names (C2, CH...)
-that do not identify a unique atom type.
+and, with --layered, the OPLS-AA files they are stacked on:
+    ffnonbonded.itp       opls_NNN types, each with a shared bond_type (CT)
+    ffbonded.itp          bonded terms keyed on the bond_type
+The layered file writes each bond_type as an intermediate AtomType:
+    opls_135 -> CT -> C        (OPLS-AA:   charge + LJ on opls_135)
+    C135     -> CT -> C        (OPLS-AA/M: LJ and its own bonded terms)
+so an OPLS-AA/M type uses its own terms where they exist and those of its
+OPLS-AA class otherwise.  --strict removes that fallback (C135 -> C).
 
 Atom types are named by the `bond_type` column (C135, H140, ...), the same
 names the CHARMM files use.  Units: nm -> A, kJ/mol -> kcal/mol.
@@ -24,6 +29,7 @@ ChargeAtomTypes are written as 0.0; see charmm2frc.py for the CHARMM route.
 """
 import argparse
 import os
+import re
 import sys
 
 import omdff as O
@@ -32,16 +38,24 @@ KJ = O.KJ_PER_KCAL
 
 
 def records(path):
-    """Yield (section, fields, comment) for each data line, honouring
-    #ifdef/#else/#endif by taking the first branch's *else* (the default,
-    non-HEAVY_H, non-define-dependent one is not needed here), and
-    skipping #define / #include lines."""
+    """Yield (section, fields, comment) for each data line, with no
+    preprocessor symbols defined (so #ifdef HEAVY_H blocks are skipped and
+    their #else branches used); #define / #include lines are skipped."""
     section = None
+    skip = False
     with open(path) as fh:
         for raw in fh:
             line, _, comment = raw.partition(';')
             line = line.strip()
-            if not line or line.startswith('#'):
+            if line.startswith('#'):
+                if line.startswith('#ifdef'):
+                    skip = True
+                elif line.startswith('#ifndef') or line.startswith('#endif'):
+                    skip = False
+                elif line.startswith('#else'):
+                    skip = not skip
+                continue
+            if not line or skip:
                 continue
             if line.startswith('['):
                 section = line.strip('[] \t').lower()
@@ -76,6 +90,169 @@ def parse_nonbonded(path, ff, nums):
     return n
 
 
+# ------------------------------------------------------------ layered file
+# Types of ffnonbonded.itp that are not written: water sites (Water.frc
+# supplies the water models) and massless construction sites.
+DROP_CLASSES = {'OW', 'HW', 'MW', 'OL', 'LP', 'MNH3', 'MNH2', 'MCH3A',
+                'MCH3B'}
+U_MASS = 238.02891      # opls_436 (U in UO2+) has mass 0 in the file
+
+# ffbonded.itp gives the OPLS-AA impropers as macros to be placed by hand; its
+# comments say which central atoms each is for.  Here they are keyed on the
+# class of the central atom, since OpenMD generates one inversion for every
+# atom with three bonds.  (macro, K in kJ/mol, centers, satellites)
+MACRO_IMPROPERS = [
+    ('improper_O_C_X_Y', 43.932, ('C', 'C_2', 'C_3'), 'XXX'),
+    ('improper_X_NO_ON_NO', 43.932, ('NO',), 'XXX'),
+    ('improper_N2_X_N2_N2', 43.932, ('CA',), ('N2', 'N2', 'N2')),
+    ('improper_Z_N_X_Y', 4.184, ('N', 'N2', 'NA', 'N*'), 'XXX'),
+    ('improper_Z_CM_X_Y', 62.76, ('CM', 'C='), 'XXX'),
+    ('improper_Z_CA_X_Y', 4.6024, ('CA', 'CB', 'CN', 'CV', 'CW', 'CR', 'CK',
+                                   'CQ', 'CS', 'C*', 'CX', 'CU', 'C!'), 'XXX'),
+]
+
+
+def parse_layered_types(legacy, new, ff, strict, atp):
+    """opls_NNN and OPLS-AA/M types with their bond_type as parent."""
+    dropped = []
+    classes = {}
+    types = []
+    for sec, t, _ in records(legacy):
+        if sec != 'atomtypes' or len(t) < 8:
+            continue
+        name, cls, z, mass, q = t[0], t[1], int(t[2]), float(t[3]), float(t[4])
+        if cls in DROP_CLASSES:
+            dropped.append(name)
+            continue
+        if cls == 'U':
+            z, mass = 92, U_MASS
+        types.append((name, cls, z, mass, q, float(t[-2]) * 10.0,
+                      float(t[-1]) / KJ))
+        classes.setdefault(cls, []).append(z)
+    for cls, zs in classes.items():
+        z = max(set(zs), key=zs.count)          # opls_009 (C2) is listed as Z=7
+        at = O.AtomType(cls, O.Z_ELEMENT[z], None)
+        at.group = 'class'
+        n = len(zs)
+        at.desc = 'OPLS-AA class (%d type%s)' % (n, '' if n == 1 else 's')
+        ff.atomtypes[cls] = at
+    legacy_class = {}
+    for name, cls, z, mass, q, sig, eps in types:
+        at = O.AtomType(name, ff.atomtypes[cls].element, mass, sig, eps)
+        at.base = cls if name != cls else None  # SI, Cu2+, Fe2+: both in one
+        m = re.match(r'opls_(\d+)', name)
+        at.desc = (atp.get(str(int(m.group(1)))) or '') if m else ''
+        ff.atomtypes[name] = at
+        ff.charges[name] = (q, '')
+        legacy_class[name] = cls
+    n_new = 0
+    for sec, t, _ in records(new):
+        if sec != 'atomtypes' or len(t) < 7:
+            continue
+        num = O.type_number(t[0])
+        cls = legacy_class['opls_%03d' % int(num)]
+        el = ff.atomtypes[cls].element
+        # oplsm_298 etc. reuse an OPLS-AA class name: name them like the rest
+        shared = t[1] in classes
+        name = '%s%s' % (el, num) if shared else t[1]
+        # one mass per element in this layer (N900/N901 are listed as 14.0067)
+        at = O.AtomType(name, el, float(t[3]), float(t[-2]) * 10.0,
+                        float(t[-1]) / KJ)
+        at.base = cls if (shared or not strict) else None
+        at.desc = ('OPLS-AA/M ' + (atp.get(num) or '')).strip()
+        ff.atomtypes[name] = at
+        ff.charges[name] = (0.0, 'residue-dependent')
+        n_new += 1
+    n_cls = sum(1 for at in ff.atomtypes.values() if at.group == 'class')
+    return len(types), n_cls, n_new, dropped
+
+
+# OPLS-AA/M RNA types (par_opls_aam_rna-v3.inp).  Those numbered like an
+# OPLS-AA type have the same charge and LJ and take its class; the rest are
+# RNA-specific, or (C931) reuse the number of an unrelated OPLS-AA type, and are
+# assigned here.  N936-N938 have the charges of opls_354B/333B/319B (N*).
+RNA_PARENTS = {
+    'C931': ('CT', "RNA C1' in A, G"),
+    'C932': ('CT', "RNA C1' in C"),
+    'C933': ('CT', "RNA C1' in U"),
+    'C6448': ('CT', "RNA C5' in di/triphosphates"),
+    'N936': ('N*', 'RNA glycosidic N9 in A, G'),
+    'N937': ('N*', 'RNA glycosidic N1 in C'),
+    'N938': ('N*', 'RNA glycosidic N1 in U'),
+    'O6441': ('O2', 'RNA nonbridging O in di/triphosphates'),
+    'O6442': ('OS', 'RNA bridging O in di/triphosphates'),
+    'O6452': ('OS', 'RNA bridging O in di/triphosphates'),
+    'O6934': ('OS', "RNA O3', O5' in phosphodiesters"),
+    'P6450': ('P', 'RNA P in di/triphosphates'),
+}
+CHARMM_SOLVENT = {'OT', 'HT', 'SOD', 'CLA', 'MG'}   # use Water.frc / opls_ ions
+
+
+def add_charmm(ff, par, top, strict, atp):
+    """Add what only the CHARMM-format OPLS-AA/M files have: the RNA types with
+    their bonded terms, and the charges of the types.  Returns the RNA types."""
+    import charmm2frc as C
+    cf = O.ForceField('charmm')
+    residues, charges = C.parse_top(top, cf)
+    impropers, _, _ = C.parse_par(par, cf, cf.warn)
+    C.build_inversions(cf, impropers, residues)
+    cf.drop_orphans()
+
+    rna = [n for n in cf.atomtypes
+           if n not in ff.atomtypes and n not in CHARMM_SOLVENT]
+    for n in rna:
+        at = cf.atomtypes[n]
+        ref = ff.atomtypes.get('opls_%s' % O.type_number(n))
+        if n in RNA_PARENTS:
+            cls, desc = RNA_PARENTS[n]
+        else:
+            if (ref is None or abs(ref.sigma - at.sigma) > 1e-3
+                    or abs(ref.epsilon - at.epsilon) > 1e-4) \
+                    and not (ref is not None and ref.epsilon == at.epsilon == 0):
+                raise SystemExit('RNA type %s does not match opls_%s; add it to '
+                                 'RNA_PARENTS' % (n, O.type_number(n)))
+            cls, desc = ref.base, 'RNA ' + (atp.get(O.type_number(n)) or '')
+        at.base = None if strict else cls
+        at.desc = ('OPLS-AA/M ' + desc).strip()
+        ff.atomtypes[n] = at
+    new = set(rna)
+    for name in ('bonds', 'angles', 'torsions'):
+        src, dst = getattr(cf, name), getattr(ff, name)
+        for k, v in src.items():
+            if new.intersection(k) and not CHARMM_SOLVENT.intersection(k):
+                dst[k] = v
+    for k, v in cf.inversions.items():
+        if new.intersection(k):
+            ff.inversions[k] = v
+
+    # charges: the commonest value over the residues (they are the same in all
+    # but two types); types these files lack take the opls_NNN charge
+    for n, at in ff.atomtypes.items():
+        if not at.desc.startswith('OPLS-AA/M'):
+            continue
+        cnt = charges.get(n)
+        if not cnt:
+            ff.charges[n] = (ff.charges['opls_%s' % O.type_number(n)][0], '')
+            continue
+        val, note = CHARGE_CHOICE.get(n, (cnt.most_common(1)[0][0], ''))
+        if len(cnt) > 1 and n not in CHARGE_CHOICE:
+            ff.warn('type %s: charges %s; using %g' % (n, dict(cnt), val))
+        ff.charges[n] = (val, note)
+    return rna
+
+
+CHARGE_CHOICE = {
+    'C157': (0.145, "-0.085 for C5' of nucleotides"),
+    'O6934': (-0.54, "-0.655 for O5' of di/triphosphates"),
+}
+
+
+def add_macro_impropers(ff):
+    for macro, k, centers, sats in MACRO_IMPROPERS:
+        for c in centers:
+            ff.set_inversion(c, tuple(sats), [(k / KJ, 2, 180.0)], macro)
+
+
 def parse_bonded(path, ff):
     skipped = 0
     seen_impr = []
@@ -93,6 +270,10 @@ def parse_bonded(path, ff):
                     continue
                 ff.add_angle(t[0], t[1], t[2], float(t[4]),
                              float(t[5]) / KJ / 2.0)
+            elif (sec == 'dihedraltypes' and len(t) == 6
+                  and t[2] in ('1', '9')):      # i j func phase K n: X-i-j-X
+                ff.torsions_append(O.WILDCARD, t[0], t[1], O.WILDCARD,
+                                   float(t[4]) / KJ, int(t[5]), float(t[3]))
             elif sec == 'dihedraltypes' and len(t) >= 6:
                 func = int(t[4])
                 a, b, c, d = t[:4]
@@ -143,8 +324,22 @@ def main(argv=None):
     ap.add_argument('--fudge-qq', type=float, default=0.5)
     ap.add_argument('--keep-orphans', action='store_true')
     ap.add_argument('--atp', help='atomtypes.atp (default: <ff-dir>/atomtypes.atp)')
+    ap.add_argument('--layered', action='store_true',
+                    help='include the OPLS-AA types and class-based bonded '
+                         'terms (ffnonbonded.itp, ffbonded.itp)')
+    ap.add_argument('--charmm-par', nargs='+', default=[],
+                    help='with --layered: CHARMM-format OPLS-AA/M parameter files '
+                         '(protein and RNA), for the RNA types')
+    ap.add_argument('--charmm-top', nargs='+', default=[],
+                    help='with --charmm-par: the topology files; also the source '
+                         'of the charges of the OPLS-AA/M types')
+    ap.add_argument('--strict', action='store_true',
+                    help='with --layered: OPLS-AA/M types do not fall back to '
+                         'OPLS-AA class parameters')
     O.add_water_args(ap)
     a = ap.parse_args(argv)
+    if a.layered:
+        return layered(a)
 
     ff = O.ForceField(a.name)
     nb = os.path.join(a.ff_dir, a.nonbonded)
@@ -190,6 +385,105 @@ def main(argv=None):
     ]
     O.write_frc(ff, a.output, banner='gromacs2frc.py', drop_zero_lj=a.drop_zero_lj)
     sys.stderr.write('wrote %s\n' % a.output)
+    O.report(ff)
+
+
+def layered(a):
+    ff = O.ForceField(a.name)
+    ff.type_masses = True
+    path = lambda f: os.path.join(a.ff_dir, f)
+    atp = O.load_atp(a.atp or path('atomtypes.atp'))
+    nt, nc, nn, dropped = parse_layered_types(
+        path('ffnonbonded.itp'), path(a.nonbonded), ff, a.strict, atp)
+    parse_bonded(path('ffbonded.itp'), ff)
+    parse_bonded(path(a.bonded), ff)
+    rna = []
+    if a.charmm_par or a.charmm_top:
+        if not (a.charmm_par and a.charmm_top):
+            raise SystemExit('--charmm-par and --charmm-top go together')
+        rna = add_charmm(ff, a.charmm_par, a.charmm_top, a.strict, atp)
+    add_macro_impropers(ff)
+    if not a.keep_orphans:
+        ff.drop_orphans()
+    if not a.no_water:
+        O.add_water(ff, a.water_frc)
+    O.default_options(ff, vdw14=a.fudge_lj, elec14=a.fudge_qq)
+    par = 'C' if a.strict else 'CT -> C'
+    h = [
+        'OPLS-AA with OPLS-AA/M (protein%s) layered on top.' % (', RNA' if rna else ''),
+        'Written by gromacs2frc.py --layered from',
+        '  the GROMACS files (oplsaam.ff, L. S. Dodda): OPLS-AA, OPLS-AA/M protein',
+    ]
+    if rna:
+        h += ['  the CHARMM-format OPLS-AA/M files (https://jorgensenresearch.com/opls-aa-m,',
+              '  CC BY 4.0): OPLS-AA/M RNA, and the charges of the OPLS-AA/M types']
+    h += [
+        '',
+        'References',
+        '  OPLS-AA: Jorgensen, Maxwell, Tirado-Rives, JACS 118, 11225 (1996), and',
+        '           the later papers cited in forcefield.itp',
+        '  OPLS-AA/M: Robertson, Tirado-Rives, Jorgensen, JCTC 11, 3499 (2015)',
+        '',
+        'THREE LEVELS OF TYPES',
+        '  opls_135 -> CT -> C   OPLS-AA (%d types): charge and LJ on the numbered' % nt,
+        '                        type, bonded terms on its class (%d classes)' % nc,
+        '  C135 -> %-13s OPLS-AA/M (%d protein%s types): own charge, LJ and' % (
+            par, nn, ', %d RNA' % len(rna) if rna else ''),
+        '                        bonded terms%s' % (
+            ' only (--strict)' if a.strict
+            else '; those of the OPLS-AA class where it has none'),
+        'Classes named like an element are written with a trailing _ (C_, N_, O_, H_).',
+        '',
+        'USE IN MOLECULE FILES',
+        '- Use the numbered types.  Classes (CT, HC, ...) have no LJ or charge.',
+    ]
+    if rna:
+        h += [
+            '- All numbered types carry a charge.  Override it per atom where a molecule',
+            "  needs another value: C5' (C157, -0.085) of nucleotides, O5' (O6934, -0.655)",
+            '  of di/triphosphates, neutral Lys (N287 -0.90, H290 0.36, C292 0.06).']
+    else:
+        h += ['- OPLS-AA/M types have charge 0.0 here (no --charmm-top): give charges per',
+              '  atom.']
+    h += [
+        '- C298 C299 C906 C912 N900 N901 H909 H910 (zwitterion and neutral-amine',
+        '  termini) have no OPLS-AA/M bonded terms and always use their class.',
+        '- The torsion N-C-CT-NT (neutral N terminus) is in neither parameter set.',
+    ]
+    h += (['- Terms missing from OPLS-AA/M are reported by OpenMD as missing.']
+          if a.strict else
+          ['- A term missing from OPLS-AA/M silently takes its OPLS-AA value; generate',
+           '  with --strict to find such cases.'])
+    h += [
+        '',
+        'REQUIRES the type lookup that ranks wildcards by the central atoms first',
+        '(ForceField.cpp, typelookup.patch).  Without it an OPLS-AA torsion for a',
+        'class can win over an OPLS-AA/M X-b-c-X torsion.',
+        '',
+        'IMPROPERS.  OPLS-AA/M impropers are keyed on types.  The OPLS-AA ones are',
+        'macros in ffbonded.itp; they are assigned here by the class of the central',
+        'atom, following the comments in that file (CX, CU and C! were added to its',
+        'list of ring carbons).  Amines (NT) have none.',
+        '',
+        'NOT INCLUDED',
+        '- The dih_* macros of ffbonded.itp (special torsions for diols, sugars,',
+        '  diacids, perfluoroalkanes, ...): they are not keyed on types, so give them',
+        '  in the molecule file where they apply.',
+        '- OPLS water, lone-pair and construction sites (%d types); water models come' % len(dropped),
+        '  from Water.frc.' + ('  Nor the CHARMM water and ion types: use opls_ ions.'
+                               if rna else ''),
+        '- GB/SA parameters (gbsa.itp).',
+        '',
+        'opls_436 (U) has mass 0 in ffnonbonded.itp; %s is used.' % U_MASS,
+        'Geometric mixing and 1-4 scaling of 0.5 are set in Options.  Bond and bend',
+        'constants are K in V = K (x-x0)^2, hence the 2.0 scaling factors.',
+    ]
+    ff.header = h
+    O.write_frc(ff, a.output, banner='gromacs2frc.py --layered',
+                drop_zero_lj=a.drop_zero_lj)
+    sys.stderr.write('wrote %s\n  OPLS-AA %d types in %d classes, OPLS-AA/M %d '
+                     'types; not written: %s\n' % (a.output, nt, nc, nn,
+                                                   ' '.join(dropped)))
     O.report(ff)
 
 

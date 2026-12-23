@@ -1,5 +1,5 @@
-// OpenMD force field file: Amber
-// Generated 2026-12-15 by amberdat2frc.py from the parm19.dat in AmberTools26
+// OpenMD force field file: Amber19
+// Generated 2026-12-23 by gaff2dat2frc.py from the parm19.dat in AmberTools26
 // downloaded from https://ambermd.org
 //
 // Source: PARM99 + frcmod.ff99SB + frcmod.parmbsc0 + OL3 for RNA + ff19SB
@@ -22,8 +22,8 @@
 //    expected to share it) but also appears on explicit four-type entries
 //    in gaff2.dat 2.2.30.  The Kchi values in TorsionTypes below are
 //    ALREADY PK/IDIVF; lines where this matters are annotated "IDIVF=n".
-//    (Note that an earlier version of OpenMD's Amber force fields wrote PK and
-//    ignored IDIVF, making these torsions IDIVF times too strong.)
+//    (Note that an earlier version of OpenMD's Amber force files wrote
+//    PK and ignored IDIVF, making these torsions IDIVF times too strong.)
 // 5) Multi-line AMBER torsions (negative PN continuation) are combined
 //    into one Charmm line.
 // 6) INVERSIONS: AMBER lists the central atom third; OpenMD lists it first.
@@ -43,6 +43,7 @@
 // 11) Amber types (C H N O P S F Cl Br I Zn) clash with the element 
 //     base name. The generator appends _ to such types (C_, H_, ...) 
 //     in every section, and prints a warning listing the renames.
+//
 
 begin Options
 	Name                        Amber19
@@ -995,6 +996,8 @@ OS	CT	N*	CS	Charmm	1.02514	1	149.858	1.74876	2	16.765	0.5815	3	179.347	0.35148	4
 OS	P_	OS	CI	Charmm	0.185181	1	31.795	1.256531	2	351.96	0.354858	3	357.247	# alfa
 OS	P_	OS	CT	Charmm	0.25	3	0.0	1.2	2	0.0	# JCC,7,(1986),230 gg&gt ene.631g*/mp2
 O_	C_	OS	CT	Charmm	2.7	2	180.0	1.4	1	180.0	# Junmei et al, 1999
+XC	CT	CT	CT	Charmm	0.18	3	0.0	0.25	2	180.0	0.2	1	180.0	# Junmei et al, 1999 (was CT-CT-CT-CT)
+XC	CT	C_	N_	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
 X	C4	C4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; intrpol.bsd.on C6H6
 X	C4	CT	X	Charmm	0.0	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
 X	C4	N*	X	Charmm	1.85	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=7.4; JCC,7,(1986),230
@@ -1085,16 +1088,11 @@ X	OH	P_	X	Charmm	0.25	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.75; JCC,7,(1986),
 X	OS	P_	X	Charmm	0.25	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.75; JCC,7,(1986),230
 X	XC	N3	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(1986),230 (was X -CT-N3-X )
 X	XC	N_	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 (was X -CT-N -X )
-XC	CT	CT	CT	Charmm	0.18	3	0.0	0.25	2	180.0	0.2	1	180.0	# Junmei et al, 1999 (was CT-CT-CT-CT)
-XC	CT	C_	N_	Charmm	0.0	4	0.0	0.4	3	0.0	0.2	2	0.0	0.2	1	0.0	# four amplitudes and phases for psi'
 end TorsionTypes
 
 begin InversionTypes
 //Center	Sat1	Sat2	Sat3	AmberImproper v2 (= 2 x PK)
 C4	C_	C4	CT	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
-C4	X	X	H4	AmberImproper	2.2	# PK=1.1; 
-C4	X	X	HA	AmberImproper	2.2	# PK=1.1; 
-C5	X	X	H5	AmberImproper	2.2	# PK=1.1; 
 C*	CB	CT	CW	AmberImproper	2.2	# PK=1.1; 
 CA	Br_	CA	CA	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 CA	C4	N2	NC	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
@@ -1104,10 +1102,6 @@ CA	CB	N2	NC	AmberImproper	2.2	# PK=1.1; dac, 10/94
 CA	CM	N2	NC	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
 CA	CS	N2	NC	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
 CA	N2	NA	NC	AmberImproper	2.2	# PK=1.1; dac, 10/94
-CA	X	N2	N2	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
-CA	X	X	H4	AmberImproper	2.2	# PK=1.1; bsd.on C6H6 nmodes
-CA	X	X	H5	AmberImproper	2.2	# PK=1.1; bsd.on C6H6 nmodes
-CA	X	X	HA	AmberImproper	2.2	# PK=1.1; bsd.on C6H6 nmodes
 CB	C*	CN	CA	AmberImproper	0.0	# PK=0.0; # zero improper for rings
 CB	N*	CB	NC	AmberImproper	0.0	# PK=0.0; # before
 CB	NB	CA	CB	AmberImproper	0.0	# PK=0.0; 
@@ -1115,22 +1109,12 @@ CB	NB	C_	CB	AmberImproper	0.0	# PK=0.0;
 CC	CT	CV	NA	AmberImproper	2.2	# PK=1.1; 
 CC	CT	CW	NA	AmberImproper	2.2	# PK=1.1; 
 CC	CT	CW	NB	AmberImproper	2.2	# PK=1.1; 
-CK	X	X	H5	AmberImproper	2.2	# PK=1.1; 
 CM	CM	CT	HA	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 CM	C_	CM	CT	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
 CM	C_	CS	CT	AmberImproper	2.2	# PK=1.1; 
-CM	X	X	H4	AmberImproper	2.2	# PK=1.1; 
-CM	X	X	HA	AmberImproper	2.2	# PK=1.1; 
 CN	NA	CA	CB	AmberImproper	0.0	# PK=0.0; # that were not defined
-CP	X	X	H5	AmberImproper	2.2	# PK=1.1; 
-CQ	X	X	H5	AmberImproper	2.2	# PK=1.1; 
-CR	X	X	H5	AmberImproper	2.2	# PK=1.1; 
 CS	CS	CT	HA	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 CS	C_	CS	CT	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
-CS	X	X	H4	AmberImproper	2.2	# PK=1.1; 
-CS	X	X	HA	AmberImproper	2.2	# PK=1.1; 
-CV	X	X	H4	AmberImproper	2.2	# PK=1.1; 
-CW	X	X	H4	AmberImproper	2.2	# PK=1.1; 
 C_	CA	CA	OH	AmberImproper	2.2	# PK=1.1; (not used in tyr!)
 C_	CA	CA	OS	AmberImproper	2.2	# PK=1.1; phosphotyrosine
 C_	CM	H4	O_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
@@ -1138,9 +1122,6 @@ C_	CS	H4	O_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 C_	CT	O_	OH	AmberImproper	21.0	# PK=10.5; 
 C_	H5	O_	OH	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 C_	H5	O_	OS	AmberImproper	2.2	# PK=1.1; 
-C_	X	O2	O2	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
-C_	X	X	O_	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
-N2	X	X	H_	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
 N*	CB	C5	CT	AmberImproper	2.0	# PK=1.0; 
 N*	CB	CK	CT	AmberImproper	2.0	# PK=1.0; 
 N*	CB	CP	CT	AmberImproper	2.0	# PK=1.0; 
@@ -1148,13 +1129,33 @@ N*	C_	C4	CT	AmberImproper	2.0	# PK=1.0; dac guess, 9/94
 N*	C_	CM	CT	AmberImproper	2.0	# PK=1.0; dac guess, 9/94
 N*	C_	CS	CT	AmberImproper	2.0	# PK=1.0; dac guess, 9/94
 NA	CR	CC	P_	AmberImproper	2.2	# PK=1.1; phosphohistine
-NA	X	X	H_	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
 N_	C_	CT	H_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 N_	C_	CT	O_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 N_	C_	CX	H_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999 (was C -CT-N -H )
 N_	C_	XC	H_	AmberImproper	2.2	# PK=1.1; Junmei et al.1999 (was C -CT-N -H )
+CA	X	N2	N2	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
+C_	X	O2	O2	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
 N_	X	CT	CT	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
 N_	X	CT	CX	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230 (was X -CT-N -CT)
 N_	X	CT	XC	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230 (was X -CT-N -CT)
+C4	X	X	H4	AmberImproper	2.2	# PK=1.1; 
+C4	X	X	HA	AmberImproper	2.2	# PK=1.1; 
+C5	X	X	H5	AmberImproper	2.2	# PK=1.1; 
+CA	X	X	H4	AmberImproper	2.2	# PK=1.1; bsd.on C6H6 nmodes
+CA	X	X	H5	AmberImproper	2.2	# PK=1.1; bsd.on C6H6 nmodes
+CA	X	X	HA	AmberImproper	2.2	# PK=1.1; bsd.on C6H6 nmodes
+CK	X	X	H5	AmberImproper	2.2	# PK=1.1; 
+CM	X	X	H4	AmberImproper	2.2	# PK=1.1; 
+CM	X	X	HA	AmberImproper	2.2	# PK=1.1; 
+CP	X	X	H5	AmberImproper	2.2	# PK=1.1; 
+CQ	X	X	H5	AmberImproper	2.2	# PK=1.1; 
+CR	X	X	H5	AmberImproper	2.2	# PK=1.1; 
+CS	X	X	H4	AmberImproper	2.2	# PK=1.1; 
+CS	X	X	HA	AmberImproper	2.2	# PK=1.1; 
+CV	X	X	H4	AmberImproper	2.2	# PK=1.1; 
+CW	X	X	H4	AmberImproper	2.2	# PK=1.1; 
+C_	X	X	O_	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
+N2	X	X	H_	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
+NA	X	X	H_	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
 N_	X	X	H_	AmberImproper	2.0	# PK=1.0; JCC,7,(1986),230
 end InversionTypes

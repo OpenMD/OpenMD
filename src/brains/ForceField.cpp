@@ -87,6 +87,31 @@
 
 namespace OpenMD {
 
+  namespace {
+
+    /**
+     * One way of naming an atom while searching for a bonded type: the
+     * atom type itself (depth 0), one of its base types (depth 1, 2,
+     * ...), or the wild card.
+     */
+    struct TypeCandidate {
+      std::string name;
+      int depth;
+      int wild;
+    };
+
+    std::vector<TypeCandidate> typeCandidates(AtomType* atype,
+                                              const std::string& wildCard) {
+      std::vector<TypeCandidate> candidates;
+      int depth = 0;
+      for (AtomType* at : atype->allYourBase()) {
+        candidates.push_back({at->getName(), depth++, 0});
+      }
+      candidates.push_back({wildCard, depth, 1});
+      return candidates;
+    }
+  }  // namespace
+
   ForceField::ForceField(std::string ffName) : wildCardAtomTypeName_("X") {
     char* tempPath;
     tempPath = getenv("FORCE_PARAM_PATH");
@@ -268,365 +293,162 @@ namespace OpenMD {
     }
   }
 
+  /**
+   * Finds the best bend type for three atom types.  An exact match is
+   * always used if there is one.  Otherwise, every combination of the
+   * atom types, their base types, and the wild card is considered, and
+   * the best match is chosen by (in order of importance):
+   *
+   *   1. no wild card on the central atom,
+   *   2. the most specific type for the central atom,
+   *   3. the fewest wild cards on the end atoms,
+   *   4. the most specific types for the end atoms,
+   *   5. the order of the entries in the force field file.
+   */
   BendType* ForceField::getBendType(const std::string& at1,
                                     const std::string& at2,
                                     const std::string& at3) {
-    std::vector<std::string> keys;
-    keys.push_back(at1);
-    keys.push_back(at2);
-    keys.push_back(at3);
+    std::vector<std::string> keys {at1, at2, at3};
 
     // try exact match first
     BendType* bendType = bendTypeCont_.find(keys);
-    if (bendType) {
-      return bendType;
-    } else {
-      AtomType* atype1;
-      AtomType* atype2;
-      AtomType* atype3;
-      std::vector<std::string> at1key;
-      at1key.push_back(at1);
-      atype1 = atomTypeCont_.find(at1key);
+    if (bendType) { return bendType; }
 
-      std::vector<std::string> at2key;
-      at2key.push_back(at2);
-      atype2 = atomTypeCont_.find(at2key);
+    const auto c1 = typeCandidates(getAtomType(at1), wildCardAtomTypeName_);
+    const auto c2 = typeCandidates(getAtomType(at2), wildCardAtomTypeName_);
+    const auto c3 = typeCandidates(getAtomType(at3), wildCardAtomTypeName_);
 
-      std::vector<std::string> at3key;
-      at3key.push_back(at3);
-      atype3 = atomTypeCont_.find(at3key);
+    using Score = std::tuple<int, int, int, int, int>;
+    Score bestScore;
+    BendType* bestType = NULL;
 
-      // query atom types for their chains of responsibility
-      std::vector<AtomType*> at1Chain = atype1->allYourBase();
-      std::vector<AtomType*> at2Chain = atype2->allYourBase();
-      std::vector<AtomType*> at3Chain = atype3->allYourBase();
+    for (const auto& j : c2) {
+      for (const auto& i : c1) {
+        for (const auto& k : c3) {
+          auto found = bendTypeCont_.findEntry({i.name, j.name, k.name});
+          if (found.second == NULL) continue;
 
-      std::vector<AtomType*>::iterator i;
-      std::vector<AtomType*>::iterator j;
-      std::vector<AtomType*>::iterator k;
-
-      int ii = 0;
-      int jj = 0;
-      int kk = 0;
-      int IKscore;
-
-      std::vector<std::tuple<int, int, std::vector<std::string>>> foundBends;
-
-      for (j = at2Chain.begin(); j != at2Chain.end(); ++j) {
-        ii = 0;
-        for (i = at1Chain.begin(); i != at1Chain.end(); ++i) {
-          kk = 0;
-          for (k = at3Chain.begin(); k != at3Chain.end(); ++k) {
-            IKscore = ii + kk;
-
-            std::vector<std::string> myKeys;
-            myKeys.push_back((*i)->getName());
-            myKeys.push_back((*j)->getName());
-            myKeys.push_back((*k)->getName());
-
-            BendType* bendType = bendTypeCont_.find(myKeys);
-            if (bendType) {
-              foundBends.push_back(std::make_tuple(jj, IKscore, myKeys));
-            }
-            kk++;
+          Score score(j.wild, j.depth, i.wild + k.wild, i.depth + k.depth,
+                      found.first);
+          if (bestType == NULL || score < bestScore) {
+            bestScore = score;
+            bestType  = found.second;
           }
-          ii++;
         }
-        jj++;
-      }
-
-      if (!foundBends.empty()) {
-        std::sort(foundBends.begin(), foundBends.end());
-        std::vector<std::string> theKeys = std::get<2>(foundBends[0]);
-
-        BendType* bestType = bendTypeCont_.find(theKeys);
-        return bestType;
-      } else {
-        // if no exact match found, try wild card match
-        return bendTypeCont_.find(keys, wildCardAtomTypeName_);
       }
     }
+    return bestType;
   }
 
+  /**
+   * Finds the best torsion type for four atom types.  An exact match is
+   * always used if there is one.  Otherwise, every combination of the
+   * atom types, their base types, and the wild card is considered, and
+   * the best match is chosen by (in order of importance):
+   *
+   *   1. the fewest wild cards on the central two atoms,
+   *   2. the most specific types for the central two atoms,
+   *   3. the fewest wild cards on the end atoms,
+   *   4. the most specific types for the end atoms,
+   *   5. the order of the entries in the force field file.
+   *
+   * Note that a wild card entry (X-b-c-X) for the actual central atom
+   * types is preferred to a fully explicit entry for their base types.
+   */
   TorsionType* ForceField::getTorsionType(const std::string& at1,
                                           const std::string& at2,
                                           const std::string& at3,
                                           const std::string& at4) {
-    std::vector<std::string> keys;
-    keys.push_back(at1);
-    keys.push_back(at2);
-    keys.push_back(at3);
-    keys.push_back(at4);
+    std::vector<std::string> keys {at1, at2, at3, at4};
 
     // try exact match first
     TorsionType* torsionType = torsionTypeCont_.find(keys);
-    if (torsionType) {
-      return torsionType;
-    } else {
-      AtomType* atype1;
-      AtomType* atype2;
-      AtomType* atype3;
-      AtomType* atype4;
-      std::vector<std::string> at1key;
-      at1key.push_back(at1);
-      atype1 = atomTypeCont_.find(at1key);
+    if (torsionType) { return torsionType; }
 
-      std::vector<std::string> at2key;
-      at2key.push_back(at2);
-      atype2 = atomTypeCont_.find(at2key);
+    const auto c1 = typeCandidates(getAtomType(at1), wildCardAtomTypeName_);
+    const auto c2 = typeCandidates(getAtomType(at2), wildCardAtomTypeName_);
+    const auto c3 = typeCandidates(getAtomType(at3), wildCardAtomTypeName_);
+    const auto c4 = typeCandidates(getAtomType(at4), wildCardAtomTypeName_);
 
-      std::vector<std::string> at3key;
-      at3key.push_back(at3);
-      atype3 = atomTypeCont_.find(at3key);
+    using Score = std::tuple<int, int, int, int, int>;
+    Score bestScore;
+    TorsionType* bestType = NULL;
 
-      std::vector<std::string> at4key;
-      at4key.push_back(at4);
-      atype4 = atomTypeCont_.find(at4key);
+    for (const auto& j : c2) {
+      for (const auto& k : c3) {
+        for (const auto& i : c1) {
+          for (const auto& l : c4) {
+            auto found = torsionTypeCont_.findEntry(
+                {i.name, j.name, k.name, l.name});
+            if (found.second == NULL) continue;
 
-      // query atom types for their chains of responsibility
-      std::vector<AtomType*> at1Chain = atype1->allYourBase();
-      std::vector<AtomType*> at2Chain = atype2->allYourBase();
-      std::vector<AtomType*> at3Chain = atype3->allYourBase();
-      std::vector<AtomType*> at4Chain = atype4->allYourBase();
-
-      std::vector<AtomType*>::iterator i;
-      std::vector<AtomType*>::iterator j;
-      std::vector<AtomType*>::iterator k;
-      std::vector<AtomType*>::iterator l;
-
-      int ii = 0;
-      int jj = 0;
-      int kk = 0;
-      int ll = 0;
-      int ILscore;
-      int JKscore;
-
-      std::vector<std::tuple<int, int, std::vector<std::string>>> foundTorsions;
-
-      for (j = at2Chain.begin(); j != at2Chain.end(); ++j) {
-        kk = 0;
-        for (k = at3Chain.begin(); k != at3Chain.end(); ++k) {
-          ii = 0;
-          for (i = at1Chain.begin(); i != at1Chain.end(); ++i) {
-            ll = 0;
-            for (l = at4Chain.begin(); l != at4Chain.end(); ++l) {
-              ILscore = ii + ll;
-              JKscore = jj + kk;
-
-              std::vector<std::string> myKeys;
-              myKeys.push_back((*i)->getName());
-              myKeys.push_back((*j)->getName());
-              myKeys.push_back((*k)->getName());
-              myKeys.push_back((*l)->getName());
-
-              TorsionType* torsionType = torsionTypeCont_.find(myKeys);
-              if (torsionType) {
-                foundTorsions.push_back(
-                    std::make_tuple(JKscore, ILscore, myKeys));
-              }
-              ll++;
+            Score score(j.wild + k.wild, j.depth + k.depth, i.wild + l.wild,
+                        i.depth + l.depth, found.first);
+            if (bestType == NULL || score < bestScore) {
+              bestScore = score;
+              bestType  = found.second;
             }
-            ii++;
           }
-          kk++;
-        }
-        jj++;
-      }
-
-      if (!foundTorsions.empty()) {
-        std::sort(foundTorsions.begin(), foundTorsions.end());
-        std::vector<std::string> theKeys = std::get<2>(foundTorsions[0]);
-
-        TorsionType* bestType = torsionTypeCont_.find(theKeys);
-        return bestType;
-      } else {
-        // if no exact match found, try wild card match
-
-        for (j = at2Chain.begin(); j != at2Chain.end(); ++j) {
-          kk = 0;
-          for (k = at3Chain.begin(); k != at3Chain.end(); ++k) {
-            ii = 0;
-            for (i = at1Chain.begin(); i != at1Chain.end(); ++i) {
-              ll = 0;
-              for (l = at4Chain.begin(); l != at4Chain.end(); ++l) {
-                ILscore = ii + ll;
-                JKscore = jj + kk;
-
-                std::vector<std::string> myKeys;
-                myKeys.push_back((*i)->getName());
-                myKeys.push_back((*j)->getName());
-                myKeys.push_back((*k)->getName());
-                myKeys.push_back((*l)->getName());
-
-                TorsionType* torsionType =
-                    torsionTypeCont_.find(myKeys, wildCardAtomTypeName_);
-                if (torsionType) {
-                  foundTorsions.push_back(
-                      std::make_tuple(JKscore, ILscore, myKeys));
-                }
-                ll++;
-              }
-              ii++;
-            }
-            kk++;
-          }
-          jj++;
-        }
-
-        if (!foundTorsions.empty()) {
-          std::sort(foundTorsions.begin(), foundTorsions.end());
-          std::vector<std::string> theKeys = std::get<2>(foundTorsions[0]);
-          TorsionType* bestType =
-              torsionTypeCont_.find(theKeys, wildCardAtomTypeName_);
-
-          return bestType;
-        } else {
-          return NULL;
         }
       }
     }
+    return bestType;
   }
 
+  /**
+   * Finds the best inversion type for a central atom (at1) and three
+   * satellites, which may match in any order.  An exact match is always
+   * used if there is one.  Otherwise, every combination of the atom
+   * types and their base types, with wild cards allowed only on the
+   * satellites, is considered, and the best match is chosen by (in
+   * order of importance):
+   *
+   *   1. the most specific type for the central atom,
+   *   2. the fewest wild cards on the satellites,
+   *   3. the most specific types for the satellites,
+   *   4. the order of the entries in the force field file.
+   */
   InversionType* ForceField::getInversionType(const std::string& at1,
                                               const std::string& at2,
                                               const std::string& at3,
                                               const std::string& at4) {
-    std::vector<std::string> keys;
-    keys.push_back(at1);
-    keys.push_back(at2);
-    keys.push_back(at3);
-    keys.push_back(at4);
+    std::vector<std::string> keys {at1, at2, at3, at4};
 
     // try exact match first
     InversionType* inversionType =
         inversionTypeCont_.permutedFindSkippingFirstElement(keys);
-    if (inversionType) {
-      return inversionType;
-    } else {
-      AtomType* atype1;
-      AtomType* atype2;
-      AtomType* atype3;
-      AtomType* atype4;
-      std::vector<std::string> at1key;
-      at1key.push_back(at1);
-      atype1 = atomTypeCont_.find(at1key);
+    if (inversionType) { return inversionType; }
 
-      std::vector<std::string> at2key;
-      at2key.push_back(at2);
-      atype2 = atomTypeCont_.find(at2key);
+    const auto c1 = typeCandidates(getAtomType(at1), wildCardAtomTypeName_);
+    const auto c2 = typeCandidates(getAtomType(at2), wildCardAtomTypeName_);
+    const auto c3 = typeCandidates(getAtomType(at3), wildCardAtomTypeName_);
+    const auto c4 = typeCandidates(getAtomType(at4), wildCardAtomTypeName_);
 
-      std::vector<std::string> at3key;
-      at3key.push_back(at3);
-      atype3 = atomTypeCont_.find(at3key);
+    using Score = std::tuple<int, int, int, int>;
+    Score bestScore;
+    InversionType* bestType = NULL;
 
-      std::vector<std::string> at4key;
-      at4key.push_back(at4);
-      atype4 = atomTypeCont_.find(at4key);
+    for (const auto& i : c1) {
+      if (i.wild) continue;  // the central atom must be named
+      for (const auto& j : c2) {
+        for (const auto& k : c3) {
+          for (const auto& l : c4) {
+            auto found =
+                inversionTypeCont_.permutedFindEntrySkippingFirstElement(
+                    {i.name, j.name, k.name, l.name});
+            if (found.second == NULL) continue;
 
-      // query atom types for their chains of responsibility
-      std::vector<AtomType*> at1Chain = atype1->allYourBase();
-      std::vector<AtomType*> at2Chain = atype2->allYourBase();
-      std::vector<AtomType*> at3Chain = atype3->allYourBase();
-      std::vector<AtomType*> at4Chain = atype4->allYourBase();
-
-      std::vector<AtomType*>::iterator i;
-      std::vector<AtomType*>::iterator j;
-      std::vector<AtomType*>::iterator k;
-      std::vector<AtomType*>::iterator l;
-
-      int ii = 0;
-      int jj = 0;
-      int kk = 0;
-      int ll = 0;
-      int Iscore;
-      int JKLscore;
-
-      std::vector<std::tuple<int, int, std::vector<std::string>>>
-          foundInversions;
-
-      for (j = at2Chain.begin(); j != at2Chain.end(); ++j) {
-        kk = 0;
-        for (k = at3Chain.begin(); k != at3Chain.end(); ++k) {
-          ii = 0;
-          for (i = at1Chain.begin(); i != at1Chain.end(); ++i) {
-            ll = 0;
-            for (l = at4Chain.begin(); l != at4Chain.end(); ++l) {
-              Iscore   = ii;
-              JKLscore = jj + kk + ll;
-
-              std::vector<std::string> myKeys;
-              myKeys.push_back((*i)->getName());
-              myKeys.push_back((*j)->getName());
-              myKeys.push_back((*k)->getName());
-              myKeys.push_back((*l)->getName());
-
-              InversionType* inversionType =
-                  inversionTypeCont_.permutedFindSkippingFirstElement(myKeys);
-              if (inversionType) {
-                foundInversions.push_back(
-                    std::make_tuple(Iscore, JKLscore, myKeys));
-              }
-              ll++;
+            Score score(i.depth, j.wild + k.wild + l.wild,
+                        j.depth + k.depth + l.depth, found.first);
+            if (bestType == NULL || score < bestScore) {
+              bestScore = score;
+              bestType  = found.second;
             }
-            ii++;
           }
-          kk++;
-        }
-        jj++;
-      }
-
-      if (!foundInversions.empty()) {
-        std::sort(foundInversions.begin(), foundInversions.end());
-        std::vector<std::string> theKeys = std::get<2>(foundInversions[0]);
-
-        InversionType* bestType =
-            inversionTypeCont_.permutedFindSkippingFirstElement(theKeys);
-
-        return bestType;
-      } else {
-        // if no exact match found, try wild card match
-        for (j = at2Chain.begin(); j != at2Chain.end(); ++j) {
-          kk = 0;
-          for (k = at3Chain.begin(); k != at3Chain.end(); ++k) {
-            ii = 0;
-            for (i = at1Chain.begin(); i != at1Chain.end(); ++i) {
-              ll = 0;
-              for (l = at4Chain.begin(); l != at4Chain.end(); ++l) {
-                Iscore   = ii;
-                JKLscore = jj + kk + ll;
-
-                std::vector<std::string> myKeys;
-                myKeys.push_back((*i)->getName());
-                myKeys.push_back((*j)->getName());
-                myKeys.push_back((*k)->getName());
-                myKeys.push_back((*l)->getName());
-                InversionType* inversionType =
-                    inversionTypeCont_.permutedFindSkippingFirstElement(
-                        myKeys, wildCardAtomTypeName_);
-                if (inversionType) {
-                  foundInversions.push_back(
-                      std::make_tuple(Iscore, JKLscore, myKeys));
-                }
-                ll++;
-              }
-              ii++;
-            }
-            kk++;
-          }
-          jj++;
-        }
-        if (!foundInversions.empty()) {
-          std::sort(foundInversions.begin(), foundInversions.end());
-          std::vector<std::string> theKeys = std::get<2>(foundInversions[0]);
-          InversionType* bestType =
-              inversionTypeCont_.permutedFindSkippingFirstElement(
-                  theKeys, wildCardAtomTypeName_);
-          return bestType;
-        } else {
-          return NULL;
         }
       }
     }
+    return bestType;
   }
 
   NonBondedInteractionType* ForceField::getNonBondedInteractionType(

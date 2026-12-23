@@ -125,6 +125,45 @@ namespace OpenMD {
       }
     }
 
+    /**
+     * Exact match (in either direction) that also reports the position
+     * of the entry in the force field file, so that callers can break
+     * ties between equally good matches in file order.  Returns
+     * (-1, NULL) if there is no match.
+     */
+    ValueType findEntry(const KeyType& keys) {
+      assert(keys.size() == SIZE);
+      MapTypeIterator i = data_.find(keys);
+      if (i != data_.end()) { return i->second; }
+
+      KeyType reversedKeys(keys.rbegin(), keys.rend());
+      i = data_.find(reversedKeys);
+      if (i != data_.end()) { return i->second; }
+      return ValueType(-1, NULL);
+    }
+
+    /**
+     * As findEntry, but the first key is fixed and the remaining keys
+     * may match in any order.
+     */
+    ValueType permutedFindEntrySkippingFirstElement(const KeyType& keys) {
+      assert(keys.size() == SIZE);
+      KeyType permutedKeys = keys;
+      KeyTypeIterator start = permutedKeys.begin();
+      ++start;
+      std::sort(start, permutedKeys.end());
+
+      ValueType best(-1, NULL);
+      do {
+        MapTypeIterator i = data_.find(permutedKeys);
+        if (i != data_.end() &&
+            (best.second == NULL || i->second.first < best.first)) {
+          best = i->second;
+        }
+      } while (std::next_permutation(start, permutedKeys.end()));
+      return best;
+    }
+
     ElemPtr permutedFindSkippingFirstElement(KeyType& keys) {
       assert(keys.size() == SIZE);
       MapTypeIterator i;

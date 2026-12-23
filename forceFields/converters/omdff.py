@@ -34,7 +34,9 @@ ELEMENT_Z = {
     'H': 1, 'He': 2, 'Li': 3, 'Be': 4, 'B': 5, 'C': 6, 'N': 7, 'O': 8,
     'F': 9, 'Ne': 10, 'Na': 11, 'Mg': 12, 'Al': 13, 'Si': 14, 'P': 15,
     'S': 16, 'Cl': 17, 'Ar': 18, 'K': 19, 'Ca': 20, 'Fe': 26, 'Cu': 29,
-    'Zn': 30, 'Br': 35, 'Rb': 37, 'I': 53, 'Cs': 55,
+    'Zn': 30, 'Br': 35, 'Kr': 36, 'Rb': 37, 'Sr': 38, 'I': 53, 'Xe': 54,
+    'Cs': 55, 'Ba': 56, 'La': 57, 'Nd': 60, 'Eu': 63, 'Gd': 64, 'Yb': 70,
+    'Ac': 89, 'Th': 90, 'U': 92, 'Am': 95,
 }
 Z_ELEMENT = {z: s for s, z in ELEMENT_Z.items()}
 ELEMENT_MASS = {  # only used to guess an element when none is given
@@ -177,6 +179,7 @@ class ForceField:
         self.charges = {}     # type name -> (charge, note)
         self.options = OrderedDict()
         self.header = []
+        self.type_masses = False  # write a mass for types unlike their element
         self.warnings = []
 
     def warn(self, msg):
@@ -323,13 +326,17 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
 
     # ---- base atom types (one per element, ordered by Z)
     elements = {}
+    base_mass = {}
     for at in ff.atomtypes.values():
+        if at.group == 'class':
+            continue
         elements.setdefault(at.element, Counter())[round(at.mass, 5)] += 1
     w('begin BaseAtomTypes')
     w('//name\tmass (amu)')
     for el in sorted(elements, key=lambda e: ELEMENT_Z.get(e, 99)):
         mass = elements[el].most_common(1)[0][0]
-        if len(elements[el]) > 1:
+        base_mass[el] = mass
+        if len(elements[el]) > 1 and not ff.type_masses:
             ff.warn(f'element {el}: multiple masses {dict(elements[el])}; '
                     f'using {mass}')
         w('%s\t%s' % (el, fmt(mass, 5)))
@@ -353,12 +360,17 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
         return hit
 
     w('begin AtomTypes')
-    w('//name\tbaseatomtype')
+    w('//name\tbaseatomtype' + ('\t[mass, if not that of the element]'
+                                if ff.type_masses else ''))
     hit = water_banner(names)
     for n in names:
         hit(n)
         at = ff.atomtypes[n]
-        w('%s\t%s%s' % (n, at.base or at.element,
+        mass = ''
+        if (ff.type_masses and at.group is None
+                and abs(at.mass - base_mass[at.element]) > 1e-5):
+            mass = '\t%s' % fmt(at.mass, 5)
+        w('%s\t%s%s%s' % (n, at.base or at.element, mass,
                         ('\t\t# ' + at.desc) if at.desc else ''))
     w('end AtomTypes')
     w('')
@@ -367,7 +379,7 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
     w('//name\tcharge' + ('   ' + charge_note if charge_note else ''))
     hit = water_banner(names)
     for n in names:
-        if ff.atomtypes[n].group == 'water' and n not in ff.charges:
+        if ff.atomtypes[n].group is not None and n not in ff.charges:
             continue            # neutral water site: no line (as in Water.frc)
         hit(n)
         q, note = ff.charges.get(n, (0.0, ''))
@@ -386,8 +398,10 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
             continue
         if at.group == 'water':
             hit(n)
-        if (drop_zero_lj and is_zero_lj(at.epsilon, at.sigma)
-                and at.epsilon14 is None):
+        # OpenMD stops on an LJ type with sigma = 0 (OPLS H on O, N, S), so
+        # those are always left out; --drop-zero-lj also drops tiny sigmas
+        if (is_zero_lj(at.epsilon, at.sigma) and at.epsilon14 is None
+                and (drop_zero_lj or at.sigma < 1e-6)):
             dropped.append(n)
             continue
         extra = ''
@@ -437,7 +451,8 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
     w('begin TorsionTypes')
     w('//Atom1\tAtom2\tAtom3\tAtom4\tOpls v1 v2 v3 (kcal/mol) | '
       'Charmm Kchi n delta [...]')
-    for k in sorted(ff.torsions, key=lambda k: [natural_key(t) for t in k]):
+    for k in sorted(ff.torsions, key=lambda k: (
+            k.count(WILDCARD), [natural_key(t) for t in k])):
         terms = ff.torsions[k]
         opls = terms_to_opls(terms)
         if opls is not None:
@@ -453,7 +468,8 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
     w('//Center\tSat1\tSat2\tSat3\tImproperCosine Kchi n delta')
     w('//  or  Harmonic d0 phi0   (V = 1/2 d0 (phi - phi0)^2; d0 in '
       'kcal/mol/deg^2, phi0 in deg)')
-    for k in sorted(ff.inversions, key=lambda k: [natural_key(t) for t in k]):
+    for k in sorted(ff.inversions, key=lambda k: (
+            k.count(WILDCARD), [natural_key(t) for t in k])):
         terms, note = ff.inversions[k]
         if isinstance(terms, HarmonicInversion):
             w('\t'.join(k) + '\tHarmonic\t%.6g\t%s' % (
@@ -607,7 +623,8 @@ def add_water(ff, path=None):
     the force field already defines (e.g. Amber OW/HW) are kept as they are."""
     emass = {}
     for at in ff.atomtypes.values():
-        emass.setdefault(at.element, at.mass)
+        if at.mass is not None:         # OPLS classes have none
+            emass.setdefault(at.element, at.mass)
     n_new = 0
     for wt in load_water(path):
         if wt.name in ff.atomtypes:

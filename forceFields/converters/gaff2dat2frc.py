@@ -83,7 +83,28 @@ def rename_collisions(d):
                          + ', '.join('%s->%s' % kv for kv in sorted(ren.items())))
 
 
-def parse_dat(path):
+def drop_extra_points(d):
+    """Remove Amber's 'EP' lone-pair virtual site and every term using it.
+    It is a massless site placed by frame definitions; OpenMD cannot move a
+    massless atom with bond/angle springs, and the name would clash with
+    the EP base type used by the water models."""
+    eps = {t for t in d['atoms'] if t == 'EP'}
+    if not eps:
+        return
+    n = {}
+    for key in ('bonds', 'angles', 'tors', 'imps'):
+        bad = [k for k in d[key] if any(x in eps for x in k)]
+        for k in bad:
+            del d[key][k]
+        n[key] = len(bad)
+    for t in eps:
+        del d['atoms'][t]
+        d['lj'].pop(t, None)
+    d['equiv'] = [[x for x in g if x not in eps] for g in d['equiv']]
+    d['ep_dropped'] = n
+
+
+def parse_dat(path, keep_ep=False):
     L = open(path).read().splitlines()
     d = dict(title=L[0].strip(), atoms=OrderedDict(), bonds=OrderedDict(),
              angles=OrderedDict(), tors=OrderedDict(), imps=OrderedDict(),
@@ -158,6 +179,8 @@ def parse_dat(path):
             continue
         for t in grp[1:]:
             d['lj'].setdefault(t, d['lj'][rep])
+    if not keep_ep:
+        drop_extra_points(d)
     rename_collisions(d)
     known = set(d['atoms']) | {'X'}
     for key in ('bonds', 'angles', 'tors', 'imps'):
@@ -212,6 +235,14 @@ def build_text(d, name, imp_scale, scee, scnb, src, drop_zero_lj=False,
         '   gives OpenMD\'s 1/2 k x^2 the same energy.',
         '9) 1-4 scaling: vdW 1/SCNB = %s, electrostatic 1/SCEE = %s.' % (
             O.fmt(1.0 / scnb, 6), O.fmt(1.0 / scee, 6)),
+        *(('10) The AMBER extra point EP (lone-pair virtual site on sp2 N/O/S) is',
+           '   NOT included: it is massless and positioned by frame definitions,',
+           '   which OpenMD cannot reproduce with bond/angle terms, and its name',
+           '   would clash with the EP base type of the water models.  Dropped',
+           '   with it: %(bonds)d bond, %(angles)d angle and %(tors)d torsion/'
+           '%(imps)d improper terms.' % d["ep_dropped"],
+           '   (--keep-ep keeps them.)',)
+          if d.get('ep_dropped') else ()),
         ''):
         out('// ' + line if line else '//')
     out('')
@@ -328,7 +359,9 @@ def build_text(d, name, imp_scale, scee, scnb, src, drop_zero_lj=False,
     out('begin TorsionTypes')
     out('//Atom1\tAtom2\tAtom3\tAtom4\tCharmm\tKchi=PK/IDIVF\tn\tdelta  [...]')
     nid = 0
-    for ty in sorted(d['tors'], key=skey):
+    # fewest wildcards first, so that file order never prefers a more
+    # general entry to a more specific one
+    for ty in sorted(d['tors'], key=lambda t: (t.count('X'), skey(t))):
         terms = d['tors'][ty]
         body = '\t'.join('%s\t%d\t%s' % (O.fmt(t['pk'] / t['idivf'], 6),
                                         t['pn'], O.fmt(t['phase'], 3))
@@ -349,7 +382,8 @@ def build_text(d, name, imp_scale, scee, scnb, src, drop_zero_lj=False,
     out('')
     out('begin InversionTypes')
     out('//Center\tSat1\tSat2\tSat3\tAmberImproper v2 (= %g x PK)' % imp_scale)
-    for ty in sorted(d['imps'], key=lambda t: skey((t[2], t[0], t[1], t[3]))):
+    for ty in sorted(d['imps'], key=lambda t: (
+            t.count('X'), skey((t[2], t[0], t[1], t[3])))):
         rec = d['imps'][ty]
         if rec['pn'] != 2 or abs((rec['phase'] % 360) - 180) > 1e-6:
             d['warnings'].append('improper %s is not PN=2/phase=180' % (ty,))
@@ -371,10 +405,12 @@ def main():
                     help='AmberImproper v2 = scale * PK (default 2; see docstring)')
     O.add_drop_arg(ap)
     O.add_water_args(ap)
+    ap.add_argument('--keep-ep', action='store_true',
+                    help="keep Amber's massless EP lone-pair type and its terms")
     ap.add_argument('--scee', type=float, default=1.2)
     ap.add_argument('--scnb', type=float, default=2.0)
     a = ap.parse_args()
-    d = parse_dat(a.dat)
+    d = parse_dat(a.dat, a.keep_ep)
     txt = build_text(d, a.name, a.improper_scale, a.scee, a.scnb,
                      a.dat.split('/')[-1], a.drop_zero_lj,
                      water=[] if a.no_water else O.load_water(a.water_frc))

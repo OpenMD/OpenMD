@@ -1,12 +1,11 @@
-// OpenMD force field file for GAFF2
-// Generated 2026-12-15 by gaff2dat2frc.py from the gaff2.dat in AmberTools26
-// downloaded from https://ambermd.org
-
+// OpenMD force field file: Gaff2
+// Generated 2026-12-22 by gaff2dat2frc.py from cfa93124-gaff2.dat
 // Source: AMBER General Force Field for organic molecules (Version 2.2.30, Oct 2025)
 //
 // Conversion notes
 // 1) LJ: R* and epsilon in the dat file -> sigma = 2 R* 2^(-1/6) and epsilon.
-//    Types listed on equivalence lines share the first type's LJ.
+//    Types listed on equivalence lines share the first type's LJ; R* = 0 is
+//    written as sigma ~ 0.0002 (zero-epsilon hydrogens, as in the older Amber.frc).
 // 2) AtomTypes carry default charge 0; charges come from molecule files.
 // 3) Every AtomType has its element as base type (no fallback to a
 //    related GAFF type), so OpenMD's exact-then-wildcard torsion lookup
@@ -22,8 +21,8 @@
 //    expected to share it) but also appears on explicit four-type entries
 //    in gaff2.dat 2.2.30.  The Kchi values in TorsionTypes below are
 //    ALREADY PK/IDIVF; lines where this matters are annotated "IDIVF=n".
-//    (Note that an earlier version of OpenMD's gaff2.frc wrote PK and
-//    ignored IDIVF, making these torsions IDIVF times too strong.)
+//    (An earlier gaff2.frc wrote PK and ignored IDIVF, making these
+//    torsions IDIVF times too strong.)
 // 5) Multi-line AMBER torsions (negative PN continuation) are combined
 //    into one Charmm line.
 // 6) INVERSIONS: AMBER lists the central atom third; OpenMD lists it first.
@@ -34,7 +33,7 @@
 // 8) Bonds/bends: V = K x^2 in AMBER; Bond/BendForceConstantScaling 2.0
 //    gives OpenMD's 1/2 k x^2 the same energy.
 // 9) 1-4 scaling: vdW 1/SCNB = 0.5, electrostatic 1/SCEE = 0.833333.
-
+//
 
 begin Options
 	Name                        Gaff2
@@ -11521,593 +11520,6 @@ end BendTypes
 
 begin TorsionTypes
 //Atom1	Atom2	Atom3	Atom4	Charmm	Kchi=PK/IDIVF	n	delta  [...]
-X	c	c	X	Charmm	0.3	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.2
-X	c	c1	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c	c2	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
-X	c	c3	X	Charmm	0.0	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC, 7, (1986), 230
-X	c	ca	X	Charmm	1.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.0; optimized by Junmei Wang, Jan-2013
-X	c	cc	X	Charmm	2.875	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=11.5; statistic value
-X	c	cd	X	Charmm	2.875	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=11.5; statistic value
-X	c	ce	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
-X	c	cf	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
-X	c	cg	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0; same as X-c-c1-X
-X	c	ch	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c	cu	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
-X	c	cv	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
-X	c	cx	X	Charmm	0.0	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC, 7, (1986), 230
-X	c	cy	X	Charmm	0.0	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC, 7, (1986), 230
-X	c	n	X	Charmm	2.5	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=10.0; AA,NMA (no c-n3, c-n4, c-nh)
-X	c	n2	X	Charmm	4.15	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.3; double bond, same as X-c2-n2-X
-X	c	na	X	Charmm	1.45	2	180.0	0.35	4	180.0	# IDIVF=4.0/4.0: Kchi = PK/IDIVF, PK=5.8/1.4
-X	c	nc	X	Charmm	4.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.0; same as X-C-NC-X
-X	c	nd	X	Charmm	4.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.0; same as X-C-NC-X
-X	c	ne	X	Charmm	0.2	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.4; single bond
-X	c	nf	X	Charmm	0.2	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.4; single bond
-X	c	no	X	Charmm	0.45	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.8
-X	c	oh	X	Charmm	2.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.6; Junmei et al, 1999
-X	c	os	X	Charmm	2.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.4; Junmei et al, 1999
-X	c	p2	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; double bond, same as X-c2-p2-X
-X	c	p3	X	Charmm	1.55	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.2
-X	c	p4	X	Charmm	1.35	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.4
-X	c	p5	X	Charmm	1.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=6.0; corrected in 2025 from 4 4.000
-X	c	pc	X	Charmm	2.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.0; estimated
-X	c	pd	X	Charmm	2.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.0; estimated
-X	c	pe	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0; single bond
-X	c	pf	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0; single bond
-X	c	px	X	Charmm	1.35	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.4
-X	c	py	X	Charmm	1.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=6.0; corrected in 2025 from 4 4.000
-X	c	s4	X	Charmm	0.2	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=0.8
-X	c	s6	X	Charmm	0.5	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=3.0
-X	c	sh	X	Charmm	2.25	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.5
-X	c	ss	X	Charmm	3.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.2
-X	c	sx	X	Charmm	0.2	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=0.8
-X	c	sy	X	Charmm	0.5	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=3.0
-X	c1	c1	X	Charmm	0.0	2	180.0	# for both triple and single bonds
-X	c1	c2	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	c3	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	ca	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	cc	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	cd	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	ce	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	cf	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	cg	X	Charmm	0.0	2	180.0	# for both triple and single bonds
-X	c1	ch	X	Charmm	0.0	2	180.0	# for both triple and single bonds
-X	c1	cu	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	cv	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	cx	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	cy	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	n	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	n2	X	Charmm	0.0	2	180.0
-X	c1	n3	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	n4	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	na	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	nb	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
-X	c1	nc	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
-X	c1	nd	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
-X	c1	ne	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
-X	c1	nf	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
-X	c1	nh	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	no	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	oh	X	Charmm	0.0	2	180.0
-X	c1	os	X	Charmm	0.0	2	180.0
-X	c1	p2	X	Charmm	0.0	2	180.0
-X	c1	p3	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	p4	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	p5	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	pb	X	Charmm	0.0	2	180.0
-X	c1	pc	X	Charmm	0.0	2	180.0
-X	c1	pd	X	Charmm	0.0	2	180.0
-X	c1	pe	X	Charmm	0.0	2	180.0
-X	c1	pf	X	Charmm	0.0	2	180.0
-X	c1	px	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	py	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	s2	X	Charmm	0.0	2	180.0
-X	c1	s4	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	s6	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	sh	X	Charmm	0.0	2	180.0
-X	c1	ss	X	Charmm	0.0	2	180.0
-X	c1	sx	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	c1	sy	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	c2	c2	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=c2 double bond, intrpol.bsd.on C6H6
-X	c2	c3	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
-X	c2	ca	X	Charmm	0.7	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.8; optimized by Junmei Wang, March 2013
-X	c2	ce	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=c2 double bond, intrpol.bsd.on C6H6
-X	c2	cf	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=c2 double bond, intrpol.bsd.on C6H6
-X	c2	n	X	Charmm	0.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.6
-X	c2	n2	X	Charmm	4.15	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.3; double bond, parm99
-X	c2	n3	X	Charmm	0.3	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.2; intrpol.
-X	c2	n4	X	Charmm	0.0	3	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; intrpol.
-X	c2	na	X	Charmm	0.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.5
-X	c2	nc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistic value from parm94
-X	c2	nd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistic value from parm94
-X	c2	ne	X	Charmm	4.15	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.3; double bond, parm99
-X	c2	nf	X	Charmm	4.15	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.3; double bond, parm99
-X	c2	nh	X	Charmm	0.675	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.7
-X	c2	no	X	Charmm	0.75	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=3.0
-X	c2	oh	X	Charmm	1.05	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.1; parm99
-X	c2	os	X	Charmm	1.05	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.1; parm99
-X	c2	p2	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; double bond
-X	c2	p3	X	Charmm	0.45	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.8
-X	c2	p4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=p4 double bond !!!
-X	c2	p5	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=p5 double bond !!!
-X	c2	pc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
-X	c2	pd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
-X	c2	pe	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; double bond
-X	c2	pf	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; double bond
-X	c2	px	X	Charmm	0.325	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.3
-X	c2	py	X	Charmm	1.433333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=8.6
-X	c2	s4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=s4 double bond !!!
-X	c2	s6	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=s6 double bond !!!
-X	c2	sh	X	Charmm	0.5	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.0
-X	c2	ss	X	Charmm	1.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.2
-X	c2	sx	X	Charmm	0.6	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.4
-X	c2	sy	X	Charmm	1.266667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=7.6
-X	c3	c3	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(1986),230
-X	c3	ca	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
-X	c3	cc	X	Charmm	0.0	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; same as X-c3-ca-X
-X	c3	cd	X	Charmm	0.0	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; same as X-c3-ca-X
-X	c3	n	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
-X	c3	n2	X	Charmm	0.0	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 corrected in 2025 from 6 0.000
-X	c3	n3	X	Charmm	0.3	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.8; Junmei et al, 1999
-X	c3	n4	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(1986),230
-X	c3	na	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
-X	c3	ne	X	Charmm	0.0	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 corrected in 2025 from 6 0.000
-X	c3	nf	X	Charmm	0.0	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 corrected in 2025 from 6 0.000
-X	c3	nh	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
-X	c3	no	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
-X	c3	oh	X	Charmm	0.166667	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.5; JCC,7,(1986),230
-X	c3	os	X	Charmm	0.383333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.15; JCC,7,(1986),230
-X	c3	p2	X	Charmm	0.266667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.8
-X	c3	p3	X	Charmm	0.133333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.8
-X	c3	p4	X	Charmm	0.133333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.8
-X	c3	p5	X	Charmm	0.022222	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=0.2
-X	c3	pe	X	Charmm	0.266667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.8
-X	c3	pf	X	Charmm	0.266667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.8
-X	c3	px	X	Charmm	0.133333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.8
-X	c3	py	X	Charmm	0.022222	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=0.2
-X	c3	s4	X	Charmm	0.2	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.2
-X	c3	s6	X	Charmm	0.144444	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.3
-X	c3	sh	X	Charmm	0.25	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.75; JCC,7,(1986),230
-X	c3	ss	X	Charmm	0.333333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.0; JCC,7,(1986),230
-X	c3	sx	X	Charmm	0.2	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.2
-X	c3	sy	X	Charmm	0.144444	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.3
-X	ca	ca	X	Charmm	3.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=14.5; intrpol.bsd.on C6H6
-X	ca	cp	X	Charmm	3.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=14.5; intrpol.bsd.on C6H6
-X	ca	cq	X	Charmm	3.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=14.5; intrpol.bsd.on C6H6
-X	ca	n	X	Charmm	0.45	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.8
-X	ca	n2	X	Charmm	0.0	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	ca	n4	X	Charmm	1.75	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=10.5; corrected in 2025 from 4 7.000
-X	ca	na	X	Charmm	0.3	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.2
-X	ca	nb	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; same as X-CA-NC-X
-X	ca	nc	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; same as X-CA-NC-X
-X	ca	nd	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; same as X-CA-NC-X
-X	ca	ne	X	Charmm	0.0	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	ca	nf	X	Charmm	0.0	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	ca	nh	X	Charmm	1.05	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.2
-X	ca	no	X	Charmm	0.6	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.4
-X	ca	oh	X	Charmm	0.9	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.8; Junmei et al, 99
-X	ca	os	X	Charmm	0.9	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.8; same as X-ca-oh-X
-X	ca	p2	X	Charmm	0.6	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.2
-X	ca	p3	X	Charmm	0.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=0.0
-X	ca	p4	X	Charmm	0.525	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.1
-X	ca	p5	X	Charmm	1.466667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=8.8
-X	ca	pc	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol
-X	ca	pd	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol
-X	ca	pe	X	Charmm	0.6	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.2; same as X-ca-p2-X
-X	ca	pf	X	Charmm	0.6	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.2; same as X-ca-p2-X
-X	ca	px	X	Charmm	0.525	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.1; estimated, same as X-ca-p4-X
-X	ca	py	X	Charmm	1.466667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=8.8; estimated, same as X-ca-p5-X
-X	ca	s4	X	Charmm	0.3	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.2
-X	ca	s6	X	Charmm	1.3	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=7.8
-X	ca	sh	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	ca	ss	X	Charmm	0.4	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.8
-X	ca	sx	X	Charmm	0.3	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.2; estimated, same as X-ca-s4-X
-X	ca	sy	X	Charmm	1.3	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=7.8; estimated, same as X-ca-s6-X
-X	cc	cc	X	Charmm	4.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=16.0; statistic value of parm94
-X	cc	cd	X	Charmm	4.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=16.0; statistic value of parm94
-X	cc	na	X	Charmm	1.7	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.8; statistic value from parm94
-X	cc	nc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistic value from parm94
-X	cc	nd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistic value from parm94
-X	cc	nh	X	Charmm	1.05	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.2; same as X-ca-nh-X
-X	cc	pc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
-X	cc	pd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
-X	cd	cd	X	Charmm	4.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=16.0; statistic value of parm94
-X	cd	na	X	Charmm	1.7	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.8; statistic value from parm94
-X	cd	nc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistiv value from parm94
-X	cd	nd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistiv value from parm94
-X	cd	nh	X	Charmm	1.05	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.2; same as X-ca-nh-X
-X	cd	pc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
-X	cd	pd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
-X	ce	ce	X	Charmm	1.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.0; c2-c2 single bond, parm99
-X	ce	cf	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=c2 double bond, intrpol.bsd.on C6H6
-X	ce	ne	X	Charmm	0.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.6; single bond
-X	ce	p4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=p4 double bond !!!
-X	ce	p5	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=p5 double bond !!!
-X	ce	pe	X	Charmm	0.95	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.9; single bond
-X	ce	pf	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; double bond
-X	ce	px	X	Charmm	0.325	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.3
-X	ce	py	X	Charmm	1.433333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=8.6
-X	ce	s4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=s4 double bond !!!
-X	ce	s6	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=s6 double bond !!!
-X	ce	sx	X	Charmm	0.6	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.4
-X	ce	sy	X	Charmm	1.266667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=7.6
-X	cf	cf	X	Charmm	1.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.0; c2-c2 single bond, parm99
-X	cf	nf	X	Charmm	0.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.6; single bond
-X	cf	p4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=p4 double bond !!!
-X	cf	p5	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=p5 double bond !!!
-X	cf	pe	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; NEW
-X	cf	pf	X	Charmm	0.95	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.9; single bond
-X	cf	px	X	Charmm	0.325	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.3
-X	cf	py	X	Charmm	1.433333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=8.6
-X	cf	s4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=s4 double bond !!!
-X	cf	s6	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=s6 double bond !!!
-X	cf	sx	X	Charmm	0.6	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.4
-X	cf	sy	X	Charmm	1.266667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=7.6
-X	cg	cg	X	Charmm	0.0	2	180.0	# for both triple and single bonds
-X	cg	ch	X	Charmm	0.0	2	180.0	# for both triple and single bonds
-X	ch	ch	X	Charmm	0.0	2	180.0	# for both triple and single bonds
-X	cp	cp	X	Charmm	1.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.0; estimated, intrpol.
-X	cq	cq	X	Charmm	1.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.0; estimated, intrpol.
-X	cx	cx	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; same as X-c3-c3-X
-X	cx	n	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; same as X-c3-n-X
-X	cy	cy	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; same as X-c3-c3-X
-X	cy	n	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; same as X-c3-n-X
-X	n	cc	X	Charmm	1.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.6; statistic value from parm94
-X	n	cd	X	Charmm	1.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.6; statistic value from parm94
-X	n	n	X	Charmm	1.15	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.6
-X	n	n2	X	Charmm	0.4	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.8
-X	n	n3	X	Charmm	1.075	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.3
-X	n	n4	X	Charmm	0.95	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=5.7; corrected in 2025 from 4 3.800
-X	n	na	X	Charmm	0.7	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.8
-X	n	nc	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol.
-X	n	nd	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol.
-X	n	ne	X	Charmm	0.4	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.8
-X	n	nf	X	Charmm	0.4	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.8
-X	n	nh	X	Charmm	1.1	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.4
-X	n	no	X	Charmm	1.375	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.5
-X	n	oh	X	Charmm	1.5	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
-X	n	os	X	Charmm	1.1	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.2
-X	n	p2	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0
-X	n	p3	X	Charmm	2.25	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=9.0
-X	n	p4	X	Charmm	0.325	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.3
-X	n	p5	X	Charmm	2.2	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=13.2
-X	n	pc	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol.
-X	n	pd	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6
-X	n	pe	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0
-X	n	pf	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; estimated, intrpol.
-X	n	px	X	Charmm	0.325	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.3
-X	n	py	X	Charmm	2.2	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=13.2
-X	n	s4	X	Charmm	1.5	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.0
-X	n	s6	X	Charmm	1.1	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=6.6
-X	n	sh	X	Charmm	1.1	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.2
-X	n	ss	X	Charmm	1.5	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
-X	n	sx	X	Charmm	1.5	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.0
-X	n	sy	X	Charmm	1.1	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=6.6
-X	n1	c2	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	c3	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	ca	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	cc	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	cd	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	ce	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	cf	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	cu	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	cv	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	cx	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	cy	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	n	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	n1	X	Charmm	0.0	2	180.0
-X	n1	n2	X	Charmm	0.0	2	180.0
-X	n1	n3	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	n4	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	na	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	nb	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
-X	n1	nc	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
-X	n1	nd	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
-X	n1	ne	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
-X	n1	nf	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
-X	n1	nh	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	no	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	oh	X	Charmm	0.0	2	180.0
-X	n1	os	X	Charmm	0.0	2	180.0
-X	n1	p2	X	Charmm	0.0	2	180.0
-X	n1	p3	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	p4	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	p5	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	pb	X	Charmm	0.0	2	180.0
-X	n1	pc	X	Charmm	0.0	2	180.0
-X	n1	pd	X	Charmm	0.0	2	180.0
-X	n1	pe	X	Charmm	0.0	2	180.0
-X	n1	pf	X	Charmm	0.0	2	180.0
-X	n1	px	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	py	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	s2	X	Charmm	0.0	2	180.0
-X	n1	s4	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	s6	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	sh	X	Charmm	0.0	2	180.0
-X	n1	ss	X	Charmm	0.0	2	180.0
-X	n1	sx	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
-X	n1	sy	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
-X	n2	n2	X	Charmm	3.0	2	180.0	2.8	1	0.0	# double bond
-X	n2	n3	X	Charmm	6.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=12.2
-X	n2	n4	X	Charmm	8.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=24.0
-X	n2	na	X	Charmm	1.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.4
-X	n2	nc	X	Charmm	3.0	2	180.0	2.8	1	0.0	# same as X-n2-n2-X
-X	n2	nd	X	Charmm	3.0	2	180.0	2.8	1	0.0	# same as X-n2-n2-X
-X	n2	ne	X	Charmm	3.0	2	180.0	2.8	1	0.0	# double bond
-X	n2	nf	X	Charmm	3.0	2	180.0	2.8	1	0.0	# double bond
-X	n2	nh	X	Charmm	2.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.6
-X	n2	no	X	Charmm	0.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.5
-X	n2	oh	X	Charmm	3.2	2	180.0
-X	n2	os	X	Charmm	3.0	2	180.0
-X	n2	p2	X	Charmm	5.4	2	180.0	# estimated, intrpol.
-X	n2	p3	X	Charmm	2.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.2
-X	n2	p4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
-X	n2	p5	X	Charmm	6.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=20.0; estimated !!!
-X	n2	pc	X	Charmm	5.4	2	180.0	# estimated, intrpol.
-X	n2	pd	X	Charmm	5.4	2	180.0	# estimated, intrpol.
-X	n2	pe	X	Charmm	5.4	2	180.0	# estimated, intrpol.
-X	n2	pf	X	Charmm	5.4	2	180.0	# estimated, intrpol.
-X	n2	s4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
-X	n2	s6	X	Charmm	6.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=20.0; estimated !!!
-X	n2	sh	X	Charmm	2.1	2	180.0
-X	n2	ss	X	Charmm	2.8	2	180.0	1.3	1	180.0
-X	n3	n3	X	Charmm	2.25	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=9.0
-X	n3	n4	X	Charmm	0.25	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.5
-X	n3	na	X	Charmm	1.6	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.4
-X	n3	nh	X	Charmm	1.9	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=7.6
-X	n3	no	X	Charmm	4.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=16.0
-X	n3	oh	X	Charmm	2.2	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.4; corrected in 2025 from 1 2.200
-X	n3	os	X	Charmm	1.8	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.6; corrected in 2025 from 1 1.800
-X	n3	p2	X	Charmm	3.2	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.4
-X	n3	p3	X	Charmm	2.35	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=9.4
-X	n3	p4	X	Charmm	2.1	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.4
-X	n3	p5	X	Charmm	3.0	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=18.0
-X	n3	pe	X	Charmm	3.2	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.4
-X	n3	pf	X	Charmm	3.2	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.4
-X	n3	px	X	Charmm	2.1	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.4
-X	n3	py	X	Charmm	3.0	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=18.0
-X	n3	s4	X	Charmm	3.75	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=15.0
-X	n3	s6	X	Charmm	3.133333	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=18.8
-X	n3	sh	X	Charmm	3.1	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.2; corrected in 2025 from 1 3.100
-X	n3	ss	X	Charmm	2.6	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.2; corrected in 2025 from 1 2.600
-X	n3	sx	X	Charmm	3.75	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=15.0
-X	n3	sy	X	Charmm	3.133333	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=18.8
-X	n4	n4	X	Charmm	0.188889	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.7
-X	n4	na	X	Charmm	0.233333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.4
-X	n4	nh	X	Charmm	0.183333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.1
-X	n4	no	X	Charmm	0.083333	3	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.5
-X	n4	oh	X	Charmm	0.333333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.0
-X	n4	os	X	Charmm	0.566667	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.7
-X	n4	p2	X	Charmm	0.166667	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.5
-X	n4	p3	X	Charmm	0.15	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.9
-X	n4	p4	X	Charmm	0.05	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.3; corrected in 2025 from 4 0.200
-X	n4	p5	X	Charmm	0.088889	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=0.8
-X	n4	pe	X	Charmm	0.166667	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.5
-X	n4	pf	X	Charmm	0.166667	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.5
-X	n4	px	X	Charmm	0.05	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.3; corrected in 2025 from 4 0.200
-X	n4	py	X	Charmm	0.088889	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=0.8
-X	n4	s4	X	Charmm	0.283333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.7
-X	n4	s6	X	Charmm	0.133333	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.2
-X	n4	sh	X	Charmm	0.666667	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=2.0
-X	n4	ss	X	Charmm	0.333333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.0
-X	n4	sx	X	Charmm	0.283333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.7
-X	n4	sy	X	Charmm	0.133333	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.2
-X	na	na	X	Charmm	0.9	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=3.6
-X	na	nc	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol.
-X	na	nd	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol.
-X	na	nh	X	Charmm	1.2	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.8
-X	na	no	X	Charmm	6.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=24.0
-X	na	oh	X	Charmm	1.0	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0
-X	na	os	X	Charmm	0.65	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.3
-X	na	p2	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; corrected in 2025 from 1 1.000
-X	na	p3	X	Charmm	1.45	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.8
-X	na	p4	X	Charmm	1.1	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.4
-X	na	p5	X	Charmm	0.833333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=5.0
-X	na	pe	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; corrected in 2025 from 1 1.000
-X	na	pf	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; corrected in 2025 from 1 1.000
-X	na	px	X	Charmm	1.1	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.4
-X	na	py	X	Charmm	0.833333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=5.0
-X	na	s4	X	Charmm	1.05	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.2
-X	na	s6	X	Charmm	3.666667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=22.0
-X	na	sh	X	Charmm	1.8	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.6
-X	na	ss	X	Charmm	7.8	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=15.6
-X	na	sx	X	Charmm	1.05	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.2
-X	na	sy	X	Charmm	3.666667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=22.0
-X	nc	nc	X	Charmm	4.0	2	180.0	# estimated, intrpol
-X	nc	nd	X	Charmm	4.0	2	180.0	# estimated, intrpol
-X	nc	os	X	Charmm	4.8	2	180.0	# estimated, intrpol.
-X	nc	p2	X	Charmm	5.4	2	180.0	# estimated, intrpol.
-X	nc	pc	X	Charmm	6.6	2	180.0	# estimated, intrpol.
-X	nc	pd	X	Charmm	6.6	2	180.0	# estimated, intrpol.
-X	nc	ss	X	Charmm	4.8	2	180.0	# estimated, intrpol.
-X	nd	nd	X	Charmm	4.0	2	180.0	# estimated, intrpol
-X	nd	os	X	Charmm	4.8	2	180.0	# NEW
-X	nd	p2	X	Charmm	5.4	2	180.0	# estimated, intrpol.
-X	nd	pc	X	Charmm	6.6	2	180.0	# estimated, intrpol.
-X	nd	pd	X	Charmm	6.6	2	180.0	# estimated, intrpol.
-X	nd	ss	X	Charmm	4.8	2	180.0	# NEW
-X	ne	n3	X	Charmm	6.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=12.2
-X	ne	n4	X	Charmm	8.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=24.0
-X	ne	na	X	Charmm	1.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.4
-X	ne	ne	X	Charmm	1.2	2	180.0	# single bond, intrpol
-X	ne	nf	X	Charmm	3.0	2	180.0	2.8	1	0.0	# double bond
-X	ne	nh	X	Charmm	2.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.6
-X	ne	no	X	Charmm	0.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.5
-X	ne	oh	X	Charmm	3.2	2	180.0
-X	ne	os	X	Charmm	3.0	2	180.0
-X	ne	p4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
-X	ne	p5	X	Charmm	1.0	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=3.0
-X	ne	pe	X	Charmm	0.6	1	0.0	# single bond
-X	ne	pf	X	Charmm	5.4	2	180.0	# estimated, intrpol.
-X	ne	px	X	Charmm	1.0	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; corrected in 2025 from 3 3.000
-X	ne	sh	X	Charmm	2.1	2	180.0
-X	ne	ss	X	Charmm	2.8	2	180.0	1.3	1	180.0
-X	ne	sx	X	Charmm	1.5	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
-X	ne	sy	X	Charmm	0.5	3	180.0	6.8	1	180.0	# IDIVF=3.0/3.0: Kchi = PK/IDIVF, PK=1.5/20.4
-X	nf	n3	X	Charmm	6.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=12.2
-X	nf	n4	X	Charmm	8.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=24.0
-X	nf	na	X	Charmm	1.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.4
-X	nf	nf	X	Charmm	1.2	2	180.0	# single bond, intrpol
-X	nf	nh	X	Charmm	2.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.6
-X	nf	no	X	Charmm	0.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.5
-X	nf	oh	X	Charmm	3.2	2	180.0
-X	nf	os	X	Charmm	3.0	2	180.0
-X	nf	p4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
-X	nf	p5	X	Charmm	1.0	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=3.0
-X	nf	pe	X	Charmm	5.4	2	180.0	# NEW
-X	nf	pf	X	Charmm	0.6	1	0.0	# single bond
-X	nf	px	X	Charmm	1.0	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; corrected in 2025 from 3 3.000
-X	nf	sh	X	Charmm	2.1	2	180.0
-X	nf	ss	X	Charmm	2.8	2	180.0	1.3	1	180.0
-X	nf	sx	X	Charmm	1.5	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
-X	nf	sy	X	Charmm	0.5	3	180.0	6.8	1	180.0	# IDIVF=3.0/3.0: Kchi = PK/IDIVF, PK=1.5/20.4
-X	nh	nh	X	Charmm	1.8	3	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=7.2
-X	nh	no	X	Charmm	2.55	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=10.2
-X	nh	oh	X	Charmm	1.5	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
-X	nh	os	X	Charmm	1.5	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
-X	nh	p2	X	Charmm	1.4	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.8
-X	nh	p3	X	Charmm	2.35	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=9.4
-X	nh	p4	X	Charmm	1.175	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.7
-X	nh	p5	X	Charmm	0.8	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=4.8
-X	nh	pe	X	Charmm	1.4	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.8
-X	nh	pf	X	Charmm	1.4	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.8
-X	nh	px	X	Charmm	1.175	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.7
-X	nh	py	X	Charmm	0.8	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=4.8
-X	nh	s4	X	Charmm	0.75	2	0.0	0.1	3	180.0	# IDIVF=4.0/4.0: Kchi = PK/IDIVF, PK=3.0/0.4
-X	nh	s6	X	Charmm	0.1	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.6
-X	nh	sh	X	Charmm	1.6	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.2
-X	nh	ss	X	Charmm	2.1	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.2
-X	nh	sx	X	Charmm	0.75	2	0.0	0.1	3	180.0	# IDIVF=4.0/4.0: Kchi = PK/IDIVF, PK=3.0/0.4
-X	nh	sy	X	Charmm	0.1	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.6
-X	no	no	X	Charmm	0.4	4	180.0	1.8	2	180.0	# IDIVF=4.0/4.0: Kchi = PK/IDIVF, PK=1.6/7.2
-X	no	oh	X	Charmm	3.9	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=7.8
-X	no	os	X	Charmm	3.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.0
-X	no	p2	X	Charmm	0.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.6; corrected in 2025 from 1 0.3
-X	no	p3	X	Charmm	1.9	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=7.6
-X	no	p4	X	Charmm	0.575	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.3
-X	no	p5	X	Charmm	2.4	2	0.0	0.4	3	0.0	# IDIVF=6.0/6.0: Kchi = PK/IDIVF, PK=14.4/2.4
-X	no	pe	X	Charmm	0.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.6; corrected in 2025 from 1 0.3
-X	no	pf	X	Charmm	0.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.6; corrected in 2025 from 1 0.3
-X	no	px	X	Charmm	0.575	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.3
-X	no	py	X	Charmm	2.4	2	0.0	0.4	3	0.0	# IDIVF=6.0/6.0: Kchi = PK/IDIVF, PK=14.4/2.4
-X	no	s4	X	Charmm	2.6	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=10.4
-X	no	s6	X	Charmm	0.333333	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=2.0
-X	no	sh	X	Charmm	2.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.6
-X	no	ss	X	Charmm	2.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.4
-X	no	sx	X	Charmm	2.6	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=10.4
-X	no	sy	X	Charmm	0.333333	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=2.0
-X	oh	oh	X	Charmm	1.6	2	0.0
-X	oh	os	X	Charmm	1.6	2	0.0
-X	oh	p2	X	Charmm	1.5	2	180.0
-X	oh	p3	X	Charmm	0.4	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.8
-X	oh	p4	X	Charmm	0.7	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.4
-X	oh	p5	X	Charmm	0.533333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.6
-X	oh	pe	X	Charmm	1.5	2	180.0
-X	oh	pf	X	Charmm	1.5	2	180.0
-X	oh	px	X	Charmm	0.7	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.4
-X	oh	py	X	Charmm	0.533333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.6
-X	oh	s4	X	Charmm	5.0	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=10.0
-X	oh	s6	X	Charmm	9.5	1	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=28.5
-X	oh	sh	X	Charmm	2.4	2	0.0
-X	oh	ss	X	Charmm	2.4	2	0.0
-X	oh	sx	X	Charmm	5.0	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=10.0
-X	oh	sy	X	Charmm	9.5	1	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=28.5
-X	os	os	X	Charmm	1.0	1	0.0
-X	os	p2	X	Charmm	3.0	2	180.0	2.0	1	180.0
-X	os	p3	X	Charmm	2.2	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.4
-X	os	p4	X	Charmm	1.05	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.1
-X	os	p5	X	Charmm	0.8	2	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=2.4
-X	os	pe	X	Charmm	3.0	2	180.0	2.0	1	180.0
-X	os	pf	X	Charmm	3.0	2	180.0	2.0	1	180.0
-X	os	px	X	Charmm	1.05	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.1
-X	os	py	X	Charmm	0.8	2	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=2.4
-X	os	s4	X	Charmm	1.65	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.3
-X	os	s6	X	Charmm	1.2	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=3.6
-X	os	sh	X	Charmm	1.8	2	0.0
-X	os	ss	X	Charmm	2.2	2	0.0
-X	os	sx	X	Charmm	1.65	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.3
-X	os	sy	X	Charmm	1.2	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=3.6
-X	p2	p2	X	Charmm	6.6	2	180.0	# estimated, intrpol.
-X	p2	p3	X	Charmm	1.2	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.4
-X	p2	p4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
-X	p2	p5	X	Charmm	6.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=20.0; estimated !!!
-X	p2	pc	X	Charmm	6.6	2	180.0	# estimated, intrpol.
-X	p2	pd	X	Charmm	6.6	2	180.0	# estimated, intrpol.
-X	p2	pe	X	Charmm	6.6	2	180.0	# estimated, intrpol.
-X	p2	pf	X	Charmm	6.6	2	180.0	# estimated, intrpol.
-X	p2	s4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
-X	p2	s6	X	Charmm	6.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=20.0; estimated !!!
-X	p2	sh	X	Charmm	1.4	2	180.0
-X	p2	ss	X	Charmm	1.4	2	180.0
-X	p3	p3	X	Charmm	0.5	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.0
-X	p3	p4	X	Charmm	0.9	1	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=3.6
-X	p3	p5	X	Charmm	1.833333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=11.0
-X	p3	px	X	Charmm	0.9	1	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=3.6
-X	p3	py	X	Charmm	1.833333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=11.0
-X	p3	s4	X	Charmm	3.85	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=15.4
-X	p3	s6	X	Charmm	0.266667	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.6
-X	p3	sh	X	Charmm	4.6	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.2
-X	p3	ss	X	Charmm	1.15	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.3
-X	p3	sx	X	Charmm	3.85	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=15.4
-X	p3	sy	X	Charmm	0.266667	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.6
-X	p4	p4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; estimated !!!
-X	p4	p5	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; estimated !!!
-X	p4	s4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; estimated !!!
-X	p4	s6	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; estimated !!!
-X	p4	sh	X	Charmm	0.25	1	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.5
-X	p4	ss	X	Charmm	0.6	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.2
-X	p5	p5	X	Charmm	6.666667	2	180.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=60.0; estimated !!!
-X	p5	s4	X	Charmm	6.666667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=40.0; estimated !!!
-X	p5	s6	X	Charmm	6.666667	2	180.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=60.0; estimated !!!
-X	p5	sh	X	Charmm	0.3	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.9
-X	p5	ss	X	Charmm	3.8	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=11.4
-X	pc	pc	X	Charmm	7.2	2	180.0	# estimated, intrpol.
-X	pc	pd	X	Charmm	7.2	2	180.0	# estimated, intrpol.
-X	pd	pd	X	Charmm	7.2	2	180.0	# estimated, intrpol.
-X	pe	p3	X	Charmm	1.2	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.4
-X	pe	pe	X	Charmm	1.2	2	180.0	# single bond
-X	pe	px	X	Charmm	2.45	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.9
-X	pe	py	X	Charmm	1.9	1	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=5.7
-X	pe	sh	X	Charmm	1.4	2	180.0
-X	pe	ss	X	Charmm	1.4	2	180.0
-X	pe	sx	X	Charmm	1.5	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
-X	pe	sy	X	Charmm	0.4	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.2
-X	pf	p3	X	Charmm	1.2	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.4
-X	pf	pf	X	Charmm	1.2	2	180.0	# single bond
-X	pf	px	X	Charmm	2.45	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.9
-X	pf	py	X	Charmm	1.9	1	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=5.7
-X	pf	sh	X	Charmm	1.4	2	180.0
-X	pf	ss	X	Charmm	1.4	2	180.0
-X	pf	sx	X	Charmm	1.5	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
-X	pf	sy	X	Charmm	0.4	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.2
-X	px	px	X	Charmm	1.45	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.8
-X	px	py	X	Charmm	0.316667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.9
-X	px	sh	X	Charmm	0.25	1	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.5
-X	px	ss	X	Charmm	0.6	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.2
-X	px	sx	X	Charmm	0.85	1	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=3.4
-X	px	sy	X	Charmm	0.116667	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.7
-X	py	py	X	Charmm	0.6	2	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=5.4
-X	py	sh	X	Charmm	0.3	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.9
-X	py	ss	X	Charmm	3.8	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=11.4
-X	py	sx	X	Charmm	0.266667	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.6
-X	py	sy	X	Charmm	0.277778	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=2.5
-X	s4	s4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; estimated !!!
-X	s4	s6	X	Charmm	6.666667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=40.0; estimated !!!
-X	s6	s6	X	Charmm	6.666667	2	180.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=60.0; estimated !!!
-X	sh	s4	X	Charmm	0.7	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.4
-X	sh	s6	X	Charmm	4.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=14.0
-X	sh	sh	X	Charmm	5.6	3	0.0
-X	sh	ss	X	Charmm	5.3	3	0.0
-X	sh	sx	X	Charmm	0.7	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.4
-X	sh	sy	X	Charmm	4.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=14.0
-X	ss	s4	X	Charmm	0.3	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.6
-X	ss	s6	X	Charmm	3.066667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=9.2
-X	ss	ss	X	Charmm	0.0	3	0.0
-X	ss	sx	X	Charmm	0.3	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.6
-X	ss	sy	X	Charmm	3.066667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=9.2
-X	sx	sx	X	Charmm	0.625	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.5
-X	sx	sy	X	Charmm	4.333333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=26.0
-X	sy	sy	X	Charmm	0.155556	2	180.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4
 br	c3	c3	br	Charmm	2.4	3	0.0	# m9-2021
 br	c3	c3	h1	Charmm	0.0	3	0.0	0.55	1	0.0	# Junmei et al, 1999 TorType=1
 br	c3	c3	hc	Charmm	0.19	3	0.0	# m5-2021
@@ -12862,12 +12274,597 @@ s4	c3	s4	o	Charmm	1.12	1	180.0	0.31	3	0.0	0.27	2	180.0	# t25-2021
 s6	c3	s6	o	Charmm	0.4	2	180.0	# t24-2021
 sh	c3	sh	hs	Charmm	0.24	1	0.0	# t22-2021
 ss	c3	ss	c3	Charmm	0.72	2	0.0	# t23-2021
+X	c	c	X	Charmm	0.3	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.2
+X	c	c1	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c	c2	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
+X	c	c3	X	Charmm	0.0	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC, 7, (1986), 230
+X	c	ca	X	Charmm	1.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.0; optimized by Junmei Wang, Jan-2013
+X	c	cc	X	Charmm	2.875	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=11.5; statistic value
+X	c	cd	X	Charmm	2.875	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=11.5; statistic value
+X	c	ce	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
+X	c	cf	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
+X	c	cg	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0; same as X-c-c1-X
+X	c	ch	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c	cu	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
+X	c	cv	X	Charmm	2.175	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.7; intrpol.bsd.on C6H6
+X	c	cx	X	Charmm	0.0	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC, 7, (1986), 230
+X	c	cy	X	Charmm	0.0	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC, 7, (1986), 230
+X	c	n	X	Charmm	2.5	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=10.0; AA,NMA (no c-n3, c-n4, c-nh)
+X	c	n2	X	Charmm	4.15	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.3; double bond, same as X-c2-n2-X
+X	c	na	X	Charmm	1.45	2	180.0	0.35	4	180.0	# IDIVF=4.0/4.0: Kchi = PK/IDIVF, PK=5.8/1.4
+X	c	nc	X	Charmm	4.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.0; same as X-C-NC-X
+X	c	nd	X	Charmm	4.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.0; same as X-C-NC-X
+X	c	ne	X	Charmm	0.2	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.4; single bond
+X	c	nf	X	Charmm	0.2	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.4; single bond
+X	c	no	X	Charmm	0.45	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.8
+X	c	oh	X	Charmm	2.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.6; Junmei et al, 1999
+X	c	os	X	Charmm	2.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.4; Junmei et al, 1999
+X	c	p2	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; double bond, same as X-c2-p2-X
+X	c	p3	X	Charmm	1.55	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.2
+X	c	p4	X	Charmm	1.35	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.4
+X	c	p5	X	Charmm	1.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=6.0; corrected in 2025 from 4 4.000
+X	c	pc	X	Charmm	2.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.0; estimated
+X	c	pd	X	Charmm	2.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.0; estimated
+X	c	pe	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0; single bond
+X	c	pf	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0; single bond
+X	c	px	X	Charmm	1.35	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.4
+X	c	py	X	Charmm	1.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=6.0; corrected in 2025 from 4 4.000
+X	c	s4	X	Charmm	0.2	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=0.8
+X	c	s6	X	Charmm	0.5	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=3.0
+X	c	sh	X	Charmm	2.25	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.5
+X	c	ss	X	Charmm	3.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.2
+X	c	sx	X	Charmm	0.2	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=0.8
+X	c	sy	X	Charmm	0.5	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=3.0
+X	c1	c1	X	Charmm	0.0	2	180.0	# for both triple and single bonds
+X	c1	c2	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	c3	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	ca	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	cc	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	cd	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	ce	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	cf	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	cg	X	Charmm	0.0	2	180.0	# for both triple and single bonds
+X	c1	ch	X	Charmm	0.0	2	180.0	# for both triple and single bonds
+X	c1	cu	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	cv	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	cx	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	cy	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	n	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	n2	X	Charmm	0.0	2	180.0
+X	c1	n3	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	n4	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	na	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	nb	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
+X	c1	nc	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
+X	c1	nd	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
+X	c1	ne	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
+X	c1	nf	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
+X	c1	nh	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	no	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	oh	X	Charmm	0.0	2	180.0
+X	c1	os	X	Charmm	0.0	2	180.0
+X	c1	p2	X	Charmm	0.0	2	180.0
+X	c1	p3	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	p4	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	p5	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	pb	X	Charmm	0.0	2	180.0
+X	c1	pc	X	Charmm	0.0	2	180.0
+X	c1	pd	X	Charmm	0.0	2	180.0
+X	c1	pe	X	Charmm	0.0	2	180.0
+X	c1	pf	X	Charmm	0.0	2	180.0
+X	c1	px	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	py	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	s2	X	Charmm	0.0	2	180.0
+X	c1	s4	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	s6	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	sh	X	Charmm	0.0	2	180.0
+X	c1	ss	X	Charmm	0.0	2	180.0
+X	c1	sx	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	c1	sy	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	c2	c2	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=c2 double bond, intrpol.bsd.on C6H6
+X	c2	c3	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
+X	c2	ca	X	Charmm	0.7	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.8; optimized by Junmei Wang, March 2013
+X	c2	ce	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=c2 double bond, intrpol.bsd.on C6H6
+X	c2	cf	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=c2 double bond, intrpol.bsd.on C6H6
+X	c2	n	X	Charmm	0.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.6
+X	c2	n2	X	Charmm	4.15	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.3; double bond, parm99
+X	c2	n3	X	Charmm	0.3	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.2; intrpol.
+X	c2	n4	X	Charmm	0.0	3	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; intrpol.
+X	c2	na	X	Charmm	0.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.5
+X	c2	nc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistic value from parm94
+X	c2	nd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistic value from parm94
+X	c2	ne	X	Charmm	4.15	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.3; double bond, parm99
+X	c2	nf	X	Charmm	4.15	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=8.3; double bond, parm99
+X	c2	nh	X	Charmm	0.675	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.7
+X	c2	no	X	Charmm	0.75	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=3.0
+X	c2	oh	X	Charmm	1.05	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.1; parm99
+X	c2	os	X	Charmm	1.05	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.1; parm99
+X	c2	p2	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; double bond
+X	c2	p3	X	Charmm	0.45	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.8
+X	c2	p4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=p4 double bond !!!
+X	c2	p5	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=p5 double bond !!!
+X	c2	pc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
+X	c2	pd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
+X	c2	pe	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; double bond
+X	c2	pf	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; double bond
+X	c2	px	X	Charmm	0.325	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.3
+X	c2	py	X	Charmm	1.433333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=8.6
+X	c2	s4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=s4 double bond !!!
+X	c2	s6	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=s6 double bond !!!
+X	c2	sh	X	Charmm	0.5	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.0
+X	c2	ss	X	Charmm	1.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.2
+X	c2	sx	X	Charmm	0.6	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.4
+X	c2	sy	X	Charmm	1.266667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=7.6
+X	c3	c3	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(1986),230
+X	c3	ca	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
+X	c3	cc	X	Charmm	0.0	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; same as X-c3-ca-X
+X	c3	cd	X	Charmm	0.0	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; same as X-c3-ca-X
+X	c3	n	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
+X	c3	n2	X	Charmm	0.0	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 corrected in 2025 from 6 0.000
+X	c3	n3	X	Charmm	0.3	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.8; Junmei et al, 1999
+X	c3	n4	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; JCC,7,(1986),230
+X	c3	na	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
+X	c3	ne	X	Charmm	0.0	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 corrected in 2025 from 6 0.000
+X	c3	nf	X	Charmm	0.0	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230 corrected in 2025 from 6 0.000
+X	c3	nh	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
+X	c3	no	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; JCC,7,(1986),230
+X	c3	oh	X	Charmm	0.166667	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.5; JCC,7,(1986),230
+X	c3	os	X	Charmm	0.383333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.15; JCC,7,(1986),230
+X	c3	p2	X	Charmm	0.266667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.8
+X	c3	p3	X	Charmm	0.133333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.8
+X	c3	p4	X	Charmm	0.133333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.8
+X	c3	p5	X	Charmm	0.022222	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=0.2
+X	c3	pe	X	Charmm	0.266667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.8
+X	c3	pf	X	Charmm	0.266667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.8
+X	c3	px	X	Charmm	0.133333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.8
+X	c3	py	X	Charmm	0.022222	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=0.2
+X	c3	s4	X	Charmm	0.2	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.2
+X	c3	s6	X	Charmm	0.144444	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.3
+X	c3	sh	X	Charmm	0.25	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.75; JCC,7,(1986),230
+X	c3	ss	X	Charmm	0.333333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.0; JCC,7,(1986),230
+X	c3	sx	X	Charmm	0.2	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.2
+X	c3	sy	X	Charmm	0.144444	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.3
+X	ca	ca	X	Charmm	3.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=14.5; intrpol.bsd.on C6H6
+X	ca	cp	X	Charmm	3.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=14.5; intrpol.bsd.on C6H6
+X	ca	cq	X	Charmm	3.625	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=14.5; intrpol.bsd.on C6H6
+X	ca	n	X	Charmm	0.45	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.8
+X	ca	n2	X	Charmm	0.0	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	ca	n4	X	Charmm	1.75	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=10.5; corrected in 2025 from 4 7.000
+X	ca	na	X	Charmm	0.3	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.2
+X	ca	nb	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; same as X-CA-NC-X
+X	ca	nc	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; same as X-CA-NC-X
+X	ca	nd	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; same as X-CA-NC-X
+X	ca	ne	X	Charmm	0.0	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	ca	nf	X	Charmm	0.0	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	ca	nh	X	Charmm	1.05	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.2
+X	ca	no	X	Charmm	0.6	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.4
+X	ca	oh	X	Charmm	0.9	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.8; Junmei et al, 99
+X	ca	os	X	Charmm	0.9	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.8; same as X-ca-oh-X
+X	ca	p2	X	Charmm	0.6	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.2
+X	ca	p3	X	Charmm	0.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=0.0
+X	ca	p4	X	Charmm	0.525	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.1
+X	ca	p5	X	Charmm	1.466667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=8.8
+X	ca	pc	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol
+X	ca	pd	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol
+X	ca	pe	X	Charmm	0.6	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.2; same as X-ca-p2-X
+X	ca	pf	X	Charmm	0.6	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.2; same as X-ca-p2-X
+X	ca	px	X	Charmm	0.525	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.1; estimated, same as X-ca-p4-X
+X	ca	py	X	Charmm	1.466667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=8.8; estimated, same as X-ca-p5-X
+X	ca	s4	X	Charmm	0.3	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.2
+X	ca	s6	X	Charmm	1.3	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=7.8
+X	ca	sh	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	ca	ss	X	Charmm	0.4	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.8
+X	ca	sx	X	Charmm	0.3	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.2; estimated, same as X-ca-s4-X
+X	ca	sy	X	Charmm	1.3	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=7.8; estimated, same as X-ca-s6-X
+X	cc	cc	X	Charmm	4.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=16.0; statistic value of parm94
+X	cc	cd	X	Charmm	4.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=16.0; statistic value of parm94
+X	cc	na	X	Charmm	1.7	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.8; statistic value from parm94
+X	cc	nc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistic value from parm94
+X	cc	nd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistic value from parm94
+X	cc	nh	X	Charmm	1.05	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.2; same as X-ca-nh-X
+X	cc	pc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
+X	cc	pd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
+X	cd	cd	X	Charmm	4.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=16.0; statistic value of parm94
+X	cd	na	X	Charmm	1.7	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.8; statistic value from parm94
+X	cd	nc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistiv value from parm94
+X	cd	nd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; statistiv value from parm94
+X	cd	nh	X	Charmm	1.05	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.2; same as X-ca-nh-X
+X	cd	pc	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
+X	cd	pd	X	Charmm	4.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.5; estimated
+X	ce	ce	X	Charmm	1.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.0; c2-c2 single bond, parm99
+X	ce	cf	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=c2 double bond, intrpol.bsd.on C6H6
+X	ce	ne	X	Charmm	0.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.6; single bond
+X	ce	p4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=p4 double bond !!!
+X	ce	p5	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=p5 double bond !!!
+X	ce	pe	X	Charmm	0.95	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.9; single bond
+X	ce	pf	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; double bond
+X	ce	px	X	Charmm	0.325	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.3
+X	ce	py	X	Charmm	1.433333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=8.6
+X	ce	s4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=s4 double bond !!!
+X	ce	s6	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=s6 double bond !!!
+X	ce	sx	X	Charmm	0.6	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.4
+X	ce	sy	X	Charmm	1.266667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=7.6
+X	cf	cf	X	Charmm	1.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.0; c2-c2 single bond, parm99
+X	cf	nf	X	Charmm	0.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.6; single bond
+X	cf	p4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=p4 double bond !!!
+X	cf	p5	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=p5 double bond !!!
+X	cf	pe	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; NEW
+X	cf	pf	X	Charmm	0.95	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.9; single bond
+X	cf	px	X	Charmm	0.325	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.3
+X	cf	py	X	Charmm	1.433333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=8.6
+X	cf	s4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; c2=s4 double bond !!!
+X	cf	s6	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; c2=s6 double bond !!!
+X	cf	sx	X	Charmm	0.6	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.4
+X	cf	sy	X	Charmm	1.266667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=7.6
+X	cg	cg	X	Charmm	0.0	2	180.0	# for both triple and single bonds
+X	cg	ch	X	Charmm	0.0	2	180.0	# for both triple and single bonds
+X	ch	ch	X	Charmm	0.0	2	180.0	# for both triple and single bonds
+X	cp	cp	X	Charmm	1.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.0; estimated, intrpol.
+X	cq	cq	X	Charmm	1.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.0; estimated, intrpol.
+X	cx	cx	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; same as X-c3-c3-X
+X	cx	n	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; same as X-c3-n-X
+X	cy	cy	X	Charmm	0.155556	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4; same as X-c3-c3-X
+X	cy	n	X	Charmm	0.0	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.0; same as X-c3-n-X
+X	n	cc	X	Charmm	1.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.6; statistic value from parm94
+X	n	cd	X	Charmm	1.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.6; statistic value from parm94
+X	n	n	X	Charmm	1.15	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.6
+X	n	n2	X	Charmm	0.4	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.8
+X	n	n3	X	Charmm	1.075	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.3
+X	n	n4	X	Charmm	0.95	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=5.7; corrected in 2025 from 4 3.800
+X	n	na	X	Charmm	0.7	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.8
+X	n	nc	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol.
+X	n	nd	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol.
+X	n	ne	X	Charmm	0.4	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.8
+X	n	nf	X	Charmm	0.4	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.8
+X	n	nh	X	Charmm	1.1	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.4
+X	n	no	X	Charmm	1.375	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.5
+X	n	oh	X	Charmm	1.5	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
+X	n	os	X	Charmm	1.1	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.2
+X	n	p2	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0
+X	n	p3	X	Charmm	2.25	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=9.0
+X	n	p4	X	Charmm	0.325	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.3
+X	n	p5	X	Charmm	2.2	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=13.2
+X	n	pc	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol.
+X	n	pd	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6
+X	n	pe	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0
+X	n	pf	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; estimated, intrpol.
+X	n	px	X	Charmm	0.325	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=1.3
+X	n	py	X	Charmm	2.2	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=13.2
+X	n	s4	X	Charmm	1.5	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.0
+X	n	s6	X	Charmm	1.1	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=6.6
+X	n	sh	X	Charmm	1.1	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.2
+X	n	ss	X	Charmm	1.5	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
+X	n	sx	X	Charmm	1.5	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.0
+X	n	sy	X	Charmm	1.1	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=6.6
+X	n1	c2	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	c3	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	ca	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	cc	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	cd	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	ce	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	cf	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	cu	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	cv	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	cx	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	cy	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	n	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	n1	X	Charmm	0.0	2	180.0
+X	n1	n2	X	Charmm	0.0	2	180.0
+X	n1	n3	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	n4	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	na	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	nb	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
+X	n1	nc	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
+X	n1	nd	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
+X	n1	ne	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
+X	n1	nf	X	Charmm	0.0	2	180.0	# corrected in 2025 from 2 0.000
+X	n1	nh	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	no	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	oh	X	Charmm	0.0	2	180.0
+X	n1	os	X	Charmm	0.0	2	180.0
+X	n1	p2	X	Charmm	0.0	2	180.0
+X	n1	p3	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	p4	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	p5	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	pb	X	Charmm	0.0	2	180.0
+X	n1	pc	X	Charmm	0.0	2	180.0
+X	n1	pd	X	Charmm	0.0	2	180.0
+X	n1	pe	X	Charmm	0.0	2	180.0
+X	n1	pf	X	Charmm	0.0	2	180.0
+X	n1	px	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	py	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	s2	X	Charmm	0.0	2	180.0
+X	n1	s4	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	s6	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	sh	X	Charmm	0.0	2	180.0
+X	n1	ss	X	Charmm	0.0	2	180.0
+X	n1	sx	X	Charmm	0.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.0
+X	n1	sy	X	Charmm	0.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.0
+X	n2	n2	X	Charmm	3.0	2	180.0	2.8	1	0.0	# double bond
+X	n2	n3	X	Charmm	6.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=12.2
+X	n2	n4	X	Charmm	8.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=24.0
+X	n2	na	X	Charmm	1.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.4
+X	n2	nc	X	Charmm	3.0	2	180.0	2.8	1	0.0	# same as X-n2-n2-X
+X	n2	nd	X	Charmm	3.0	2	180.0	2.8	1	0.0	# same as X-n2-n2-X
+X	n2	ne	X	Charmm	3.0	2	180.0	2.8	1	0.0	# double bond
+X	n2	nf	X	Charmm	3.0	2	180.0	2.8	1	0.0	# double bond
+X	n2	nh	X	Charmm	2.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.6
+X	n2	no	X	Charmm	0.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.5
+X	n2	oh	X	Charmm	3.2	2	180.0
+X	n2	os	X	Charmm	3.0	2	180.0
+X	n2	p2	X	Charmm	5.4	2	180.0	# estimated, intrpol.
+X	n2	p3	X	Charmm	2.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.2
+X	n2	p4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
+X	n2	p5	X	Charmm	6.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=20.0; estimated !!!
+X	n2	pc	X	Charmm	5.4	2	180.0	# estimated, intrpol.
+X	n2	pd	X	Charmm	5.4	2	180.0	# estimated, intrpol.
+X	n2	pe	X	Charmm	5.4	2	180.0	# estimated, intrpol.
+X	n2	pf	X	Charmm	5.4	2	180.0	# estimated, intrpol.
+X	n2	s4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
+X	n2	s6	X	Charmm	6.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=20.0; estimated !!!
+X	n2	sh	X	Charmm	2.1	2	180.0
+X	n2	ss	X	Charmm	2.8	2	180.0	1.3	1	180.0
+X	n3	n3	X	Charmm	2.25	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=9.0
+X	n3	n4	X	Charmm	0.25	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.5
+X	n3	na	X	Charmm	1.6	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=6.4
+X	n3	nh	X	Charmm	1.9	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=7.6
+X	n3	no	X	Charmm	4.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=16.0
+X	n3	oh	X	Charmm	2.2	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.4; corrected in 2025 from 1 2.200
+X	n3	os	X	Charmm	1.8	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.6; corrected in 2025 from 1 1.800
+X	n3	p2	X	Charmm	3.2	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.4
+X	n3	p3	X	Charmm	2.35	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=9.4
+X	n3	p4	X	Charmm	2.1	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.4
+X	n3	p5	X	Charmm	3.0	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=18.0
+X	n3	pe	X	Charmm	3.2	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.4
+X	n3	pf	X	Charmm	3.2	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.4
+X	n3	px	X	Charmm	2.1	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=8.4
+X	n3	py	X	Charmm	3.0	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=18.0
+X	n3	s4	X	Charmm	3.75	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=15.0
+X	n3	s6	X	Charmm	3.133333	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=18.8
+X	n3	sh	X	Charmm	3.1	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.2; corrected in 2025 from 1 3.100
+X	n3	ss	X	Charmm	2.6	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.2; corrected in 2025 from 1 2.600
+X	n3	sx	X	Charmm	3.75	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=15.0
+X	n3	sy	X	Charmm	3.133333	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=18.8
+X	n4	n4	X	Charmm	0.188889	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.7
+X	n4	na	X	Charmm	0.233333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.4
+X	n4	nh	X	Charmm	0.183333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.1
+X	n4	no	X	Charmm	0.083333	3	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.5
+X	n4	oh	X	Charmm	0.333333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.0
+X	n4	os	X	Charmm	0.566667	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.7
+X	n4	p2	X	Charmm	0.166667	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.5
+X	n4	p3	X	Charmm	0.15	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.9
+X	n4	p4	X	Charmm	0.05	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.3; corrected in 2025 from 4 0.200
+X	n4	p5	X	Charmm	0.088889	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=0.8
+X	n4	pe	X	Charmm	0.166667	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.5
+X	n4	pf	X	Charmm	0.166667	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.5
+X	n4	px	X	Charmm	0.05	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.3; corrected in 2025 from 4 0.200
+X	n4	py	X	Charmm	0.088889	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=0.8
+X	n4	s4	X	Charmm	0.283333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.7
+X	n4	s6	X	Charmm	0.133333	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.2
+X	n4	sh	X	Charmm	0.666667	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=2.0
+X	n4	ss	X	Charmm	0.333333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.0
+X	n4	sx	X	Charmm	0.283333	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.7
+X	n4	sy	X	Charmm	0.133333	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.2
+X	na	na	X	Charmm	0.9	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=3.6
+X	na	nc	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol.
+X	na	nd	X	Charmm	4.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.6; estimated, intrpol.
+X	na	nh	X	Charmm	1.2	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.8
+X	na	no	X	Charmm	6.0	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=24.0
+X	na	oh	X	Charmm	1.0	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0
+X	na	os	X	Charmm	0.65	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.3
+X	na	p2	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; corrected in 2025 from 1 1.000
+X	na	p3	X	Charmm	1.45	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.8
+X	na	p4	X	Charmm	1.1	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.4
+X	na	p5	X	Charmm	0.833333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=5.0
+X	na	pe	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; corrected in 2025 from 1 1.000
+X	na	pf	X	Charmm	1.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; corrected in 2025 from 1 1.000
+X	na	px	X	Charmm	1.1	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.4
+X	na	py	X	Charmm	0.833333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=5.0
+X	na	s4	X	Charmm	1.05	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.2
+X	na	s6	X	Charmm	3.666667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=22.0
+X	na	sh	X	Charmm	1.8	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.6
+X	na	ss	X	Charmm	7.8	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=15.6
+X	na	sx	X	Charmm	1.05	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.2
+X	na	sy	X	Charmm	3.666667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=22.0
+X	nc	nc	X	Charmm	4.0	2	180.0	# estimated, intrpol
+X	nc	nd	X	Charmm	4.0	2	180.0	# estimated, intrpol
+X	nc	os	X	Charmm	4.8	2	180.0	# estimated, intrpol.
+X	nc	p2	X	Charmm	5.4	2	180.0	# estimated, intrpol.
+X	nc	pc	X	Charmm	6.6	2	180.0	# estimated, intrpol.
+X	nc	pd	X	Charmm	6.6	2	180.0	# estimated, intrpol.
+X	nc	ss	X	Charmm	4.8	2	180.0	# estimated, intrpol.
+X	nd	nd	X	Charmm	4.0	2	180.0	# estimated, intrpol
+X	nd	os	X	Charmm	4.8	2	180.0	# NEW
+X	nd	p2	X	Charmm	5.4	2	180.0	# estimated, intrpol.
+X	nd	pc	X	Charmm	6.6	2	180.0	# estimated, intrpol.
+X	nd	pd	X	Charmm	6.6	2	180.0	# estimated, intrpol.
+X	nd	ss	X	Charmm	4.8	2	180.0	# NEW
+X	ne	n3	X	Charmm	6.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=12.2
+X	ne	n4	X	Charmm	8.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=24.0
+X	ne	na	X	Charmm	1.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.4
+X	ne	ne	X	Charmm	1.2	2	180.0	# single bond, intrpol
+X	ne	nf	X	Charmm	3.0	2	180.0	2.8	1	0.0	# double bond
+X	ne	nh	X	Charmm	2.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.6
+X	ne	no	X	Charmm	0.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.5
+X	ne	oh	X	Charmm	3.2	2	180.0
+X	ne	os	X	Charmm	3.0	2	180.0
+X	ne	p4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
+X	ne	p5	X	Charmm	1.0	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=3.0
+X	ne	pe	X	Charmm	0.6	1	0.0	# single bond
+X	ne	pf	X	Charmm	5.4	2	180.0	# estimated, intrpol.
+X	ne	px	X	Charmm	1.0	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; corrected in 2025 from 3 3.000
+X	ne	sh	X	Charmm	2.1	2	180.0
+X	ne	ss	X	Charmm	2.8	2	180.0	1.3	1	180.0
+X	ne	sx	X	Charmm	1.5	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
+X	ne	sy	X	Charmm	0.5	3	180.0	6.8	1	180.0	# IDIVF=3.0/3.0: Kchi = PK/IDIVF, PK=1.5/20.4
+X	nf	n3	X	Charmm	6.1	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=12.2
+X	nf	n4	X	Charmm	8.0	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=24.0
+X	nf	na	X	Charmm	1.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.4
+X	nf	nf	X	Charmm	1.2	2	180.0	# single bond, intrpol
+X	nf	nh	X	Charmm	2.8	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.6
+X	nf	no	X	Charmm	0.75	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.5
+X	nf	oh	X	Charmm	3.2	2	180.0
+X	nf	os	X	Charmm	3.0	2	180.0
+X	nf	p4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
+X	nf	p5	X	Charmm	1.0	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=3.0
+X	nf	pe	X	Charmm	5.4	2	180.0	# NEW
+X	nf	pf	X	Charmm	0.6	1	0.0	# single bond
+X	nf	px	X	Charmm	1.0	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.0; corrected in 2025 from 3 3.000
+X	nf	sh	X	Charmm	2.1	2	180.0
+X	nf	ss	X	Charmm	2.8	2	180.0	1.3	1	180.0
+X	nf	sx	X	Charmm	1.5	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
+X	nf	sy	X	Charmm	0.5	3	180.0	6.8	1	180.0	# IDIVF=3.0/3.0: Kchi = PK/IDIVF, PK=1.5/20.4
+X	nh	nh	X	Charmm	1.8	3	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=7.2
+X	nh	no	X	Charmm	2.55	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=10.2
+X	nh	oh	X	Charmm	1.5	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
+X	nh	os	X	Charmm	1.5	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
+X	nh	p2	X	Charmm	1.4	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.8
+X	nh	p3	X	Charmm	2.35	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=9.4
+X	nh	p4	X	Charmm	1.175	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.7
+X	nh	p5	X	Charmm	0.8	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=4.8
+X	nh	pe	X	Charmm	1.4	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.8
+X	nh	pf	X	Charmm	1.4	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.8
+X	nh	px	X	Charmm	1.175	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=4.7
+X	nh	py	X	Charmm	0.8	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=4.8
+X	nh	s4	X	Charmm	0.75	2	0.0	0.1	3	180.0	# IDIVF=4.0/4.0: Kchi = PK/IDIVF, PK=3.0/0.4
+X	nh	s6	X	Charmm	0.1	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.6
+X	nh	sh	X	Charmm	1.6	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.2
+X	nh	ss	X	Charmm	2.1	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.2
+X	nh	sx	X	Charmm	0.75	2	0.0	0.1	3	180.0	# IDIVF=4.0/4.0: Kchi = PK/IDIVF, PK=3.0/0.4
+X	nh	sy	X	Charmm	0.1	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.6
+X	no	no	X	Charmm	0.4	4	180.0	1.8	2	180.0	# IDIVF=4.0/4.0: Kchi = PK/IDIVF, PK=1.6/7.2
+X	no	oh	X	Charmm	3.9	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=7.8
+X	no	os	X	Charmm	3.0	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=6.0
+X	no	p2	X	Charmm	0.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.6; corrected in 2025 from 1 0.3
+X	no	p3	X	Charmm	1.9	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=7.6
+X	no	p4	X	Charmm	0.575	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.3
+X	no	p5	X	Charmm	2.4	2	0.0	0.4	3	0.0	# IDIVF=6.0/6.0: Kchi = PK/IDIVF, PK=14.4/2.4
+X	no	pe	X	Charmm	0.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.6; corrected in 2025 from 1 0.3
+X	no	pf	X	Charmm	0.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.6; corrected in 2025 from 1 0.3
+X	no	px	X	Charmm	0.575	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.3
+X	no	py	X	Charmm	2.4	2	0.0	0.4	3	0.0	# IDIVF=6.0/6.0: Kchi = PK/IDIVF, PK=14.4/2.4
+X	no	s4	X	Charmm	2.6	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=10.4
+X	no	s6	X	Charmm	0.333333	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=2.0
+X	no	sh	X	Charmm	2.3	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.6
+X	no	ss	X	Charmm	2.7	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=5.4
+X	no	sx	X	Charmm	2.6	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=10.4
+X	no	sy	X	Charmm	0.333333	2	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=2.0
+X	oh	oh	X	Charmm	1.6	2	0.0
+X	oh	os	X	Charmm	1.6	2	0.0
+X	oh	p2	X	Charmm	1.5	2	180.0
+X	oh	p3	X	Charmm	0.4	3	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.8
+X	oh	p4	X	Charmm	0.7	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.4
+X	oh	p5	X	Charmm	0.533333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.6
+X	oh	pe	X	Charmm	1.5	2	180.0
+X	oh	pf	X	Charmm	1.5	2	180.0
+X	oh	px	X	Charmm	0.7	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.4
+X	oh	py	X	Charmm	0.533333	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.6
+X	oh	s4	X	Charmm	5.0	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=10.0
+X	oh	s6	X	Charmm	9.5	1	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=28.5
+X	oh	sh	X	Charmm	2.4	2	0.0
+X	oh	ss	X	Charmm	2.4	2	0.0
+X	oh	sx	X	Charmm	5.0	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=10.0
+X	oh	sy	X	Charmm	9.5	1	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=28.5
+X	os	os	X	Charmm	1.0	1	0.0
+X	os	p2	X	Charmm	3.0	2	180.0	2.0	1	180.0
+X	os	p3	X	Charmm	2.2	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.4
+X	os	p4	X	Charmm	1.05	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.1
+X	os	p5	X	Charmm	0.8	2	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=2.4
+X	os	pe	X	Charmm	3.0	2	180.0	2.0	1	180.0
+X	os	pf	X	Charmm	3.0	2	180.0	2.0	1	180.0
+X	os	px	X	Charmm	1.05	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.1
+X	os	py	X	Charmm	0.8	2	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=2.4
+X	os	s4	X	Charmm	1.65	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.3
+X	os	s6	X	Charmm	1.2	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=3.6
+X	os	sh	X	Charmm	1.8	2	0.0
+X	os	ss	X	Charmm	2.2	2	0.0
+X	os	sx	X	Charmm	1.65	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.3
+X	os	sy	X	Charmm	1.2	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=3.6
+X	p2	p2	X	Charmm	6.6	2	180.0	# estimated, intrpol.
+X	p2	p3	X	Charmm	1.2	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.4
+X	p2	p4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
+X	p2	p5	X	Charmm	6.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=20.0; estimated !!!
+X	p2	pc	X	Charmm	6.6	2	180.0	# estimated, intrpol.
+X	p2	pd	X	Charmm	6.6	2	180.0	# estimated, intrpol.
+X	p2	pe	X	Charmm	6.6	2	180.0	# estimated, intrpol.
+X	p2	pf	X	Charmm	6.6	2	180.0	# estimated, intrpol.
+X	p2	s4	X	Charmm	6.65	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=13.3; estimated !!!
+X	p2	s6	X	Charmm	6.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=20.0; estimated !!!
+X	p2	sh	X	Charmm	1.4	2	180.0
+X	p2	ss	X	Charmm	1.4	2	180.0
+X	p3	p3	X	Charmm	0.5	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.0
+X	p3	p4	X	Charmm	0.9	1	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=3.6
+X	p3	p5	X	Charmm	1.833333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=11.0
+X	p3	px	X	Charmm	0.9	1	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=3.6
+X	p3	py	X	Charmm	1.833333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=11.0
+X	p3	s4	X	Charmm	3.85	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=15.4
+X	p3	s6	X	Charmm	0.266667	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.6
+X	p3	sh	X	Charmm	4.6	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=9.2
+X	p3	ss	X	Charmm	1.15	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.3
+X	p3	sx	X	Charmm	3.85	2	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=15.4
+X	p3	sy	X	Charmm	0.266667	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.6
+X	p4	p4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; estimated !!!
+X	p4	p5	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; estimated !!!
+X	p4	s4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; estimated !!!
+X	p4	s6	X	Charmm	6.65	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=39.9; estimated !!!
+X	p4	sh	X	Charmm	0.25	1	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.5
+X	p4	ss	X	Charmm	0.6	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.2
+X	p5	p5	X	Charmm	6.666667	2	180.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=60.0; estimated !!!
+X	p5	s4	X	Charmm	6.666667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=40.0; estimated !!!
+X	p5	s6	X	Charmm	6.666667	2	180.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=60.0; estimated !!!
+X	p5	sh	X	Charmm	0.3	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.9
+X	p5	ss	X	Charmm	3.8	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=11.4
+X	pc	pc	X	Charmm	7.2	2	180.0	# estimated, intrpol.
+X	pc	pd	X	Charmm	7.2	2	180.0	# estimated, intrpol.
+X	pd	pd	X	Charmm	7.2	2	180.0	# estimated, intrpol.
+X	pe	p3	X	Charmm	1.2	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.4
+X	pe	pe	X	Charmm	1.2	2	180.0	# single bond
+X	pe	px	X	Charmm	2.45	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.9
+X	pe	py	X	Charmm	1.9	1	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=5.7
+X	pe	sh	X	Charmm	1.4	2	180.0
+X	pe	ss	X	Charmm	1.4	2	180.0
+X	pe	sx	X	Charmm	1.5	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
+X	pe	sy	X	Charmm	0.4	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.2
+X	pf	p3	X	Charmm	1.2	1	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=2.4
+X	pf	pf	X	Charmm	1.2	2	180.0	# single bond
+X	pf	px	X	Charmm	2.45	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=4.9
+X	pf	py	X	Charmm	1.9	1	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=5.7
+X	pf	sh	X	Charmm	1.4	2	180.0
+X	pf	ss	X	Charmm	1.4	2	180.0
+X	pf	sx	X	Charmm	1.5	2	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=3.0
+X	pf	sy	X	Charmm	0.4	3	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=1.2
+X	px	px	X	Charmm	1.45	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=5.8
+X	px	py	X	Charmm	0.316667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.9
+X	px	sh	X	Charmm	0.25	1	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.5
+X	px	ss	X	Charmm	0.6	2	180.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.2
+X	px	sx	X	Charmm	0.85	1	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=3.4
+X	px	sy	X	Charmm	0.116667	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=0.7
+X	py	py	X	Charmm	0.6	2	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=5.4
+X	py	sh	X	Charmm	0.3	3	0.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=0.9
+X	py	ss	X	Charmm	3.8	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=11.4
+X	py	sx	X	Charmm	0.266667	3	0.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=1.6
+X	py	sy	X	Charmm	0.277778	3	0.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=2.5
+X	s4	s4	X	Charmm	6.65	2	180.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=26.6; estimated !!!
+X	s4	s6	X	Charmm	6.666667	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=40.0; estimated !!!
+X	s6	s6	X	Charmm	6.666667	2	180.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=60.0; estimated !!!
+X	sh	s4	X	Charmm	0.7	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.4
+X	sh	s6	X	Charmm	4.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=14.0
+X	sh	sh	X	Charmm	5.6	3	0.0
+X	sh	ss	X	Charmm	5.3	3	0.0
+X	sh	sx	X	Charmm	0.7	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=1.4
+X	sh	sy	X	Charmm	4.666667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=14.0
+X	ss	s4	X	Charmm	0.3	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.6
+X	ss	s6	X	Charmm	3.066667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=9.2
+X	ss	ss	X	Charmm	0.0	3	0.0
+X	ss	sx	X	Charmm	0.3	3	0.0	# IDIVF=2.0: Kchi = PK/IDIVF, PK=0.6
+X	ss	sy	X	Charmm	3.066667	2	180.0	# IDIVF=3.0: Kchi = PK/IDIVF, PK=9.2
+X	sx	sx	X	Charmm	0.625	3	0.0	# IDIVF=4.0: Kchi = PK/IDIVF, PK=2.5
+X	sx	sy	X	Charmm	4.333333	2	180.0	# IDIVF=6.0: Kchi = PK/IDIVF, PK=26.0
+X	sy	sy	X	Charmm	0.155556	2	180.0	# IDIVF=9.0: Kchi = PK/IDIVF, PK=1.4
 end TorsionTypes
 
 begin InversionTypes
 //Center	Sat1	Sat2	Sat3	AmberImproper v2 (= 2 x PK)
-c	X	X	o	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
-c	X	o	o	AmberImproper	2.2	# PK=1.1; JCC,7,(1986),230
 c	c2	hc	o	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 c	c3	o	oh	AmberImproper	2.2	# PK=1.1; 
 c	ca	ca	oh	AmberImproper	2.2	# PK=1.1; (not used in tyr!)
@@ -12878,8 +12875,6 @@ c2	c	c2	c3	AmberImproper	2.2	# PK=1.1;
 c2	c2	c3	hc	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 c2	c3	c2	n2	AmberImproper	2.2	# PK=1.1; 
 c2	c3	c2	na	AmberImproper	2.2	# PK=1.1; 
-ca	X	X	ha	AmberImproper	2.2	# PK=1.1; bsd.on C6H6 nmodes
-ca	X	n2	n2	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
 ca	c	ca	c3	AmberImproper	2.2	# PK=1.1; 
 ca	c2	c3	hc	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 ca	c3	ca	n2	AmberImproper	2.2	# PK=1.1; 
@@ -12893,16 +12888,20 @@ ca	ca	ca	i	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 ca	ca	n2	n2	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
 ca	n2	c2	n2	AmberImproper	2.2	# PK=1.1; dac guess, 9/94
 ca	na	n2	n2	AmberImproper	2.2	# PK=1.1; dac, 10/94
-cc	X	X	X	AmberImproper	21.0	# PK=10.5; Junmei, 2025
-cd	X	X	X	AmberImproper	21.0	# PK=10.5; Junmei, 2025
-n	X	X	hn	AmberImproper	2.2	# PK=1.1; JCC,7,(1986),230
-n	X	c3	c3	AmberImproper	2.2	# PK=1.1; JCC,7,(1986),230
 n	c	c3	hn	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
 n	c	c3	o	AmberImproper	2.2	# PK=1.1; Junmei et al.1999
-n2	X	X	hn	AmberImproper	2.2	# PK=1.1; JCC,7,(1986),230
-na	X	X	hn	AmberImproper	2.2	# PK=1.1; JCC,7,(1986),230
 na	c2	c2	c3	AmberImproper	2.2	# PK=1.1; 
 na	ca	ca	c3	AmberImproper	2.2	# PK=1.1; 
+c	X	o	o	AmberImproper	2.2	# PK=1.1; JCC,7,(1986),230
+ca	X	n2	n2	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
+n	X	c3	c3	AmberImproper	2.2	# PK=1.1; JCC,7,(1986),230
+c	X	X	o	AmberImproper	21.0	# PK=10.5; JCC,7,(1986),230
+ca	X	X	ha	AmberImproper	2.2	# PK=1.1; bsd.on C6H6 nmodes
+n	X	X	hn	AmberImproper	2.2	# PK=1.1; JCC,7,(1986),230
+n2	X	X	hn	AmberImproper	2.2	# PK=1.1; JCC,7,(1986),230
+na	X	X	hn	AmberImproper	2.2	# PK=1.1; JCC,7,(1986),230
+cc	X	X	X	AmberImproper	21.0	# PK=10.5; Junmei, 2025
+cd	X	X	X	AmberImproper	21.0	# PK=10.5; Junmei, 2025
 nc	X	X	X	AmberImproper	21.0	# PK=10.5; Junmei, 2025
 nd	X	X	X	AmberImproper	21.0	# PK=10.5; Junmei, 2025
 end InversionTypes
