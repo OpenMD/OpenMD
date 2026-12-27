@@ -52,7 +52,8 @@
 
 namespace OpenMD {
 
-  InversionStamp::InversionStamp() : hasOverride_(false) {}
+  InversionStamp::InversionStamp() :
+      defaultSatellites_(false), hasOverride_(false) {}
 
   InversionStamp::~InversionStamp() {}
 

@@ -52,6 +52,8 @@
 #define copysign _copysign
 #endif
 
+#include <cmath>
+
 #include "utils/Constants.hpp"
 
 namespace OpenMD {
@@ -64,6 +66,7 @@ namespace OpenMD {
        V_{inv} = \frac{d_0}{2} \left(\phi - \phi_0\right)^2
      \f]
  *
+ * where phi is signed, and the difference is wrapped into [-pi, pi].
  */
   class HarmonicInversionType : public InversionType {
   public:
@@ -71,13 +74,20 @@ namespace OpenMD {
         InversionType(), d0_(d0), phi0_(phi0) {}
 
     virtual void calcForce(RealType phi, RealType& V, RealType& dVdPhi) {
-      RealType dp = phi - phi0_;
+      // shortest way around the circle, so that phi = -179 and phi0 = 180 are
+      // one degree apart:
+      RealType dp = std::remainder(phi - phi0_, 2.0 * Constants::PI);
 
       V      = 0.5 * d0_ * dp * dp;
       dVdPhi = d0_ * dp;
     }
 
     virtual InversionKey getKey() { return itAngle; }
+
+    // even in phi only when phi0 is a multiple of 180 degrees:
+    virtual bool isHanded() {
+      return d0_ != 0.0 && std::fabs(std::sin(phi0_)) > 1.0E-6;
+    }
     friend std::ostream& operator<<(std::ostream& os,
                                     HarmonicInversionType& ttt);
 

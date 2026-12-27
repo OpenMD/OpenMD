@@ -227,84 +227,35 @@ namespace OpenMD {
 
   BondType* ForceField::getBondType(const std::string& at1,
                                     const std::string& at2) {
-    std::vector<std::string> keys;
-    keys.push_back(at1);
-    keys.push_back(at2);
+    std::vector<std::string> keys {at1, at2};
 
     // try exact match first
     BondType* bondType = bondTypeCont_.find(keys);
-    if (bondType) {
-      return bondType;
-    } else {
-      AtomType* atype1;
-      AtomType* atype2;
-      std::vector<std::string> at1key;
-      at1key.push_back(at1);
-      atype1 = atomTypeCont_.find(at1key);
+    if (bondType) { return bondType; }
 
-      std::vector<std::string> at2key;
-      at2key.push_back(at2);
-      atype2 = atomTypeCont_.find(at2key);
+    const auto c1 = typeCandidates(getAtomType(at1), wildCardAtomTypeName_);
+    const auto c2 = typeCandidates(getAtomType(at2), wildCardAtomTypeName_);
 
-      // query atom types for their chains of responsibility
-      std::vector<AtomType*> at1Chain = atype1->allYourBase();
-      std::vector<AtomType*> at2Chain = atype2->allYourBase();
+    // fewest wild cards, then the closest base types, then file order:
+    using Score = std::tuple<int, int, int>;
+    Score bestScore;
+    BondType* bestType = NULL;
 
-      std::vector<AtomType*>::iterator i;
-      std::vector<AtomType*>::iterator j;
+    for (const auto& i : c1) {
+      for (const auto& j : c2) {
+        auto found = bondTypeCont_.findEntry({i.name, j.name});
+        if (found.second == NULL) continue;
 
-      int ii = 0;
-      int jj = 0;
-      int bondTypeScore;
-
-      std::vector<std::pair<int, std::vector<std::string>>> foundBonds;
-
-      for (i = at1Chain.begin(); i != at1Chain.end(); ++i) {
-        jj = 0;
-        for (j = at2Chain.begin(); j != at2Chain.end(); ++j) {
-          bondTypeScore = ii + jj;
-
-          std::vector<std::string> myKeys;
-          myKeys.push_back((*i)->getName());
-          myKeys.push_back((*j)->getName());
-
-          BondType* bondType = bondTypeCont_.find(myKeys);
-          if (bondType) {
-            foundBonds.push_back(std::make_pair(bondTypeScore, myKeys));
-          }
-          jj++;
+        Score score(i.wild + j.wild, i.depth + j.depth, found.first);
+        if (bestType == NULL || score < bestScore) {
+          bestScore = score;
+          bestType  = found.second;
         }
-        ii++;
-      }
-
-      if (!foundBonds.empty()) {
-        // sort the foundBonds by the score:
-        std::sort(foundBonds.begin(), foundBonds.end());
-
-        std::vector<std::string> theKeys = foundBonds[0].second;
-
-        BondType* bestType = bondTypeCont_.find(theKeys);
-
-        return bestType;
-      } else {
-        // if no exact match found, try wild card match
-        return bondTypeCont_.find(keys, wildCardAtomTypeName_);
       }
     }
+    return bestType;
   }
 
-  /**
-   * Finds the best bend type for three atom types.  An exact match is
-   * always used if there is one.  Otherwise, every combination of the
-   * atom types, their base types, and the wild card is considered, and
-   * the best match is chosen by (in order of importance):
-   *
-   *   1. no wild card on the central atom,
-   *   2. the most specific type for the central atom,
-   *   3. the fewest wild cards on the end atoms,
-   *   4. the most specific types for the end atoms,
-   *   5. the order of the entries in the force field file.
-   */
   BendType* ForceField::getBendType(const std::string& at1,
                                     const std::string& at2,
                                     const std::string& at3) {
@@ -453,71 +404,37 @@ namespace OpenMD {
 
   NonBondedInteractionType* ForceField::getNonBondedInteractionType(
       const std::string& at1, const std::string& at2) {
-    std::vector<std::string> keys;
-    keys.push_back(at1);
-    keys.push_back(at2);
+    std::vector<std::string> keys {at1, at2};
 
     // try exact match first
     NonBondedInteractionType* nbiType =
         nonBondedInteractionTypeCont_.find(keys);
-    if (nbiType) {
-      return nbiType;
-    } else {
-      AtomType* atype1;
-      AtomType* atype2;
-      std::vector<std::string> at1key;
-      at1key.push_back(at1);
-      atype1 = atomTypeCont_.find(at1key);
+    if (nbiType) { return nbiType; }
 
-      std::vector<std::string> at2key;
-      at2key.push_back(at2);
-      atype2 = atomTypeCont_.find(at2key);
+    // Then the closest base types, with ties going to the entry that comes
+    // first in the force field file.  An explicit interaction replaces the
+    // mixing rules, so there are no wild cards here.
+    const auto chain1 = getAtomType(at1)->allYourBase();
+    const auto chain2 = getAtomType(at2)->allYourBase();
 
-      // query atom types for their chains of responsibility
-      std::vector<AtomType*> at1Chain = atype1->allYourBase();
-      std::vector<AtomType*> at2Chain = atype2->allYourBase();
+    using Score = std::pair<int, int>;
+    Score bestScore;
+    NonBondedInteractionType* bestType = NULL;
 
-      std::vector<AtomType*>::iterator i;
-      std::vector<AtomType*>::iterator j;
+    for (std::size_t i = 0; i < chain1.size(); ++i) {
+      for (std::size_t j = 0; j < chain2.size(); ++j) {
+        auto found = nonBondedInteractionTypeCont_.findEntry(
+            {chain1[i]->getName(), chain2[j]->getName()});
+        if (found.second == NULL) continue;
 
-      int ii = 0;
-      int jj = 0;
-      int nbiTypeScore;
-
-      std::vector<std::pair<int, std::vector<std::string>>> foundNBI;
-
-      for (i = at1Chain.begin(); i != at1Chain.end(); ++i) {
-        jj = 0;
-        for (j = at2Chain.begin(); j != at2Chain.end(); ++j) {
-          nbiTypeScore = ii + jj;
-
-          std::vector<std::string> myKeys;
-          myKeys.push_back((*i)->getName());
-          myKeys.push_back((*j)->getName());
-
-          NonBondedInteractionType* nbiType =
-              nonBondedInteractionTypeCont_.find(myKeys);
-          if (nbiType) {
-            foundNBI.push_back(std::make_pair(nbiTypeScore, myKeys));
-          }
-          jj++;
+        Score score(static_cast<int>(i + j), found.first);
+        if (bestType == NULL || score < bestScore) {
+          bestScore = score;
+          bestType  = found.second;
         }
-        ii++;
-      }
-
-      if (!foundNBI.empty()) {
-        // sort the foundNBI by the score:
-        std::sort(foundNBI.begin(), foundNBI.end());
-        std::vector<std::string> theKeys = foundNBI[0].second;
-
-        NonBondedInteractionType* bestType =
-            nonBondedInteractionTypeCont_.find(theKeys);
-        return bestType;
-      } else {
-        // if no exact match found, try wild card match
-        return nonBondedInteractionTypeCont_.find(keys, wildCardAtomTypeName_);
       }
     }
+    return bestType;
   }
 
   BondType* ForceField::getExactBondType(const std::string& at1,

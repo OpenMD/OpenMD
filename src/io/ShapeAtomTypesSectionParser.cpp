@@ -68,7 +68,7 @@ namespace OpenMD {
   void ShapeAtomTypesSectionParser::parseLine(ForceField& ff,
                                               const std::string& line,
                                               int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
 
     if (tokenizer.countTokens() >= 2) {
       std::string shapeTypeName = tokenizer.nextToken();
@@ -84,6 +84,7 @@ namespace OpenMD {
       }
 
       parseShapeFile(ff, shapeFile, atomType);
+      checkForExtraValues(tokenizer.getRemainingString(), lineNo);
 
     } else {
       snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
@@ -155,7 +156,7 @@ namespace OpenMD {
       if (buffer[0] != '!' && buffer[0] != '#') {
         // end marks section completion
         if (isEndLine(buffer)) break;
-        StringTokenizer tokenInfo(buffer);
+        ParameterTokenizer tokenInfo(buffer);
         // blank lines are ignored
         if (tokenInfo.countTokens() != 0) {
           if (tokenInfo.countTokens() < 5) {
@@ -191,7 +192,7 @@ namespace OpenMD {
       if (buffer[0] != '!' && buffer[0] != '#') {
         // end marks section completion
         if (isEndLine(buffer)) break;
-        StringTokenizer tokenInfo1(buffer);
+        ParameterTokenizer tokenInfo1(buffer);
         // blank lines are ignored
         if (tokenInfo1.countTokens() != 0) {
           if (tokenInfo1.countTokens() < 4) {
@@ -235,7 +236,7 @@ namespace OpenMD {
       if (buffer[0] != '!' && buffer[0] != '#') {
         // end marks section completion
         if (isEndLine(buffer)) break;
-        StringTokenizer tokenInfo2(buffer);
+        ParameterTokenizer tokenInfo2(buffer);
         // blank lines are ignored
         if (tokenInfo2.countTokens() != 0) {
           if (tokenInfo2.countTokens() < 4) {
@@ -279,7 +280,7 @@ namespace OpenMD {
       if (buffer[0] != '!' && buffer[0] != '#') {
         // end marks section completion
         if (isEndLine(buffer)) break;
-        StringTokenizer tokenInfo3(buffer);
+        ParameterTokenizer tokenInfo3(buffer);
         // blank lines are ignored
         if (tokenInfo3.countTokens() != 0) {
           if (tokenInfo3.countTokens() < 4) {

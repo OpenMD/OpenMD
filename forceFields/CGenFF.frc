@@ -3,6 +3,10 @@
 // https://mackerell.umaryland.edu/download.php?filename=CHARMM_ff_params_files/toppar_all36a_cgenff.tgz
 // Mixing: arithmetic sigma, geometric epsilon (CHARMM default).
 // Atom charges are residue-specific in CGenFF; see ChargeAtomTypes (zero) and use resi2inc.py to build molecule files with charges.
+// Impropers: for a CHARMM improper A B C D, write inversion { center(A);
+// satellites(B, D, C); } in the molecule (resi2inc.py does this).  The constants
+// were worked out for that order; an inversion that is not listed takes its
+// satellites in order of atom index, which gives a slightly different energy.
 
 begin Options
 	Name                        "CGenFF"
@@ -5759,7 +5763,7 @@ SG311	CG321	CG321	SG311	Opls	0.0	0.0	0.2
 end TorsionTypes
 
 begin InversionTypes
-//Center	Sat1	Sat2	Sat3	ImproperCosine Kchi n delta
+//Center	Sat1	Sat2	Sat3	ImproperCosine Kchi n delta  [...]
 //  or  Harmonic d0 phi0   (V = 1/2 d0 (phi - phi0)^2; d0 in kcal/mol/deg^2, phi0 in deg)
 CG2D1	CG331	HGA4	NG2D1	Harmonic	0.004513	180.0	# CHARMM K=25 g=0.544; satellites (B,D,C)=CG331 HGA4 NG2D1
 CG2D1	CG331	HGR52	NG2P1	Harmonic	0.00371187	180.0	# CHARMM K=18 g=0.582; satellites (B,D,C)=CG331 HGR52 NG2P1

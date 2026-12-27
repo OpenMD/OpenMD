@@ -69,8 +69,9 @@ namespace OpenMD {
    \right)^{n} - \left( \frac{\sigma}{r} \right)^{m}\right] \f]
    * and
    \f[
-   r_{s} = e^{\frac{m \log (\sigma )+\log (m)-n \log (\sigma )-\log (n)}{m-n}}
+   r_{s} = \sigma \left(\frac{n}{m}\right)^{1/(n-m)}
    \f]
+   * and V(r) = 0 for r_{ij} \ge r_{s}.
    */
   class ShiftedMieBondType : public BondType {
   public:
@@ -82,7 +83,8 @@ namespace OpenMD {
       n       = myNrep;
       m       = myMatt;
 
-      rS_ = exp(log(pow(sigma, m - n) * RealType(m) / n));
+      // location of the minimum of the Mie potential:
+      rS_ = sigma * pow(RealType(n) / m, 1.0 / RealType(n - m));
 
       nmScale_ = n * pow(RealType(n) / m, RealType(m) / (n - m)) / (n - m);
 
@@ -97,6 +99,13 @@ namespace OpenMD {
     }
 
     virtual void calcForce(RealType r, RealType& V, RealType& dVdr) {
+      // purely repulsive: truncated (and shifted to zero) at the minimum
+      if (r >= rS_) {
+        V    = 0.0;
+        dVdr = 0.0;
+        return;
+      }
+
       RealType ros, ri, rin, rim, rin1, rim1;
 
       ros  = r / sigma;

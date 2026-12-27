@@ -84,6 +84,15 @@ namespace OpenMD {
         throw OpenMDException(oss.str());
       }
     }
+    /**
+     * Marks satellites that were filled in from the bond list, so that their
+     * order carries no meaning.
+     */
+    void setDefaultSatellites(const std::vector<int>& sats) {
+      setSatellites(sats);
+      defaultSatellites_ = true;
+    }
+    bool hasDefaultSatellites() { return defaultSatellites_; }
     void overrideType(std::string type, std::vector<RealType> pars) {
       orType_      = type;
       orPars_      = pars;
@@ -99,6 +108,7 @@ namespace OpenMD {
   private:
     int center_;
     std::vector<int> satellites_;
+    bool defaultSatellites_;
     bool hasOverride_;
     std::string orType_;
     std::vector<RealType> orPars_;

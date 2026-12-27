@@ -61,7 +61,7 @@ namespace OpenMD {
 
   void StickyAtomTypesSectionParser::parseLine(ForceField& ff,
                                                const string& line, int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens  = tokenizer.countTokens();
     RealType dus = options_.getDistanceUnitScaling();
     RealType eus = options_.getEnergyUnitScaling();
@@ -92,6 +92,7 @@ namespace OpenMD {
         bool isPower = false;
 
         sa.makeSticky(w0, v0, v0p, rl, ru, rlp, rup, isPower);
+        checkForExtraValues(tokenizer.getRemainingString(), lineNo);
 
       } else {
         snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,

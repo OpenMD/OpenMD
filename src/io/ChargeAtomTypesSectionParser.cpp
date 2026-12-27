@@ -62,7 +62,7 @@ namespace OpenMD {
   void ChargeAtomTypesSectionParser::parseLine(ForceField& ff,
                                                const std::string& line,
                                                int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     if (nTokens < 2) {
@@ -82,6 +82,7 @@ namespace OpenMD {
         FixedChargeAdapter fca = FixedChargeAdapter(atomType);
         RealType charge        = cus_ * tokenizer.nextTokenAsDouble();
         fca.makeFixedCharge(charge);
+        checkForExtraValues(tokenizer.getRemainingString(), lineNo);
       } else {
         snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
                  "ChargeAtomTypesSectionParser Error: Can not find matching "

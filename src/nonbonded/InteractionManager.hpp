@@ -51,6 +51,7 @@
 #include <memory>
 
 #include "brains/SimInfo.hpp"
+#include "nonbonded/Buckingham.hpp"
 #include "nonbonded/EAM.hpp"
 #include "nonbonded/Electrostatic.hpp"
 #include "nonbonded/GB.hpp"
@@ -113,6 +114,7 @@ namespace OpenMD {
     std::shared_ptr<Electrostatic> electrostatic_ {nullptr};
     std::shared_ptr<RepulsivePower> repulsivePower_ {nullptr};
     std::shared_ptr<Mie> mie_ {nullptr};
+    std::shared_ptr<Buckingham> buckingham_ {nullptr};
     std::shared_ptr<MAW> maw_ {nullptr};
     std::shared_ptr<InversePowerSeries> inversePowerSeries_ {nullptr};
 

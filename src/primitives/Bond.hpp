@@ -58,6 +58,7 @@
 #include "primitives/Atom.hpp"
 #include "primitives/ShortRangeInteraction.hpp"
 #include "types/BondType.hpp"
+#include "utils/simError.h"
 
 namespace OpenMD {
 
@@ -75,15 +76,30 @@ namespace OpenMD {
     void calcForce(bool doParticlePot) {
       RealType len;
       RealType dvdr;
-      Vector3d r12;
-      Vector3d force;
+      Vector3d r21;
+      Vector3d force(0.0);
 
-      r12 = atoms_[1]->getPos() - atoms_[0]->getPos();
-      snapshotMan_->getCurrentSnapshot()->wrapVector(r12);
-      len = r12.length();
+      r21 = atoms_[1]->getPos() - atoms_[0]->getPos();
+      snapshotMan_->getCurrentSnapshot()->wrapVector(r21);
+      len = r21.length();
       bondType_->calcForce(len, potential_, dvdr);
 
-      force = r12 * (-dvdr / len);
+      if (len > 0.0) {
+        force = r21 * (-dvdr / len);
+      } else if (dvdr != 0.0) {
+        // The force has a size but no direction.  If dvdr is zero (e.g. a
+        // harmonic bond with r0 = 0), the potential is smooth at r = 0 and the
+        // force really is zero.
+        snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                 "Bond::calcForce: atoms %d (%s) and %d (%s) are bonded and at\n"
+                 "\tthe same position, so the direction of the bond force is\n"
+                 "\tundefined.\n",
+                 atoms_[0]->getGlobalIndex(), atoms_[0]->getType().c_str(),
+                 atoms_[1]->getGlobalIndex(), atoms_[1]->getType().c_str());
+        painCave.isFatal  = 1;
+        painCave.severity = OPENMD_ERROR;
+        simError();
+      }
 
       atoms_[0]->addFrc(-force);
       atoms_[1]->addFrc(force);
@@ -94,9 +110,9 @@ namespace OpenMD {
     }
 
     RealType getValue(int snap) {
-      Vector3d r12 = atoms_[1]->getPos(snap) - atoms_[0]->getPos(snap);
-      snapshotMan_->getSnapshot(snap)->wrapVector(r12);
-      return r12.length();
+      Vector3d r21 = atoms_[1]->getPos(snap) - atoms_[0]->getPos(snap);
+      snapshotMan_->getSnapshot(snap)->wrapVector(r21);
+      return r21.length();
     }
 
     RealType getPotential() { return potential_; }

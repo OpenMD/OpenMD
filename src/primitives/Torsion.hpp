@@ -55,6 +55,7 @@
 #ifndef PRIMITIVES_TORSION_HPP
 #define PRIMITIVES_TORSION_HPP
 
+#include <cmath>
 #include <limits>
 
 #include "primitives/Atom.hpp"
@@ -86,17 +87,18 @@ namespace OpenMD {
     virtual ~Torsion() {}
     virtual void calcForce(RealType& angle, bool doParticlePot);
 
+    /** Signed torsion angle (IUPAC) in radians, between -pi and pi. */
     RealType getValue(int snapshotNo) {
       Vector3d pos1 = atoms_[0]->getPos(snapshotNo);
       Vector3d pos2 = atoms_[1]->getPos(snapshotNo);
       Vector3d pos3 = atoms_[2]->getPos(snapshotNo);
       Vector3d pos4 = atoms_[3]->getPos(snapshotNo);
 
-      Vector3d r21 = pos1 - pos2;
+      Vector3d r21 = pos2 - pos1;
       snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r21);
-      Vector3d r32 = pos2 - pos3;
+      Vector3d r32 = pos3 - pos2;
       snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r32);
-      Vector3d r43 = pos3 - pos4;
+      Vector3d r43 = pos4 - pos3;
       snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r43);
 
       //  Calculate the cross products and distances
@@ -113,14 +115,7 @@ namespace OpenMD {
       */
       if (rA * rB < OpenMD::epsilon) return numeric_limits<double>::quiet_NaN();
 
-      A.normalize();
-      B.normalize();
-
-      //  Calculate the sin and cos
-      RealType cos_phi = dot(A, B);
-      if (cos_phi > 1.0) cos_phi = 1.0;
-      if (cos_phi < -1.0) cos_phi = -1.0;
-      return acos(cos_phi);
+      return atan2(r32.length() * dot(A, r43), dot(A, B));
     }
 
     RealType getPotential() { return potential_; }

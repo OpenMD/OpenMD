@@ -55,6 +55,9 @@
 #ifndef PRIMITIVES_INVERSION_HPP
 #define PRIMITIVES_INVERSION_HPP
 
+#include <cmath>
+#include <limits>
+
 #include "primitives/Atom.hpp"
 #include "primitives/ShortRangeInteraction.hpp"
 #include "types/InversionType.hpp"
@@ -84,6 +87,10 @@ namespace OpenMD {
     virtual ~Inversion() {}
     virtual void calcForce(RealType& angle, bool doParticlePot);
 
+    /**
+     * Signed inversion angle (IUPAC) in radians, between -pi and pi.  Swapping
+     * two satellites changes the sign.
+     */
     RealType getValue(int snapshotNo) {
       // In OpenMD's version of an inversion, the central atom
       // comes first.  However, to get the planarity in a typical cosine
@@ -95,25 +102,22 @@ namespace OpenMD {
       Vector3d pos3 = atoms_[0]->getPos(snapshotNo);
       Vector3d pos4 = atoms_[3]->getPos(snapshotNo);
 
-      Vector3d r31 = pos1 - pos3;
+      Vector3d r31 = pos3 - pos1;
       snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r31);
-      Vector3d r23 = pos3 - pos2;
+      Vector3d r23 = pos2 - pos3;
       snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r23);
-      Vector3d r43 = pos3 - pos4;
+      Vector3d r43 = pos4 - pos3;
       snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r43);
 
       //  Calculate the cross products and distances
       Vector3d A = cross(r31, r43);
       Vector3d B = cross(r43, r23);
 
-      A.normalize();
-      B.normalize();
+      // undefined if three of the atoms are colinear:
+      if (A.length() * B.length() < OpenMD::epsilon)
+        return std::numeric_limits<RealType>::quiet_NaN();
 
-      //  Calculate the sin and cos
-      RealType cos_phi = dot(A, B);
-      if (cos_phi > 1.0) cos_phi = 1.0;
-      if (cos_phi < -1.0) cos_phi = -1.0;
-      return acos(cos_phi);
+      return atan2(r43.length() * dot(A, r23), dot(A, B));
     }
 
     RealType getPotential() { return potential_; }

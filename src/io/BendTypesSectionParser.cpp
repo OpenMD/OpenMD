@@ -56,11 +56,12 @@ namespace OpenMD {
   BendTypesSectionParser::BendTypesSectionParser(ForceFieldOptions& options) :
       options_(options) {
     setSectionName("BendTypes");
+    setKeys(3, firstIsUsed);
   }
 
   void BendTypesSectionParser::parseLine(ForceField& ff,
                                          const std::string& line, int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     BendTypeParser btParser;
     BendType* bendType = NULL;
 
@@ -92,6 +93,8 @@ namespace OpenMD {
       painCave.isFatal = 1;
       simError();
     }
+
+    checkForExtraValues(btParser.getUnusedValues(), lineNo);
 
     if (bendType != NULL) { ff.addBendType(at1, at2, at3, bendType); }
   }

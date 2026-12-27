@@ -47,6 +47,9 @@
 
 #include "types/BondTypeParser.hpp"
 
+#include <iomanip>
+#include <limits>
+#include <sstream>
 #include <string>
 
 #include "types/CubicBondType.hpp"
@@ -57,7 +60,7 @@
 #include "types/QuarticBondType.hpp"
 #include "types/ShiftedMieBondType.hpp"
 #include "utils/OpenMDException.hpp"
-#include "utils/StringTokenizer.hpp"
+#include "utils/ParameterTokenizer.hpp"
 #include "utils/StringUtils.hpp"
 
 namespace OpenMD {
@@ -74,20 +77,22 @@ namespace OpenMD {
 
   BondType* BondTypeParser::parseTypeAndPars(const std::string& type,
                                              std::vector<RealType> pars) {
-    std::string line(type);
+    // keep every digit (std::to_string stops at six decimals):
+    std::ostringstream oss;
+    oss << std::setprecision(std::numeric_limits<RealType>::max_digits10);
+    oss << type;
 
     std::vector<RealType>::iterator it;
     for (it = pars.begin(); it != pars.end(); ++it) {
-      line.append("\t");
-      line.append(std::to_string(*it));
+      oss << "\t" << *it;
     }
     // assume all overrides know about our functional forms:
-    return parseLine(line, 1.0);
+    return parseLine(oss.str(), 1.0);
   }
 
   BondType* BondTypeParser::parseLine(const std::string& line,
                                       RealType kScale) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     BondType* bondType = NULL;
     int nTokens        = tokenizer.countTokens();
 
@@ -199,6 +204,8 @@ namespace OpenMD {
     default:
       throw OpenMDException("BondTypeParser: Unknown Bond Type");
     }
+
+    unused_ = tokenizer.getRemainingString();
 
     return bondType;
   }

@@ -147,9 +147,35 @@ namespace OpenMD {
     mixer.cb1        = cb1;
     mixer.j_is_Metal = atype2->isMetal();
 
-    int mtid1 = MAWtids[atype1->getIdent()];
-    int mtid2 = MAWtids[atype2->getIdent()];
     int nM    = MAWtypes.size();
+    int atid1 = atype1->getIdent();
+    int atid2 = atype2->getIdent();
+    int mtid1, mtid2;
+
+    pair<set<int>::iterator, bool> ret;
+    ret = MAWtypes.insert(atid1);
+    if (ret.second == false) {
+      // already had this type, just get its index:
+      mtid1 = MAWtids[atid1];
+    } else {
+      // didn't already have it (e.g. it matched through a base type), so make a
+      // new one and assign it:
+      mtid1          = nM;
+      MAWtids[atid1] = nM;
+      nM++;
+    }
+
+    ret = MAWtypes.insert(atid2);
+    if (ret.second == false) {
+      // already had this type, just get its index:
+      mtid2 = MAWtids[atid2];
+    } else {
+      // didn't already have it (e.g. it matched through a base type), so make a
+      // new one and assign it:
+      mtid2          = nM;
+      MAWtids[atid2] = nM;
+      nM++;
+    }
 
     MixingMap.resize(nM);
     MixingMap[mtid1].resize(nM);

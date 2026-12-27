@@ -73,7 +73,7 @@ namespace OpenMD {
     eus_ = options_.getMetallicEnergyUnitScaling();
     dus_ = options_.getDistanceUnitScaling();
 
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     if (tokenizer.countTokens() >= 2) {
@@ -317,7 +317,7 @@ namespace OpenMD {
             int nrho      = 0;
             RealType drho = 0.0;
             if (ppfStream->getline(buffer, bufferSize)) {
-              StringTokenizer tokenizer1(buffer);
+              ParameterTokenizer tokenizer1(buffer);
 
               if (tokenizer1.countTokens() == 2) {
                 nrho = tokenizer1.nextTokenAsInt();
@@ -350,6 +350,7 @@ namespace OpenMD {
           painCave.isFatal = 1;
           simError();
         }
+        checkForExtraValues(tokenizer.getRemainingString(), lineNo);
 
       } else {
         snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
@@ -398,7 +399,7 @@ namespace OpenMD {
     std::vector<RealType> rho;
 
     if (ppfStream->getline(buffer, bufferSize)) {
-      StringTokenizer tokenizer1(buffer);
+      ParameterTokenizer tokenizer1(buffer);
 
       if (tokenizer1.countTokens() >= 4) {
         atomicNumber    = tokenizer1.nextTokenAsInt();
@@ -418,7 +419,7 @@ namespace OpenMD {
     FIX_UNUSED(atomicMass);
 
     if (ppfStream->getline(buffer, bufferSize)) {
-      StringTokenizer tokenizer2(buffer);
+      ParameterTokenizer tokenizer2(buffer);
 
       if (tokenizer2.countTokens() >= 5) {
         nrho = tokenizer2.nextTokenAsInt();
@@ -463,7 +464,7 @@ namespace OpenMD {
     int lineCount = 0;
 
     while (lineCount < nlinesToRead && input.getline(buffer, bufferSize)) {
-      StringTokenizer tokenizer(buffer);
+      ParameterTokenizer tokenizer(buffer);
       if (tokenizer.countTokens() >= dataPerLine) {
         for (int i = 0; i < dataPerLine; ++i) {
           array.push_back(tokenizer.nextTokenAsDouble());

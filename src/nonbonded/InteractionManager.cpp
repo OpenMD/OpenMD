@@ -47,6 +47,7 @@
 
 #include "nonbonded/InteractionManager.hpp"
 
+#include "types/BuckinghamInteractionType.hpp"
 #include "types/InversePowerSeriesInteractionType.hpp"
 #include "types/LennardJonesInteractionType.hpp"
 #include "types/MAWInteractionType.hpp"
@@ -65,6 +66,7 @@ namespace OpenMD {
     morse_              = std::make_shared<Morse>();
     repulsivePower_     = std::make_shared<RepulsivePower>();
     mie_                = std::make_shared<Mie>();
+    buckingham_         = std::make_shared<Buckingham>();
     eam_                = std::make_shared<EAM>();
     sc_                 = std::make_shared<SC>();
     electrostatic_      = std::make_shared<Electrostatic>();
@@ -89,6 +91,7 @@ namespace OpenMD {
     maw_->setForceField(forceField_);
     repulsivePower_->setForceField(forceField_);
     mie_->setForceField(forceField_);
+    buckingham_->setForceField(forceField_);
     inversePowerSeries_->setForceField(forceField_);
 
     ForceField::AtomTypeContainer* atomTypes = forceField_->getAtomTypes();
@@ -117,6 +120,7 @@ namespace OpenMD {
     maw_->setSimulatedAtomTypes(atypes);
     repulsivePower_->setSimulatedAtomTypes(atypes);
     mie_->setSimulatedAtomTypes(atypes);
+    buckingham_->setSimulatedAtomTypes(atypes);
     inversePowerSeries_->setSimulatedAtomTypes(atypes);
 
     AtomTypeSet::iterator at;
@@ -343,6 +347,41 @@ namespace OpenMD {
             vdwExplicit = true;
           }
 
+          if (nbiType->isBuckingham()) {
+            if (vdwExplicit) {
+              snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                       "InteractionManager::initialize found more than one "
+                       "explicit \n"
+                       "\tvan der Waals interaction for atom types %s - %s\n",
+                       atype1->getName().c_str(), atype2->getName().c_str());
+              painCave.severity = OPENMD_ERROR;
+              painCave.isFatal  = 1;
+              simError();
+            }
+            // We found an explicit Buckingham interaction.
+            // override all other vdw entries for this pair of atom types:
+            for (it = interactions_[atid1][atid2].begin();
+                 it != interactions_[atid1][atid2].end();) {
+              InteractionFamily ifam = (*it)->getFamily();
+              if (ifam == VANDERWAALS_FAMILY) {
+                iHash_[atid1][atid2] ^= (*it)->getHash();
+                interactions_[atid1][atid2].erase(it++);
+              } else {
+                ++it;
+              }
+            }
+            interactions_[atid1][atid2].insert(buckingham_);
+            iHash_[atid1][atid2] |= BUCKINGHAM_INTERACTION;
+            BuckinghamInteractionType* bit =
+                dynamic_cast<BuckinghamInteractionType*>(nbiType);
+
+            buckingham_->addExplicitInteraction(
+                atype1, atype2, bit->getA(), bit->getB(), bit->getC(),
+                bit->getSigma(), bit->getEpsilon(), bit->getInteractionType());
+
+            vdwExplicit = true;
+          }
+
           if (nbiType->isEAMTable() || nbiType->isEAMZhou()) {
             // We found an explicit EAM interaction.
             // override all other metallic entries for this pair of atom types:
@@ -555,6 +594,7 @@ namespace OpenMD {
     if ((iHash & REPULSIVEPOWER_INTERACTION) != 0)
       repulsivePower_->calcForce(idat);
     if ((iHash & MIE_INTERACTION) != 0) mie_->calcForce(idat);
+    if ((iHash & BUCKINGHAM_INTERACTION) != 0) buckingham_->calcForce(idat);
     if ((iHash & EAM_INTERACTION) != 0) eam_->calcForce(idat);
     if ((iHash & SC_INTERACTION) != 0) sc_->calcForce(idat);
     if ((iHash & MAW_INTERACTION) != 0) maw_->calcForce(idat);

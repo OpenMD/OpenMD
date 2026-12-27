@@ -57,12 +57,13 @@ namespace OpenMD {
       ForceFieldOptions& options) :
       options_(options) {
     setSectionName("TorsionTypes");
+    setKeys(4, firstIsUsed);
   }
 
   void TorsionTypesSectionParser::parseLine(ForceField& ff,
                                             const std::string& line,
                                             int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     TorsionTypeParser ttParser;
     TorsionType* torsionType = NULL;
 
@@ -102,6 +103,8 @@ namespace OpenMD {
       painCave.isFatal = 1;
       simError();
     }
+
+    checkForExtraValues(ttParser.getUnusedValues(), lineNo);
 
     if (torsionType != NULL) {
       ff.addTorsionType(at1, at2, at3, at4, torsionType);

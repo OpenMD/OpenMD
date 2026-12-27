@@ -47,6 +47,8 @@
 
 #include "io/NonBondedInteractionsSectionParser.hpp"
 
+#include <cmath>
+
 #include "brains/ForceField.hpp"
 #include "types/AtomType.hpp"
 #include "types/BuckinghamInteractionType.hpp"
@@ -65,6 +67,7 @@ namespace OpenMD {
       ForceFieldOptions& options) :
       options_(options) {
     setSectionName("NonBondedInteractions");
+    setKeys(2, firstIsUsed);
 
     stringToEnumMap_["MAW"]                = MAW;
     stringToEnumMap_["ShiftedMorse"]       = ShiftedMorse;
@@ -82,7 +85,7 @@ namespace OpenMD {
   void NonBondedInteractionsSectionParser::parseLine(ForceField& ff,
                                                      const std::string& line,
                                                      int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
     if (nTokens < 3) {
       snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
@@ -100,6 +103,18 @@ namespace OpenMD {
     std::string at1   = tokenizer.nextToken();
     std::string at2   = tokenizer.nextToken();
     std::string itype = tokenizer.nextToken();
+
+    // bonded terms use X as a wild card, but nonbonded interactions do not:
+    if ((at1 == "X" && ff.getAtomType(at1) == NULL) ||
+        (at2 == "X" && ff.getAtomType(at2) == NULL)) {
+      snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+               "NonBondedInteractionsSectionParser Error: wild cards (X) are\n"
+               "\tnot supported for nonbonded interactions.  Use a base atom\n"
+               "\ttype instead, at line %d\n",
+               lineNo);
+      painCave.isFatal = 1;
+      simError();
+    }
 
     NonBondedInteractionTypeEnum nbit = getNonBondedInteractionTypeEnum(itype);
     nTokens -= 3;
@@ -170,7 +185,8 @@ namespace OpenMD {
         painCave.isFatal = 1;
         simError();
       } else {
-        RealType sigma   = dus_ * tokenizer.nextTokenAsDouble();
+        RealType sigma = dus_ * options_.getDistanceTypeScaling() *
+                         tokenizer.nextTokenAsDouble();
         RealType epsilon = eus_ * tokenizer.nextTokenAsDouble();
         interactionType  = new LennardJonesInteractionType(sigma, epsilon);
       }
@@ -226,18 +242,24 @@ namespace OpenMD {
 
         RealType A = eus_ * tokenizer.nextTokenAsDouble();
         RealType B = tokenizer.nextTokenAsDouble() / dus_;
-        RealType C =
-            tokenizer.nextTokenAsDouble();  // should also have a scaling
-        RealType sigma   = 0.0;
-        RealType epsilon = 0.0;
+        RealType C = eus_ * pow(dus_, 6) * tokenizer.nextTokenAsDouble();
 
-        if (btype.compare("MODIFIED")) {
-          sigma           = dus_ * tokenizer.nextTokenAsDouble();
-          epsilon         = eus_ * tokenizer.nextTokenAsDouble();
-          interactionType = new BuckinghamInteractionType(A, B, C, sigma,
-                                                          epsilon, btModified);
+        if (btype == "MODIFIED") {
+          if (nTokens < 6) {
+            snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                     "NonBondedInteractionsSectionParser Error: Modified\n"
+                     "\tBuckingham needs A, B, C, sigma, and epsilon at line "
+                     "%d\n",
+                     lineNo);
+            painCave.isFatal = 1;
+            simError();
+          }
+          RealType sigma   = dus_ * tokenizer.nextTokenAsDouble();
+          RealType epsilon = eus_ * tokenizer.nextTokenAsDouble();
+          interactionType  = new BuckinghamInteractionType(A, B, C, sigma,
+                                                           epsilon, btModified);
 
-        } else if (btype.compare("TRADITIONAL")) {
+        } else if (btype == "TRADITIONAL") {
           interactionType =
               new BuckinghamInteractionType(A, B, C, btTraditional);
         } else {
@@ -334,6 +356,8 @@ namespace OpenMD {
 
       break;
     }
+
+    checkForExtraValues(tokenizer.getRemainingString(), lineNo);
 
     if (interactionType != NULL) {
       ff.addNonBondedInteractionType(at1, at2, interactionType);

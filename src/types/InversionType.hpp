@@ -75,7 +75,22 @@ namespace OpenMD {
 
     virtual void calcForce(RealType cosPhi, RealType& V,
                            RealType& dVdCosPhi) = 0;
-    virtual InversionKey getKey()               = 0;
+
+    /**
+     * Handed version for itCosAngle inversions that are not even functions of
+     * phi.  Only the sign of sinPhi is used.  Even potentials ignore it.
+     */
+    virtual void calcForce(RealType cosPhi, RealType /*sinPhi*/, RealType& V,
+                           RealType& dVdCosPhi) {
+      calcForce(cosPhi, V, dVdCosPhi);
+    }
+    virtual InversionKey getKey() = 0;
+
+    /**
+     * True if V(phi) != V(-phi).  Swapping two satellites changes the sign of
+     * phi, so the order of the satellites matters for these inversions.
+     */
+    virtual bool isHanded() { return false; }
   };
 }  // namespace OpenMD
 

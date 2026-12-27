@@ -55,12 +55,13 @@ namespace OpenMD {
 
   InversionTypesSectionParser::InversionTypesSectionParser(ForceFieldOptions&) {
     setSectionName("InversionTypes");
+    setKeys(4, firstIsUsed, false);
   }
 
   void InversionTypesSectionParser::parseLine(ForceField& ff,
                                               const std::string& line,
                                               int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     InversionTypeParser itParser;
     InversionType* inversionType = NULL;
 
@@ -92,6 +93,8 @@ namespace OpenMD {
       painCave.isFatal = 1;
       simError();
     }
+
+    checkForExtraValues(itParser.getUnusedValues(), lineNo);
 
     if (inversionType != NULL) {
       ff.addInversionType(at1, at2, at3, at4, inversionType);

@@ -124,6 +124,8 @@ namespace OpenMD {
     std::istringstream iss(str);
     bool ret = true;
     if (!(iss >> result)) { ret = false; }
+    // the whole string must convert, so that "180_is_trans" isn't a number:
+    if (ret && !(iss >> std::ws).eof()) { ret = false; }
     return ret;
   }
 

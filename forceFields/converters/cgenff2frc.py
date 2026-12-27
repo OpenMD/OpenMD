@@ -130,6 +130,10 @@ def build(par, rtf, name='CGenFF', lj14=True, improper_form='harmonic'):
         'Mixing: arithmetic sigma, geometric epsilon (CHARMM default).',
         'Atom charges are residue-specific in CGenFF; see ChargeAtomTypes '
         '(zero) and use resi2inc.py to build molecule files with charges.',
+        'Impropers: for a CHARMM improper A B C D, write inversion { center(A);',
+        'satellites(B, D, C); } in the molecule (resi2inc.py does this).  The constants',
+        'were worked out for that order; an inversion that is not listed takes its',
+        'satellites in order of atom index, which gives a slightly different energy.',
     ]
 
     # -- bonds
@@ -167,6 +171,9 @@ def build(par, rtf, name='CGenFF', lj14=True, improper_form='harmonic'):
             continue
         improper_raw.append((types, float(t[4]), note))
     convert_impropers(ff, improper_raw, improper_form)
+    for sec in ('NBFIX', 'CMAP'):
+        if d[sec]:
+            ff.warn('%d %s line(s) not converted' % (len(d[sec]), sec))
     ff.drop_orphans()
     return ff, e14fac
 
@@ -209,9 +216,7 @@ def geometry_factor(rB, rC, rD, tBC, tBD, tCD, d=0.02):
     D = [rD * math.cos(math.radians(-tBD)), rD * math.sin(math.radians(-tBD)), 0]
     A = [0.0, 0.0, d]
     psi = dihedral(A, B, C, D)
-    # OpenMD: dihedral about A-C between B and D, unsigned acos form
-    b1, b2, b3 = _sub(A, B), _sub(C, A), _sub(D, C)
-    # use the general dihedral with atoms (B, A, C, D): axis A-C
+    # OpenMD: dihedral B-A-C-D about A-C; only its distance from 180 matters
     phi = abs(dihedral(B, A, C, D))
     dev = 180.0 - phi
     psi = abs(psi)

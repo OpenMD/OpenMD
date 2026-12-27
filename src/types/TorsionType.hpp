@@ -68,6 +68,16 @@ namespace OpenMD {
 
     virtual void calcForce(RealType cosPhi, RealType& V,
                            RealType& dVdCosPhi) = 0;
+
+    /**
+     * Handed version for torsions that are not even functions of phi.  sinPhi
+     * carries the sign of phi (IUPAC: positive when the far bond is rotated
+     * clockwise, looking down the central bond).  Even potentials ignore it.
+     */
+    virtual void calcForce(RealType cosPhi, RealType /*sinPhi*/, RealType& V,
+                           RealType& dVdCosPhi) {
+      calcForce(cosPhi, V, dVdCosPhi);
+    }
   };
 }  // namespace OpenMD
 

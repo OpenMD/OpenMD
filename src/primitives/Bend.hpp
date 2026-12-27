@@ -55,6 +55,8 @@
 #ifndef PRIMITIVES_BEND_HPP
 #define PRIMITIVES_BEND_HPP
 
+#include <cmath>
+
 #include "primitives/Atom.hpp"
 #include "primitives/ShortRangeInteraction.hpp"
 #include "types/BendType.hpp"
@@ -86,29 +88,19 @@ namespace OpenMD {
     virtual ~Bend() {}
     virtual void calcForce(RealType& angle, bool doParticlePot);
 
+    /** Angle enclosed by the three atoms, in radians (0 to pi). */
     RealType getValue(int snapshotNo) {
       Vector3d pos1 = atoms_[0]->getPos(snapshotNo);
       Vector3d pos2 = atoms_[1]->getPos(snapshotNo);
       Vector3d pos3 = atoms_[2]->getPos(snapshotNo);
 
-      Vector3d r21 = pos1 - pos2;
-      snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r21);
-      RealType d21 = r21.length();
+      Vector3d r12 = pos1 - pos2;
+      snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r12);
 
-      Vector3d r23 = pos3 - pos2;
-      snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r23);
-      RealType d23 = r23.length();
+      Vector3d r32 = pos3 - pos2;
+      snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r32);
 
-      RealType cosTheta = dot(r21, r23) / (d21 * d23);
-
-      // check roundoff
-      if (cosTheta > 1.0) {
-        cosTheta = 1.0;
-      } else if (cosTheta < -1.0) {
-        cosTheta = -1.0;
-      }
-
-      return acos(cosTheta);
+      return atan2(cross(r12, r32).length(), dot(r12, r32));
     }
 
     RealType getPotential() { return potential_; }

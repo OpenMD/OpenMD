@@ -62,7 +62,7 @@ namespace OpenMD {
   void BaseAtomTypesSectionParser::parseLine(ForceField& ff,
                                              const std::string& line,
                                              int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     // in BaseAtomTypeSection, a line at least contains 2 tokens
@@ -103,6 +103,7 @@ namespace OpenMD {
         baseAtomType->addProperty(std::shared_ptr<GenericData>(
             new DoubleGenericData("nelectron", nelectron)));
       }
+      checkForExtraValues(tokenizer.getRemainingString(), lineNo);
     }
   }
 

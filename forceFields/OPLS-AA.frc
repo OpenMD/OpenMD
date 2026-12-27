@@ -1,5 +1,5 @@
 // OpenMD force field file: OPLS-AA
-// Generated 2026-12-23 by gromacs2frc.py --layered
+// Generated 2026-12-27 by gromacs2frc.py --layered
 // OPLS-AA with OPLS-AA/M (protein, RNA) layered on top.
 // Written by gromacs2frc.py --layered from
 //   the GROMACS files (oplsaam.ff, L. S. Dodda): OPLS-AA, OPLS-AA/M protein
@@ -28,10 +28,6 @@
 // - The torsion N-C-CT-NT (neutral N terminus) is in neither parameter set.
 // - A term missing from OPLS-AA/M silently takes its OPLS-AA value; generate
 //   with --strict to find such cases.
-//
-// REQUIRES the type lookup that ranks wildcards by the central atoms first
-// (ForceField.cpp, typelookup.patch).  Without it an OPLS-AA torsion for a
-// class can win over an OPLS-AA/M X-b-c-X torsion.
 //
 // IMPROPERS.  OPLS-AA/M impropers are keyed on types.  The OPLS-AA ones are
 // macros in ffbonded.itp; they are assigned here by the class of the central
@@ -7267,7 +7263,7 @@ X	OS	S_	X	Opls	0.0	7.25	0.0
 end TorsionTypes
 
 begin InversionTypes
-//Center	Sat1	Sat2	Sat3	ImproperCosine Kchi n delta
+//Center	Sat1	Sat2	Sat3	ImproperCosine Kchi n delta  [...]
 //  or  Harmonic d0 phi0   (V = 1/2 d0 (phi - phi0)^2; d0 in kcal/mol/deg^2, phi0 in deg)
 C145	C145	C145	C149	ImproperCosine	1.1	2	180.0
 C145	C145	C145	H146	ImproperCosine	1.1	2	180.0

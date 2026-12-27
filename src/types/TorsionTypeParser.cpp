@@ -47,6 +47,9 @@
 
 #include "types/TorsionTypeParser.hpp"
 
+#include <iomanip>
+#include <limits>
+#include <sstream>
 #include <string>
 
 #include "types/CharmmTorsionType.hpp"
@@ -58,7 +61,7 @@
 #include "types/TrappeTorsionType.hpp"
 #include "utils/Constants.hpp"
 #include "utils/OpenMDException.hpp"
-#include "utils/StringTokenizer.hpp"
+#include "utils/ParameterTokenizer.hpp"
 #include "utils/StringUtils.hpp"
 
 namespace OpenMD {
@@ -76,19 +79,21 @@ namespace OpenMD {
 
   TorsionType* TorsionTypeParser::parseTypeAndPars(const std::string& type,
                                                    std::vector<RealType> pars) {
-    std::string line(type);
+    // keep every digit (std::to_string stops at six decimals):
+    std::ostringstream oss;
+    oss << std::setprecision(std::numeric_limits<RealType>::max_digits10);
+    oss << type;
 
     std::vector<RealType>::iterator it;
     for (it = pars.begin(); it != pars.end(); ++it) {
-      line.append("\t");
-      line.append(std::to_string(*it));
+      oss << "\t" << *it;
     }
 
-    return parseLine(line);
+    return parseLine(oss.str());
   }
 
   TorsionType* TorsionTypeParser::parseLine(const std::string& line) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     TorsionType* torsionType = NULL;
     int nTokens              = tokenizer.countTokens();
 
@@ -191,11 +196,10 @@ namespace OpenMD {
           currParam.delta = tokenizer.nextTokenAsDouble() / 180.0 *
                             Constants::PI;  // convert to rad
 
+          // If trans is 0, phi = phi_IUPAC - 180, so
+          // cos(n phi - delta) = cos(n phi_IUPAC - (delta + n 180)):
           bool isOdd = currParam.n % 2 == 0 ? false : true;
-          if (!trans180_) {
-            currParam.delta = Constants::PI - currParam.delta;
-            if (isOdd) currParam.kchi = -currParam.kchi;
-          }
+          if (!trans180_ && isOdd) currParam.delta += Constants::PI;
 
           parameters.push_back(currParam);
         }
@@ -254,7 +258,8 @@ namespace OpenMD {
         // convert to kcal / mol / radians^2
         RealType d0 = tokenizer.nextTokenAsDouble() * pow(degreesPerRadian, 2);
 
-        if (!trans180_) phi0 = Constants::PI - phi0;
+        // If trans is 0, phi = phi_IUPAC - 180:
+        if (!trans180_) phi0 += Constants::PI;
 
         torsionType = new HarmonicTorsionType(d0, phi0);
       }
@@ -265,6 +270,8 @@ namespace OpenMD {
     default:
       throw OpenMDException("TorsionTypeParser: Unknown Torsion Type");
     }
+    unused_ = tokenizer.getRemainingString();
+
     return torsionType;
   }
 

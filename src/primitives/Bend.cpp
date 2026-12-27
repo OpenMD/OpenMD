@@ -61,42 +61,37 @@ namespace OpenMD {
     Vector3d pos2 = atoms_[1]->getPos();
     Vector3d pos3 = atoms_[2]->getPos();
 
-    Vector3d r21 = pos1 - pos2;
-    snapshotMan_->getCurrentSnapshot()->wrapVector(r21);
-    RealType d21 = r21.length();
+    // bond vectors, both pointing away from the vertex (atom 2):
+    Vector3d r12 = pos1 - pos2;
+    snapshotMan_->getCurrentSnapshot()->wrapVector(r12);
+    RealType d12 = r12.length();
 
-    RealType d21inv = 1.0 / d21;
+    RealType d12inv = 1.0 / d12;
 
-    Vector3d r23 = pos3 - pos2;
-    snapshotMan_->getCurrentSnapshot()->wrapVector(r23);
-    RealType d23 = r23.length();
+    Vector3d r32 = pos3 - pos2;
+    snapshotMan_->getCurrentSnapshot()->wrapVector(r32);
+    RealType d32 = r32.length();
 
-    RealType d23inv = 1.0 / d23;
+    RealType d32inv = 1.0 / d32;
 
-    RealType cosTheta = dot(r21, r23) / (d21 * d23);
-
-    // check roundoff
-    if (cosTheta > 1.0) {
-      cosTheta = 1.0;
-    } else if (cosTheta < -1.0) {
-      cosTheta = -1.0;
-    }
-
-    RealType theta = acos(cosTheta);
+    // Both vectors start at the vertex, so theta is the angle enclosed by the
+    // three atoms, between 0 and pi.  Unlike acos, atan2 stays accurate near
+    // linear geometries:
+    RealType cosTheta = dot(r12, r32) / (d12 * d32);
+    RealType sinTheta = cross(r12, r32).length() / (d12 * d32);
+    RealType theta    = atan2(sinTheta, cosTheta);
 
     RealType dVdTheta;
 
     bendType_->calcForce(theta, potential_, dVdTheta);
 
-    RealType sinTheta = sqrt(1.0 - cosTheta * cosTheta);
-
     if (fabs(sinTheta) < 1.0E-6) { sinTheta = 1.0E-6; }
 
-    RealType commonFactor1 = dVdTheta / sinTheta * d21inv;
-    RealType commonFactor2 = dVdTheta / sinTheta * d23inv;
+    RealType commonFactor1 = dVdTheta / sinTheta * d12inv;
+    RealType commonFactor2 = dVdTheta / sinTheta * d32inv;
 
-    Vector3d force1 = commonFactor1 * (r23 * d23inv - r21 * d21inv * cosTheta);
-    Vector3d force3 = commonFactor2 * (r21 * d21inv - r23 * d23inv * cosTheta);
+    Vector3d force1 = commonFactor1 * (r32 * d32inv - r12 * d12inv * cosTheta);
+    Vector3d force3 = commonFactor2 * (r12 * d12inv - r32 * d32inv * cosTheta);
 
     // Total force in current bend is zero
     Vector3d force2 = force1 + force3;

@@ -216,7 +216,7 @@ def add_charmm(ff, par, top, strict, atp):
         at.desc = ('OPLS-AA/M ' + desc).strip()
         ff.atomtypes[n] = at
     new = set(rna)
-    for name in ('bonds', 'angles', 'torsions'):
+    for name in ('bonds', 'angles', 'ub', 'torsions'):
         src, dst = getattr(cf, name), getattr(ff, name)
         for k, v in src.items():
             if new.intersection(k) and not CHARMM_SOLVENT.intersection(k):
@@ -455,10 +455,6 @@ def layered(a):
           ['- A term missing from OPLS-AA/M silently takes its OPLS-AA value; generate',
            '  with --strict to find such cases.'])
     h += [
-        '',
-        'REQUIRES the type lookup that ranks wildcards by the central atoms first',
-        '(ForceField.cpp, typelookup.patch).  Without it an OPLS-AA torsion for a',
-        'class can win over an OPLS-AA/M X-b-c-X torsion.',
         '',
         'IMPROPERS.  OPLS-AA/M impropers are keyed on types.  The OPLS-AA ones are',
         'macros in ffbonded.itp; they are assigned here by the class of the central',

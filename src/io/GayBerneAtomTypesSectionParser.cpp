@@ -63,7 +63,7 @@ namespace OpenMD {
   void GayBerneAtomTypesSectionParser::parseLine(ForceField& ff,
                                                  const std::string& line,
                                                  int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
     // in GayBerneAtomTypesSection, a line at least contains 7 tokens
     // atomTypeName   d    l    eps_X  eps_S   eps_E   dw
@@ -94,6 +94,7 @@ namespace OpenMD {
 
         GayBerneAdapter gba = GayBerneAdapter(atomType);
         gba.makeGayBerne(GB_d, GB_l, GB_eps_X, GB_eps_S, GB_eps_E, GB_dw);
+        checkForExtraValues(tokenizer.getRemainingString(), lineNo);
 
       } else {
         snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,

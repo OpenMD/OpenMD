@@ -62,7 +62,7 @@ namespace OpenMD {
   void UFFAtomTypesSectionParser::parseLine(ForceField& ff,
                                             const std::string& line,
                                             int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     // in UFFAtomTypesSectionParser, a line at least contains 12 tokens:
@@ -103,6 +103,7 @@ namespace OpenMD {
         Uj *= options_.getEnergyUnitScaling();
 
         uffa.makeUFF(r1, theta0, x1, D1, zeta, Z1, Vi, Uj, Xi, Hard, Radius);
+        checkForExtraValues(tokenizer.getRemainingString(), lineNo);
 
       } else {
         snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,

@@ -143,9 +143,35 @@ namespace OpenMD {
     mixer.powers       = powers;
     mixer.coefficients = coefficients;
 
-    int ipstid1             = InversePowerSeriesTids[atype1->getIdent()];
-    int ipstid2             = InversePowerSeriesTids[atype2->getIdent()];
     int nInversePowerSeries = InversePowerSeriesTypes.size();
+    int atid1               = atype1->getIdent();
+    int atid2               = atype2->getIdent();
+    int ipstid1, ipstid2;
+
+    pair<set<int>::iterator, bool> ret;
+    ret = InversePowerSeriesTypes.insert(atid1);
+    if (ret.second == false) {
+      // already had this type, just get its index:
+      ipstid1 = InversePowerSeriesTids[atid1];
+    } else {
+      // didn't already have it (e.g. it matched through a base type), so make a
+      // new one and assign it:
+      ipstid1                       = nInversePowerSeries;
+      InversePowerSeriesTids[atid1] = nInversePowerSeries;
+      nInversePowerSeries++;
+    }
+
+    ret = InversePowerSeriesTypes.insert(atid2);
+    if (ret.second == false) {
+      // already had this type, just get its index:
+      ipstid2 = InversePowerSeriesTids[atid2];
+    } else {
+      // didn't already have it (e.g. it matched through a base type), so make a
+      // new one and assign it:
+      ipstid2                       = nInversePowerSeries;
+      InversePowerSeriesTids[atid2] = nInversePowerSeries;
+      nInversePowerSeries++;
+    }
 
     MixingMap.resize(nInversePowerSeries);
     MixingMap[ipstid1].resize(nInversePowerSeries);

@@ -71,7 +71,7 @@ namespace OpenMD {
   void FluctuatingChargeAtomTypesSectionParser::parseLine(ForceField& ff,
                                                           const string& line,
                                                           int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     if (nTokens < 3) {
@@ -237,6 +237,8 @@ namespace OpenMD {
       simError();
       break;
     }
+
+    checkForExtraValues(tokenizer.getRemainingString(), lineNo);
   }
 
   FluctuatingChargeAtomTypesSectionParser::FluctuatingTypeEnum

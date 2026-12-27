@@ -61,7 +61,7 @@ namespace OpenMD {
   void MultipoleAtomTypesSectionParser::parseLine(ForceField& ff,
                                                   const std::string& line,
                                                   int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     // name multipole_type theta phi psi
@@ -169,12 +169,12 @@ namespace OpenMD {
       }
 
       ma.makeMultipole(dipole, quadrupole, isDipole, isQuadrupole);
+      checkForExtraValues(tokenizer.getRemainingString(), lineNo);
     }
   }
 
-  void MultipoleAtomTypesSectionParser::parseDipole(StringTokenizer& tokenizer,
-                                                    RealType& dipoleMoment,
-                                                    int lineNo) {
+  void MultipoleAtomTypesSectionParser::parseDipole(
+      ParameterTokenizer& tokenizer, RealType& dipoleMoment, int lineNo) {
     if (tokenizer.hasMoreTokens()) {
       dipoleMoment = tokenizer.nextTokenAsDouble();
     } else {
@@ -188,7 +188,7 @@ namespace OpenMD {
   }
 
   void MultipoleAtomTypesSectionParser::parseQuadrupole(
-      StringTokenizer& tokenizer, Vector3d& quadrupoleMoments, int lineNo) {
+      ParameterTokenizer& tokenizer, Vector3d& quadrupoleMoments, int lineNo) {
     int nTokens = tokenizer.countTokens();
     if (nTokens >= 3) {
       quadrupoleMoments[0] = tokenizer.nextTokenAsDouble();

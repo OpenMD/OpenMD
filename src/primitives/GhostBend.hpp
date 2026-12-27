@@ -60,12 +60,25 @@
 
 namespace OpenMD {
 
+  /**
+   * @class GhostBend GhostBend.hpp "primitives/GhostBend.hpp"
+   *
+   * A bend with two atoms.  The second is directional and sits at the vertex,
+   * and its body-fixed z axis (column 2 of the transposed rotation matrix)
+   * supplies the second bond vector.
+   */
   class GhostBend : public Bend {
   public:
+    using ShortRangeInteraction::getPrevValue;
+    using ShortRangeInteraction::getValue;
+
     GhostBend(Atom* atom1, DirectionalAtom* ghostAtom, BendType* bt) :
         Bend(atom1, ghostAtom, ghostAtom, bt) {}
 
     virtual void calcForce(RealType& angle, bool doParticlePot);
+
+    /** Angle between the bond and the ghost vector, in radians (0 to pi). */
+    virtual RealType getValue(int snapshotNo);
   };
 }  // namespace OpenMD
 

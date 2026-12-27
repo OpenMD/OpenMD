@@ -47,6 +47,7 @@
 #include "io/SectionParserManager.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <stack>
 
@@ -86,13 +87,45 @@ namespace OpenMD {
         continue;
       } else {
         StringTokenizer tokenizer(line);
-        if (tokenizer.countTokens() < 2) {
+        int nTokens         = tokenizer.countTokens();
+        std::string keyword = tokenizer.nextToken();
+
+        // A misspelled begin or end would silently drop a whole section:
+        std::string lowered(keyword);
+        std::transform(lowered.begin(), lowered.end(), lowered.begin(),
+                       [](unsigned char c) { return std::tolower(c); });
+        if (lowered == "begin" || lowered == "end") {
+          if (keyword != lowered) {
+            snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                     "SectionParserManager Error: \"%s\" at line %d must be "
+                     "lower case (\"%s\")\n",
+                     keyword.c_str(), lineNo, lowered.c_str());
+            painCave.isFatal = 1;
+            simError();
+          }
+          if (nTokens < 2) {
+            snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                     "SectionParserManager Error: \"%s\" at line %d needs the "
+                     "name of a section\n",
+                     keyword.c_str(), lineNo);
+            painCave.isFatal = 1;
+            simError();
+          }
+        }
+
+        if (nTokens < 2) {
           continue;
         } else {
-          std::string keyword = tokenizer.nextToken();
-
           if (keyword == "begin") {
             std::string section = tokenizer.nextToken();
+            if (!sectionNameStack.empty()) {
+              snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                       "SectionParserManager Error: begin %s at line %d comes "
+                       "before the end of the %s section\n",
+                       section.c_str(), lineNo, sectionNameStack.top().c_str());
+              painCave.isFatal = 1;
+              simError();
+            }
             sectionNameStack.push(section);
 
             i = std::find_if(sectionParsers_.begin(), sectionParsers_.end(),
@@ -120,7 +153,14 @@ namespace OpenMD {
             }
           } else if (keyword == "end") {
             std::string section = tokenizer.nextToken();
-            if (sectionNameStack.top() == section) {
+            if (sectionNameStack.empty()) {
+              snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                       "SectionParserManager Error: end %s at line %d has no "
+                       "matching begin\n",
+                       section.c_str(), lineNo);
+              painCave.isFatal = 1;
+              simError();
+            } else if (sectionNameStack.top() == section) {
               sectionNameStack.pop();
             } else {
               snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
@@ -140,7 +180,9 @@ namespace OpenMD {
     if (!sectionNameStack.empty()) {
       snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
                "SectionParserManager Error: Stack is not empty.\n"
-               "\tCheck for matching begin / end lines.\n");
+               "\tCheck for matching begin / end lines.  The %s section "
+               "has no end.\n",
+               sectionNameStack.top().c_str());
       painCave.isFatal = 1;
       simError();
     }

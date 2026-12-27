@@ -65,7 +65,7 @@ namespace OpenMD {
   void LennardJonesAtomTypesSectionParser::parseLine(ForceField& ff,
                                                      const std::string& line,
                                                      int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     // in LennardJonesAtomTypesSectionParser, a line at least contains 3 tokens
@@ -90,7 +90,10 @@ namespace OpenMD {
         RealType sigma14   = 0.0;
 
         epsilon *= options_.getEnergyUnitScaling();
-        sigma *= options_.getDistanceUnitScaling();
+        // sigma may have been given as the distance of the minimum:
+        RealType dus = options_.getDistanceUnitScaling() *
+                       options_.getDistanceTypeScaling();
+        sigma *= dus;
 
         // Optional trailing fields:
         //   [epsilon14 sigma14] [soft]
@@ -103,11 +106,12 @@ namespace OpenMD {
           if (tok == "soft") {
             isSoft = true;
           } else {
-            // A numeric field starts a (epsilon14 sigma14) pair. Other
-            // unrecognized tokens are ignored.
-            char* end       = nullptr;
-            RealType eps14v = std::strtod(tok.c_str(), &end);
-            if (end != tok.c_str() && *end == '\0') {
+            // A number starts an (epsilon14 sigma14) pair.  Any other word is
+            // ignored, with a warning.
+            double eps14v;
+            if (!ParameterTokenizer::convert(tok, eps14v)) {
+              checkForExtraValues(tok, lineNo);
+            } else {
               if (!tokenizer.hasMoreTokens()) {
                 snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
                          "LennardJonesAtomTypesSectionParser Error: line %d: "
@@ -117,12 +121,15 @@ namespace OpenMD {
                 simError();
               }
               epsilon14 = eps14v * options_.getEnergyUnitScaling();
-              sigma14 = tokenizer.nextTokenAsDouble() *
-		options_.getDistanceUnitScaling();
+              sigma14     = tokenizer.nextTokenAsDouble() * dus;
               haveOneFour = true;
               if (tokenizer.hasMoreTokens()) {
                 std::string pot_type = tokenizer.nextToken();
-                if (pot_type == "soft") { isSoft = true; }
+                if (pot_type == "soft") {
+                  isSoft = true;
+                } else {
+                  checkForExtraValues(pot_type, lineNo);
+                }
               }
             }
           }	  
@@ -134,7 +141,8 @@ namespace OpenMD {
         } else {
           lj.makeLennardJones(sigma, epsilon, isSoft);
         }
-	
+        checkForExtraValues(tokenizer.getRemainingString(), lineNo);
+
       } else {
         snprintf(
 	    painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,

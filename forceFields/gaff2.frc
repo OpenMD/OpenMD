@@ -1,5 +1,5 @@
 // OpenMD force field file: Gaff2
-// Generated 2026-12-22 by gaff2dat2frc.py from cfa93124-gaff2.dat
+// Generated 2026-12-27 by gaff2dat2frc.py from gaff2.dat
 // Source: AMBER General Force Field for organic molecules (Version 2.2.30, Oct 2025)
 //
 // Conversion notes
@@ -21,8 +21,8 @@
 //    expected to share it) but also appears on explicit four-type entries
 //    in gaff2.dat 2.2.30.  The Kchi values in TorsionTypes below are
 //    ALREADY PK/IDIVF; lines where this matters are annotated "IDIVF=n".
-//    (An earlier gaff2.frc wrote PK and ignored IDIVF, making these
-//    torsions IDIVF times too strong.)
+//    (Note that an earlier version of OpenMD's Amber force files wrote
+//    PK and ignored IDIVF, making these torsions IDIVF times too strong.)
 // 5) Multi-line AMBER torsions (negative PN continuation) are combined
 //    into one Charmm line.
 // 6) INVERSIONS: AMBER lists the central atom third; OpenMD lists it first.

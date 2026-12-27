@@ -61,7 +61,7 @@ namespace OpenMD {
   void DirectionalAtomTypesSectionParser::parseLine(ForceField& ff,
                                                     const std::string& line,
                                                     int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     // in DirectionalAtomTypeSection, a line contains 4 tokens
@@ -96,6 +96,7 @@ namespace OpenMD {
       I(2, 2) = tokenizer.nextTokenAsDouble();
 
       da.makeDirectional(I);
+      checkForExtraValues(tokenizer.getRemainingString(), lineNo);
     }
   }
 }  // namespace OpenMD

@@ -49,8 +49,12 @@
 #define IO_SECTIONPARSER_HPP
 
 #include <iostream>
+#include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
+#include "utils/ParameterTokenizer.hpp"
 #include "utils/StringTokenizer.hpp"
 
 namespace OpenMD {
@@ -70,17 +74,49 @@ namespace OpenMD {
     virtual void validateSection(ForceField&) {}
 
   protected:
+    /**
+     * What happens when a second line has the same atom types as an earlier
+     * one.  Atom type properties are overwritten, while bonded and nonbonded
+     * interactions keep the first.
+     */
+    enum DuplicateRule { duplicatesNotChecked, firstIsUsed, lastIsUsed };
+
     void setSectionName(const std::string& sectionName) {
       sectionName_ = sectionName;
     }
 
+    /**
+     * How many atom type names start a line, which duplicate is used, and
+     * whether A B C means the same thing as C B A.
+     */
+    void setKeys(int nKeys, DuplicateRule rule, bool reversible = true) {
+      nKeys_         = nKeys;
+      duplicateRule_ = rule;
+      reversible_    = reversible;
+    }
+
+    /** Adds a line to the warning printed at the end of the section. */
+    void addNote(int lineNo, const std::string& note);
+
+    /** Notes any values at the end of a line that were not used. */
+    void checkForExtraValues(const std::string& unused, int lineNo);
+
   private:
     bool isEndSection(const std::string& line);
+    bool isUnusedDuplicate(const std::string& line, int lineNo);
+    void printNotes();
     virtual void parseLine(ForceField& ff, const std::string& line,
                            int lineNo) = 0;
     std::string stripComments(const std::string& line);
 
     std::string sectionName_;
+    int nKeys_ {1};
+    DuplicateRule duplicateRule_ {lastIsUsed};
+    bool reversible_ {true};
+
+    // atom type names, and the line number and values that went with them:
+    std::map<std::string, std::pair<int, std::string>> seen_;
+    std::vector<std::string> notes_;
   };
 }  // namespace OpenMD
 

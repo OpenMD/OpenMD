@@ -66,6 +66,9 @@ namespace OpenMD {
     BondType* parseTypeAndPars(const std::string& type,
                                std::vector<RealType> pars);
 
+    /** Anything left at the end of the last line that was parsed. */
+    const std::string& getUnusedValues() const { return unused_; }
+
   private:
     enum BondTypeEnum {
       btFixed,
@@ -80,6 +83,7 @@ namespace OpenMD {
 
     BondTypeEnum getBondTypeEnum(const std::string& str);
     std::map<std::string, BondTypeEnum> stringToEnumMap_;
+    std::string unused_;
   };
 }  // namespace OpenMD
 

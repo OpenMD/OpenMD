@@ -79,7 +79,8 @@ namespace OpenMD {
 
         // should check that i->n is >= 1
         DoublePolynomial sinTerm = U.getChebyshevPolynomial(i->n - 1);
-        sinTerm *= -(sin(i->delta) * i->kchi);
+        // cos(n phi - delta) = cos(n phi) cos(delta) + sin(n phi) sin(delta)
+        sinTerm *= sin(i->delta) * i->kchi;
 
         T_ += cosTerm;
         U_ += sinTerm;
@@ -90,6 +91,11 @@ namespace OpenMD {
 
   void CharmmTorsionType::calcForce(RealType cosPhi, RealType& V,
                                     RealType& dVdCosPhi) {
+    calcForce(cosPhi, 1.0, V, dVdCosPhi);
+  }
+
+  void CharmmTorsionType::calcForce(RealType cosPhi, RealType sinPhi,
+                                    RealType& V, RealType& dVdCosPhi) {
     // check roundoff
     if (cosPhi > 1.0) {
       cosPhi = 1.0;
@@ -97,7 +103,8 @@ namespace OpenMD {
       cosPhi = -1.0;
     }
 
-    RealType sinPhi = sqrt(1.0 - cosPhi * cosPhi);
+    // only the sign of the incoming sinPhi is used:
+    sinPhi = copysign(sqrt(1.0 - cosPhi * cosPhi), sinPhi);
 
     // trick to avoid divergence in angles near 0 and pi:
 

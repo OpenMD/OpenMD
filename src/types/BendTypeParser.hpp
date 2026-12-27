@@ -66,6 +66,9 @@ namespace OpenMD {
     BendType* parseTypeAndPars(const std::string& type,
                                std::vector<RealType> pars);
 
+    /** Anything left at the end of the last line that was parsed. */
+    const std::string& getUnusedValues() const { return unused_; }
+
   private:
     enum BendTypeEnum {
       btHarmonic,
@@ -84,6 +87,7 @@ namespace OpenMD {
     BendTypeEnum getBendTypeEnum(const std::string& str);
 
     std::map<std::string, BendTypeEnum> stringToEnumMap_;
+    std::string unused_;
   };
 }  // namespace OpenMD
 

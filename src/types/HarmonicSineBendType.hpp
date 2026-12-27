@@ -55,6 +55,8 @@
 #ifndef TYPES_HARMONICSINEBENDTYPE_HPP
 #define TYPES_HARMONICSINEBENDTYPE_HPP
 
+#include <cmath>
+
 #include "types/BendType.hpp"
 
 namespace OpenMD {
@@ -73,7 +75,9 @@ namespace OpenMD {
     RealType getForceConstant() { return k_; }
 
     void calcForce(RealType theta, RealType& V, RealType& dVdtheta) {
-      V        = 0.125 * k_ * sin(2.0 * theta);
+      RealType s2t = sin(2.0 * theta);
+
+      V        = 0.125 * k_ * s2t * s2t;
       dVdtheta = 0.25 * k_ * sin(4.0 * theta);
     }
 

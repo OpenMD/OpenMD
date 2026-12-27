@@ -113,7 +113,7 @@ def terms_to_opls(terms, tol=1e-3):
 
 
 # Harmonic inversion  V = 1/2 d0 (phi - phi0)^2  (OpenMD `Harmonic`);
-# d0 in kcal/mol/deg^2, phi0 in degrees (OpenMD's unsigned inversion dihedral)
+# d0 in kcal/mol/deg^2, phi0 in degrees; planar is phi = 180
 HarmonicInversion = namedtuple('HarmonicInversion', 'd0 phi0')
 
 
@@ -150,6 +150,8 @@ def rb_to_terms(C, drop=1e-9):
 
 
 def torsion_value(terms, phi_deg):
+    if isinstance(terms, HarmonicInversion):
+        return 0.5 * terms.d0 * angle_diff(phi_deg, terms.phi0) ** 2
     return sum(K * (1.0 + math.cos(math.radians(n * phi_deg - d)))
                for K, n, d in terms)
 
@@ -465,7 +467,7 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
     w('')
 
     w('begin InversionTypes')
-    w('//Center\tSat1\tSat2\tSat3\tImproperCosine Kchi n delta')
+    w('//Center\tSat1\tSat2\tSat3\tImproperCosine Kchi n delta  [...]')
     w('//  or  Harmonic d0 phi0   (V = 1/2 d0 (phi - phi0)^2; d0 in '
       'kcal/mol/deg^2, phi0 in deg)')
     for k in sorted(ff.inversions, key=lambda k: (
@@ -475,9 +477,6 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
             w('\t'.join(k) + '\tHarmonic\t%.6g\t%s' % (
                 terms.d0, fmt(terms.phi0, 3)) + (('\t# ' + note) if note else ''))
             continue
-        if len(terms) != 1:
-            ff.warn(f'inversion {k}: {len(terms)} terms; ImproperCosine in '
-                    f'OpenMD only honours a single term')
         body = 'ImproperCosine\t' + '\t'.join(
             '%s\t%d\t%s' % (fmt(K, 5), n, fmt(d, 3)) for K, n, d in terms)
         w('\t'.join(k) + '\t' + body + (('\t# ' + note) if note else ''))
@@ -552,9 +551,12 @@ def apply_descriptions(ff, atp):
 # OpenMD loads a single force field file, so every generated file carries the
 # point-charge water models of OpenMD's Water.frc (SSD and other
 # non-point-charge models are skipped).  Water.frc is read at generation
-# time: by default the copy next to these scripts, or --water-frc PATH.
-WATER_FRC = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                         'Water.frc')
+# time: by default the copy next to these scripts or the one in the directory
+# above (forceFields/ in the OpenMD source), or --water-frc PATH.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+WATER_FRC = os.path.join(_HERE, 'Water.frc')
+if not os.path.exists(WATER_FRC):
+    WATER_FRC = os.path.join(os.path.dirname(_HERE), 'Water.frc')
 WaterType = namedtuple('WaterType', 'name parent element mass charge '
                                     'epsilon sigma desc')
 
@@ -564,7 +566,8 @@ def add_water_args(ap):
                     help='do not add the water models of Water.frc')
     ap.add_argument('--water-frc', default=None, metavar='PATH',
                     help='Water.frc to take the water models from '
-                         '(default: Water.frc next to the scripts)')
+                         '(default: the one next to the '
+                         'scripts, or in the directory above them)')
 
 
 def _water_desc(name):

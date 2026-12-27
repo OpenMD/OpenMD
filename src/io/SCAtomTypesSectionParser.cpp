@@ -62,7 +62,7 @@ namespace OpenMD {
   void SCAtomTypesSectionParser::parseLine(ForceField& ff,
                                            const std::string& line,
                                            int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     // in SCAtomTypesSectionParser, a line at least contains 6 tokens
@@ -90,6 +90,7 @@ namespace OpenMD {
         alpha *= options_.getDistanceUnitScaling();
 
         sca.makeSuttonChen(c, m, n, alpha, epsilon);
+        checkForExtraValues(tokenizer.getRemainingString(), lineNo);
 
       } else {
         snprintf(

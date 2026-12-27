@@ -72,11 +72,12 @@ namespace OpenMD {
     Vector3d pos3 = atoms_[2]->getPos();
     Vector3d pos4 = atoms_[3]->getPos();
 
-    Vector3d r21 = pos1 - pos2;
+    // bond vectors, all pointing forward along the chain:
+    Vector3d r21 = pos2 - pos1;
     snapshotMan_->getCurrentSnapshot()->wrapVector(r21);
-    Vector3d r32 = pos2 - pos3;
+    Vector3d r32 = pos3 - pos2;
     snapshotMan_->getCurrentSnapshot()->wrapVector(r32);
-    Vector3d r43 = pos3 - pos4;
+    Vector3d r43 = pos4 - pos3;
     snapshotMan_->getCurrentSnapshot()->wrapVector(r43);
 
     //  Calculate the cross products and distances
@@ -91,7 +92,15 @@ namespace OpenMD {
      going to be undefined.  The easiest check for this problem is
      to use the product of the two lengths.
   */
-    if (rA * rB < OpenMD::epsilon) return;
+    if (rA * rB < OpenMD::epsilon) {
+      potential_ = 0.0;
+      angle      = std::numeric_limits<RealType>::quiet_NaN();
+      return;
+    }
+
+    // Signed angle (IUPAC), in degrees.  Unlike acos, atan2 stays accurate near
+    // 0 and 180:
+    angle = atan2(r32.length() * dot(A, r43), dot(A, B)) / Constants::PI * 180.0;
 
     A.normalize();
     B.normalize();
@@ -102,7 +111,10 @@ namespace OpenMD {
     if (cos_phi < -1.0) cos_phi = -1.0;
 
     RealType dVdcosPhi;
-    torsionType_->calcForce(cos_phi, potential_, dVdcosPhi);
+    // phi is positive (IUPAC) when r43 lies on the same side as A.  Only the
+    // sign of sin_phi is used:
+    RealType sin_phi = dot(A, r43);
+    torsionType_->calcForce(cos_phi, sin_phi, potential_, dVdcosPhi);
     Vector3d f1;
     Vector3d f2;
     Vector3d f3;
@@ -110,9 +122,9 @@ namespace OpenMD {
     Vector3d dcosdA = (cos_phi * A - B) / rA;
     Vector3d dcosdB = (cos_phi * B - A) / rB;
 
-    f1 = dVdcosPhi * cross(r32, dcosdA);
-    f2 = dVdcosPhi * (cross(r43, dcosdB) - cross(r21, dcosdA));
-    f3 = dVdcosPhi * cross(dcosdB, r32);
+    f1 = dVdcosPhi * cross(dcosdA, r32);
+    f2 = dVdcosPhi * (cross(dcosdB, r43) - cross(dcosdA, r21));
+    f3 = dVdcosPhi * cross(r32, dcosdB);
 
     atoms_[0]->addFrc(f1);
     atoms_[1]->addFrc(f2 - f1);
@@ -125,7 +137,5 @@ namespace OpenMD {
       atoms_[2]->addParticlePot(potential_);
       atoms_[3]->addParticlePot(potential_);
     }
-
-    angle = acos(cos_phi) / Constants::PI * 180.0;
   }
 }  // namespace OpenMD

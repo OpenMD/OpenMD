@@ -61,7 +61,7 @@ namespace OpenMD {
   void PolarizableAtomTypesSectionParser::parseLine(ForceField& ff,
                                                     const std::string& line,
                                                     int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     if (nTokens < 2) {
@@ -79,6 +79,7 @@ namespace OpenMD {
         PolarizableAdapter fca  = PolarizableAdapter(atomType);
         RealType polarizability = tokenizer.nextTokenAsDouble();
         fca.makePolarizable(polarizability);
+        checkForExtraValues(tokenizer.getRemainingString(), lineNo);
       } else {
         snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
                  "PolarizableAtomTypesSectionParser Error: "

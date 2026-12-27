@@ -559,7 +559,7 @@ namespace OpenMD {
 
         if (satellites.size() == 3) {
           std::sort(satellites.begin(), satellites.end());
-          inversionStamp->setSatellites(satellites);
+          inversionStamp->setDefaultSatellites(satellites);
         } else {
           oss << "Error in Molecule " << getName() << ": found wrong number"
               << " of bonds for inversion center " << center;
@@ -683,7 +683,7 @@ namespace OpenMD {
             allInversions.insert(newInversion);
             InversionStamp* newInversionStamp = new InversionStamp();
             newInversionStamp->setCenter(cent);
-            newInversionStamp->setSatellites(satellites);
+            newInversionStamp->setDefaultSatellites(satellites);
             addInversionStamp(newInversionStamp);
           }
 

@@ -52,6 +52,11 @@
 #define copysign _copysign
 #endif
 
+#include <cmath>
+
+#include "types/TorsionType.hpp"
+#include "utils/Constants.hpp"
+
 namespace OpenMD {
 
   /**
@@ -72,13 +77,21 @@ namespace OpenMD {
          V_{tors} = \frac{d_0}{2} \left(\phi - \phi_0\right)^2
        \f]
    *
+   * where phi is signed, and the difference is wrapped into [-pi, pi].
    */
   class HarmonicTorsionType : public TorsionType {
   public:
     HarmonicTorsionType(RealType d0, RealType phi0) :
         TorsionType(), d0_(d0), phi0_(phi0) {}
 
+    /** Assumes phi is in [0, pi]. */
     virtual void calcForce(RealType cosPhi, RealType& V, RealType& dVdCosPhi) {
+      calcForce(cosPhi, 1.0, V, dVdCosPhi);
+    }
+
+    /** Uses the sign of phi, which matters when phi0 is not 0 or 180. */
+    virtual void calcForce(RealType cosPhi, RealType sinPhi, RealType& V,
+                           RealType& dVdCosPhi) {
       // check roundoff
       if (cosPhi > 1.0) {
         cosPhi = 1.0;
@@ -86,16 +99,20 @@ namespace OpenMD {
         cosPhi = -1.0;
       }
 
-      RealType phi    = acos(cosPhi);
-      RealType sinPhi = sqrt(1.0 - cosPhi * cosPhi);
+      // only the sign of the incoming sinPhi is used:
+      RealType phi = copysign(acos(cosPhi), sinPhi);
+      sinPhi       = copysign(sqrt(1.0 - cosPhi * cosPhi), sinPhi);
 
       // trick to avoid divergence in angles near 0 and pi:
 
       if (fabs(sinPhi) < 1.0E-6) { sinPhi = copysign(1.0E-6, sinPhi); }
 
-      V = 0.5 * d0_ * pow((phi - phi0_), 2);
+      // shortest way around the circle, so that phi = -179 and phi0 = 180 are
+      // one degree apart:
+      RealType dp = std::remainder(phi - phi0_, 2.0 * Constants::PI);
 
-      dVdCosPhi = -d0_ * (phi - phi0_) / sinPhi;
+      V         = 0.5 * d0_ * dp * dp;
+      dVdCosPhi = -d0_ * dp / sinPhi;
     }
 
     friend std::ostream& operator<<(std::ostream& os, HarmonicTorsionType& ttt);

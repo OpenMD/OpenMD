@@ -61,12 +61,14 @@
 #include "primitives/GhostBend.hpp"
 #include "primitives/UreyBradleyBend.hpp"
 #include "primitives/GhostTorsion.hpp"
+#include "primitives/SDKBend.hpp"
 #include "types/AtomType.hpp"
 #include "types/BendTypeParser.hpp"
 #include "types/BondTypeParser.hpp"
 #include "types/FixedBondType.hpp"
 #include "types/FixedChargeAdapter.hpp"
 #include "types/InversionTypeParser.hpp"
+#include "types/SDKBendType.hpp"
 #include "types/TorsionTypeParser.hpp"
 #include "utils/StringUtils.hpp"
 #include "utils/simError.h"
@@ -492,8 +494,12 @@ namespace OpenMD {
       // Urey-Bradley bends carry an additional harmonic 1-3 (A-C) term:
       UreyBradleyBendType* ubType =
           dynamic_cast<UreyBradleyBendType*>(bendType);
+      // SDK (and SPICA) bends carry a truncated and shifted Mie 1-3 term:
+      SDKBendType* sdkType = dynamic_cast<SDKBendType*>(bendType);
       if (ubType != NULL) {
         bend = new UreyBradleyBend(atomA, atomB, atomC, ubType);
+      } else if (sdkType != NULL) {
+        bend = new SDKBend(atomA, atomB, atomC, sdkType);
       } else {
         bend = new Bend(atomA, atomB, atomC, bendType);
       }
@@ -705,6 +711,19 @@ namespace OpenMD {
       }
     }
     if (inversionType != NULL) {
+      if (inversionType->isHanded() && stamp->hasDefaultSatellites()) {
+        snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                 "The inversion centered on atom %d (%s) in molecule %s has a\n"
+                 "\tpotential that depends on the order of the satellites.\n"
+                 "\tList them explicitly in the molecule definition:\n"
+                 "\tinversion { center(%d); satellites(b, c, d); }\n",
+                 center, atomA->getType().c_str(), mol->getType().c_str(),
+                 center);
+        painCave.isFatal  = 1;
+        painCave.severity = OPENMD_ERROR;
+        simError();
+      }
+
       inversion = new Inversion(atomA, atomB, atomC, atomD, inversionType);
 
       // set the local index of this inversion, the global index will

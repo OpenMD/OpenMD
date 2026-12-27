@@ -47,7 +47,12 @@
 
 #include "io/SectionParser.hpp"
 
+#include <algorithm>
+#include <iomanip>
+#include <sstream>
+
 #include "utils/Trim.hpp"
+#include "utils/simError.h"
 
 namespace OpenMD {
 
@@ -55,12 +60,16 @@ namespace OpenMD {
     const int bufferSize = 65535;
     char buffer[bufferSize];
     std::string line, filteredLine;
+
+    seen_.clear();
+    notes_.clear();
+
     while (input.getline(buffer, bufferSize)) {
       ++lineNo;
       line = Utils::trimLeftCopy(buffer);
       // a line begins with "//" is comment
       // let's also call lines starting with # and ! as comments
-      if (isEndSection(line)) {
+      if (isEndSection(stripComments(line))) {
         break;
       } else if (line.empty() ||
                  (line.size() >= 2 && line[0] == '/' && line[1] == '/') ||
@@ -69,9 +78,101 @@ namespace OpenMD {
         continue;
       } else {
         filteredLine = stripComments(line);
-        parseLine(ff, filteredLine, lineNo);
+        if (isUnusedDuplicate(filteredLine, lineNo)) continue;
+
+        try {
+          parseLine(ff, filteredLine, lineNo);
+        } catch (OpenMDException& e) {
+          snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                   "%s section of the force field, line %d: %s\n\t%s\n",
+                   sectionName_.c_str(), lineNo, e.what(),
+                   filteredLine.c_str());
+          painCave.severity = OPENMD_ERROR;
+          painCave.isFatal  = 1;
+          simError();
+        }
       }
     }
+
+    printNotes();
+  }
+
+  bool SectionParser::isUnusedDuplicate(const std::string& line, int lineNo) {
+    if (duplicateRule_ == duplicatesNotChecked) return false;
+
+    StringTokenizer tokenizer(line);
+    std::vector<std::string> tokens = tokenizer.getAllTokens();
+    std::size_t nKeys               = static_cast<std::size_t>(nKeys_);
+    if (tokens.size() <= nKeys) return false;  // parseLine will complain
+
+    std::vector<std::string> names(tokens.begin(), tokens.begin() + nKeys);
+    std::string label, key, values;
+    for (const std::string& name : names)
+      label += (label.empty() ? "" : " ") + name;
+
+    // A B C is the same interaction as C B A:
+    std::vector<std::string> reversed(names.rbegin(), names.rend());
+    for (const std::string& name :
+         reversible_ ? std::min(names, reversed) : names)
+      key += name + " ";
+
+    // compare numbers by value, so that 1.0 is the same as 1.00
+    for (std::size_t i = nKeys; i < tokens.size(); ++i) {
+      double x;
+      std::ostringstream oss;
+      if (ParameterTokenizer::convert(tokens[i], x))
+        oss << std::setprecision(12) << x;
+      else
+        oss << tokens[i];
+      values += oss.str() + " ";
+    }
+
+    auto ret = seen_.insert({key, {lineNo, values}});
+    if (ret.second) return false;
+
+    std::pair<int, std::string>& earlier = ret.first->second;
+    if (earlier.second != values) {
+      addNote(lineNo,
+              label + " has different values on line " +
+                  std::to_string(earlier.first) + "; using line " +
+                  std::to_string(duplicateRule_ == firstIsUsed ? earlier.first :
+                                                                 lineNo));
+    }
+    if (duplicateRule_ == firstIsUsed) return true;
+
+    earlier = {lineNo, values};
+    return false;
+  }
+
+  void SectionParser::addNote(int lineNo, const std::string& note) {
+    notes_.push_back("line " + std::to_string(lineNo) + ": " + note);
+  }
+
+  void SectionParser::checkForExtraValues(const std::string& unused,
+                                          int lineNo) {
+    StringTokenizer tokenizer(unused);
+    std::string extra;
+    while (tokenizer.hasMoreTokens())
+      extra += " " + tokenizer.nextToken();
+    if (!extra.empty()) addNote(lineNo, "extra values ignored:" + extra);
+  }
+
+  void SectionParser::printNotes() {
+    if (notes_.empty()) return;
+
+    const std::size_t maxNotes = 10;
+    std::string message =
+        "Check the " + sectionName_ + " section of the force field:\n";
+    for (std::size_t i = 0; i < notes_.size() && i < maxNotes; ++i)
+      message += "\t" + notes_[i] + "\n";
+    if (notes_.size() > maxNotes)
+      message +=
+          "\t... and " + std::to_string(notes_.size() - maxNotes) + " more\n";
+
+    snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH, "%s", message.c_str());
+    painCave.severity = OPENMD_WARNING;
+    painCave.isFatal  = 0;
+    simError();
   }
 
   std::string SectionParser::stripComments(const std::string& line) {

@@ -62,7 +62,7 @@ def element_of(t):
 
 
 def rename_collisions(d):
-    """OpenMD keeps BaseAtomTypes and AtomTypes in one namespace and silently
+    """OpenMD keeps BaseAtomTypes and AtomTypes in one namespace and
     ignores an atom type whose name equals a base type, so e.g. Amber 'C',
     'H', 'O', 'N' (and the water base O/H) would corrupt the base types.
     Append '_' to any atom type named like a base type (element symbol)."""
@@ -222,8 +222,8 @@ def build_text(d, name, imp_scale, scee, scnb, src, drop_zero_lj=False,
         '   expected to share it) but also appears on explicit four-type entries',
         '   in gaff2.dat 2.2.30.  The Kchi values in TorsionTypes below are',
         '   ALREADY PK/IDIVF; lines where this matters are annotated "IDIVF=n".',
-        '   (An earlier gaff2.frc wrote PK and ignored IDIVF, making these',
-        '   torsions IDIVF times too strong.)',
+        '   (Note that an earlier version of OpenMD\'s Amber force files wrote',
+        '   PK and ignored IDIVF, making these torsions IDIVF times too strong.)',
         '5) Multi-line AMBER torsions (negative PN continuation) are combined',
         '   into one Charmm line.',
         '6) INVERSIONS: AMBER lists the central atom third; OpenMD lists it first.',
@@ -412,7 +412,7 @@ def main():
     a = ap.parse_args()
     d = parse_dat(a.dat, a.keep_ep)
     txt = build_text(d, a.name, a.improper_scale, a.scee, a.scnb,
-                     a.dat.split('/')[-1], a.drop_zero_lj,
+                     re.sub(r'^[0-9a-f]{8}-', '', a.dat.split('/')[-1]), a.drop_zero_lj,
                      water=[] if a.no_water else O.load_water(a.water_frc))
     open(a.output, 'w').write(txt)
     sys.stderr.write(

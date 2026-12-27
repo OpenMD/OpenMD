@@ -3,7 +3,10 @@ OPLS-AA/M is distributed by the [Jorgensen lab](https://jorgensenresearch.com/op
 
     charmm2frc.py   CHARMM par/top  -> .frc   (protein + RNA, water, ions)
     gromacs2frc.py  oplsaam.ff      -> .frc   (OPLS-AA/M ffbonded_new/ffnonbonded_new)
-    omdff.py        shared model/writer
+    ligpargen2inc.py, resi2inc.py   molecules (.inc) from LigParGen files / CGenFF residues
+    spica2frc.py    SPICA .prm -> .frc
+    omdff.py        shared model/writer;  test_omdff.py  unit tests
+    compare_frc.py  A.frc B.frc     cross-check; also the type lookup used by ligpargen2inc.py
 
     python3 charmm2frc.py --par par_opls_aam.inp par_opls_aam_rna-v3.inp \
         --top top_opls_aam.inp top_opls_aam_na.inp -o OPLS-AAM.frc
@@ -48,7 +51,8 @@ CGenFF parameters are [distributed by the MacKerrell lab.](https://mackerell.uma
 * Impropers (harmonic, central atom listed first) become `Harmonic d0 180.0` (V = d0/2 (phi-180)^2,
   d0 = 2 K g^2 in kcal/mol/rad^2, written per deg^2); g = d(psi_CHARMM)/d(phi_OpenMD)
   is computed numerically. Valid for the satellite order (B, D, C) that resi2inc.py writes for a CHARMM
-  improper (A B C D).  The harmonic form follows CHARMM's K psi^2 at large out-of-plane
+  improper (A B C D).  Without an explicit `satellites()`, OpenMD takes them in order of
+  atom index, which can change the energy (by 10% for acetone at psi = 14 deg).  The harmonic form follows CHARMM's K psi^2 at large out-of-plane
   distortion (within ~8% at psi = 32 deg for acetone); the bounded
   `ImproperCosine K' 2 180` form (K' = K g^2 / 2, `--improper-form cosine`) is
   37% low there.
@@ -62,7 +66,8 @@ Parameters for gaff2 are [distributed in AmberTools26](https://ambermd.org/GetAm
     gaff2dat2frc.py --dat gaff2.dat -o out/Gaff2.frc
 
 * Torsions: the .frc stores PK/IDIVF (AMBER energy (PK/IDIVF)(1+cos(PN phi-PHASE)));
-  see https://ambermd.org/FileFormats.php.  IDIVF != 1 occurs only for X-b-c-X entries.
+  see https://ambermd.org/FileFormats.php.  IDIVF != 1 is mostly used with X-b-c-X
+  entries, but gaff2.dat 2.2.30 also has it on explicit four-type entries.
 * Impropers: AMBER PK(1+cos(2phi-180)) = 2 PK sin^2(phi); In OpenMD, AmberImproper is
   v2 sin^2(phi), so v2 = 2 PK (`--improper-scale`).
 * Atom types fall back only to their element (AMBER exact-then-wildcard precedence).
@@ -73,9 +78,27 @@ Parameters for gaff2 are [distributed in AmberTools26](https://ambermd.org/GetAm
 mention undefined types such as CJ).  Generic Amber types only: residue charges are not in
 parm19.dat, so override charges in molecular definitions in .inc  files.
 
+## SPICA
+
+    spica2frc.py --prm spica_protein_v2.prm -o SPICA.frc
+
+Converts the coarse-grained SPICA force field (the successor to SDK) from the file at
+https://www.spica-ff.org/forcefield.html.  See the header of `SPICA.frc` for how to run
+it, and the docstring of the script for the conversion rules.  It adds no water models:
+SPICA has its own water bead.
+
+## Molecules from LigParGen
+
+    ligpargen2inc.py --rtf meoh.rtf --prm meoh.prm --frc OPLS-AA.frc \
+        --map O800=O154 C801=C157 H802=H140 H803=H140 H804=H140 H805=H155 \
+        --name methanol -o methanol.inc
+
+Compares every term of the molecule with the one OpenMD will use from the `.frc`,
+including those that come from a base type or a wildcard entry.
+
 ## --drop-zero-lj
 
-All converters accept `--drop-zero-lj`, which omits atom types with epsilon = 0 and sigma < 0.01 A
+All converters except `spica2frc.py` accept `--drop-zero-lj`, which omits atom types with epsilon = 0 and sigma < 0.01 A
 from LennardJonesAtomTypes (a comment lists them).  Energies are unchanged (epsilon = 0 gives no LJ
 interaction under any mixing rule), but OpenMD's hydrodynamics ShapeBuilder then falls back to element
 vdW radii for those atoms, and extra-point (EP) types cause a fatal error there; the converters warn
@@ -96,7 +119,7 @@ Explicit `NonBondedInteractions` overrides apply to all separations.
 
 ## Water models
 
-Every generator appends the point-charge water models of `Water.frc`
+Every generator except `spica2frc.py` appends the point-charge water models of `Water.frc`
 (TIP3P, TIP3P-FB, TIP4P, TIP4P-Ice, TIP4P-2005, TIP4P-Ew, TIP4P-FB, TIP5P,
 TIP5P-E, SPCE, SPC, SPC-HW, OPC, OPC3, NE6; the SSD models are
 skipped).  OpenMD reads a single `.frc`, so the types, charges and LJ
@@ -104,7 +127,8 @@ parameters are copied into each generated file, below a
 `// ---- water models (Water.frc) ----` banner, and the support base types
 (`D`, `EP`, `LP`) are added when needed.
 
-* `Water.frc` is looked up next to the scripts; use `--water-frc PATH` to
+* `Water.frc` is looked up next to the scripts, then in the directory above them
+  (`forceFields/` in the OpenMD source); use `--water-frc PATH` to
   point elsewhere and `--no-water` to leave the models out.
 * Water types take the O/H/D masses of the host force field's element, so
   the water base masses match the rest of the file.
@@ -151,10 +175,11 @@ The GROMACS bond_type is written as an intermediate atom type:
   terminal types always use their class.
 * Impropers of OPLS-AA are macros in `ffbonded.itp`; `MACRO_IMPROPERS` in
   `gromacs2frc.py` assigns them by the class of the central atom.
-* Impropers are applied by type, so uracil in RNA gets all six (as in the
-  published UTP residue; the published URA residue lists only two).
+* OpenMD looks for an improper at every atom with three bonds, so uracil in RNA gets
+  all six (as in the published UTP residue; the published URA residue lists only two).
 * The `dih_*` macros, OPLS and CHARMM water, CHARMM ions and GB/SA parameters
   are not included.
+
 ## LJ types with sigma = 0
 
 OpenMD stops on a LennardJonesAtomTypes entry with sigma = 0, which OPLS uses
@@ -163,6 +188,6 @@ with or without `--drop-zero-lj`.
 
 ## Order of wildcard entries
 
-Torsions and inversions are written with the fewest wildcards first, so that
-OpenMD versions that take the first match in the file still choose the most
-specific one (e.g. GAFF2 carboxylates: `c X o o` before `c X X o`).
+Torsions and inversions are written with the fewest wildcards first (e.g.
+GAFF2 carboxylates: `c X o o` before `c X X o`).  OpenMD ranks matches by how specific
+they are and uses file order only to break ties, so this is for the reader.

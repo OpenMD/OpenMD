@@ -48,6 +48,9 @@
 #ifndef IO_FORCEFIELDOPTIONS_HPP
 #define IO_FORCEFIELDOPTIONS_HPP
 
+#include <cmath>
+#include <string>
+
 #include "io/ParamConstraint.hpp"
 #include "types/DataHolder.hpp"
 #include "utils/ParameterManager.hpp"
@@ -87,6 +90,17 @@ namespace OpenMD {
     ForceFieldOptions();
     ForceFieldOptions(const ForceFieldOptions&);
     ForceFieldOptions& operator=(const ForceFieldOptions&);
+
+    /**
+     * Converts Lennard-Jones distances to sigma.  With DistanceType Rmin, they
+     * are the full distance to the minimum (not Rmin/2), and
+     * sigma = Rmin / 2^(1/6).
+     */
+    RealType getDistanceTypeScaling() {
+      std::string type = getDistanceType();
+      toUpper(type);
+      return type == "RMIN" ? std::pow(2.0, -1.0 / 6.0) : 1.0;
+    }
 
     void validateOptions() {
       CheckParameter(vdWtype, isEqualIgnoreCase(std::string("Lennard-Jones")));

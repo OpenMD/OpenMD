@@ -82,11 +82,32 @@ namespace OpenMD {
   /**
    * @class ImproperCosineInversionType ImproperCosineInversionType.hpp
    * "types/ImproperCosineInversionType.hpp"
+   *
+   * \f[ V(\phi) = \sum_n K_n \left( 1 + \cos(n \phi - \delta_n) \right) \f]
+   *
+   * With \f$ \cos(n \phi) = T_n(\cos \phi) \f$ and
+   * \f$ \sin(n \phi) = U_{n-1}(\cos \phi) \sin \phi \f$, this is
+   *
+   * \f[ V(\phi) = \sum_n K_n + \sum_n K_n \cos(\delta_n) T_n(\cos \phi)
+   *   + \sin \phi \sum_n K_n \sin(\delta_n) U_{n-1}(\cos \phi) \f]
+   *
+   * The base class polynomial holds the first two sums.
    */
   class ImproperCosineInversionType : public PolynomialInversionType {
   public:
     ImproperCosineInversionType(
         std::vector<ImproperCosineInversionParameter>& parameters);
+
+    /** Assumes phi is in [0, pi]. */
+    virtual void calcForce(RealType cosPhi, RealType& V, RealType& dVdCosPhi);
+    /** Uses the sign of phi, which matters when delta is not 0 or 180. */
+    virtual void calcForce(RealType cosPhi, RealType sinPhi, RealType& V,
+                           RealType& dVdCosPhi);
+    virtual bool isHanded() { return handed_; }
+
+  private:
+    DoublePolynomial U_;
+    bool handed_;
   };
 }  // namespace OpenMD
 

@@ -61,9 +61,9 @@ namespace OpenMD {
   private:
     virtual void parseLine(ForceField& ff, const std::string& line, int lineNo);
 
-    void parseDipole(StringTokenizer& tokenizer, RealType& dipoleMoment,
+    void parseDipole(ParameterTokenizer& tokenizer, RealType& dipoleMoment,
                      int lineNo);
-    void parseQuadrupole(StringTokenizer& tokenizer,
+    void parseQuadrupole(ParameterTokenizer& tokenizer,
                          Vector3d& quadrupoleMoments, int lineNo);
   };
 }  // namespace OpenMD

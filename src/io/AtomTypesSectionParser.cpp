@@ -55,11 +55,13 @@ namespace OpenMD {
 
   AtomTypesSectionParser::AtomTypesSectionParser() {
     setSectionName("AtomTypes");
+    // parseLine has its own rules for repeated atom types:
+    setKeys(1, duplicatesNotChecked);
   }
 
   void AtomTypesSectionParser::parseLine(ForceField& ff,
                                          const std::string& line, int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     int nTokens = tokenizer.countTokens();
 
     // in AtomTypeSection, a line at least contains 2 tokens
@@ -99,14 +101,17 @@ namespace OpenMD {
         atomType->setName(atomTypeName);
         ff.addAtomType(atomTypeName, atomType);
       } else {
-        std::cerr << "duplicate atom type: " << atomTypeName << " on line "
-                  << lineNo << "\n";
+        addNote(lineNo, atomTypeName +
+                            " is already defined; its base type is "
+                            "not changed to " +
+                            baseAtomTypeName);
       }
 
       if (tokenizer.hasMoreTokens()) {
         RealType mass = tokenizer.nextTokenAsDouble();
         atomType->setMass(mass);
       }
+      checkForExtraValues(tokenizer.getRemainingString(), lineNo);
     }
   }
 

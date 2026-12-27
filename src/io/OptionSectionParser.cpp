@@ -57,6 +57,7 @@ namespace OpenMD {
   OptionSectionParser::OptionSectionParser(ForceFieldOptions& options) :
       options_(options) {
     setSectionName("Options");
+    setKeys(0, duplicatesNotChecked);
   }
 
   void OptionSectionParser::parseLine(ForceField&, const std::string& line,

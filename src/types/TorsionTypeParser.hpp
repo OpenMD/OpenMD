@@ -69,6 +69,9 @@ namespace OpenMD {
     TorsionType* parseTypeAndPars(const std::string& type,
                                   std::vector<RealType> pars);
 
+    /** Anything left at the end of the last line that was parsed. */
+    const std::string& getUnusedValues() const { return unused_; }
+
   private:
     enum TorsionTypeEnum {
       ttGhostTorsion,
@@ -85,6 +88,7 @@ namespace OpenMD {
     TorsionTypeEnum getTorsionTypeEnum(const std::string& str);
 
     std::map<std::string, TorsionTypeEnum> stringToEnumMap_;
+    std::string unused_;
     bool trans180_;
   };
 }  // namespace OpenMD

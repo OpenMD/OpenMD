@@ -67,6 +67,9 @@ namespace OpenMD {
     InversionType* parseTypeAndPars(const std::string& type,
                                     std::vector<RealType> pars);
 
+    /** Anything left at the end of the last line that was parsed. */
+    const std::string& getUnusedValues() const { return unused_; }
+
   private:
     // Inversion types vary by force field:  In this description,
     // I is the central atom, while J, K, and L are atoms directly
@@ -98,6 +101,7 @@ namespace OpenMD {
 
     InversionTypeEnum getInversionTypeEnum(const std::string& str);
     std::map<std::string, InversionTypeEnum> stringToEnumMap_;
+    std::string unused_;
   };
 }  // namespace OpenMD
 

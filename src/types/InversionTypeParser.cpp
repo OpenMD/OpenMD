@@ -47,6 +47,9 @@
 
 #include "types/InversionTypeParser.hpp"
 
+#include <iomanip>
+#include <limits>
+#include <sstream>
 #include <string>
 
 #include "types/AmberImproperTorsionType.hpp"
@@ -57,7 +60,7 @@
 // #include "types/CentralAtomHeightInversionType.hpp"
 // #include "types/DreidingInversionType.hpp"
 #include "utils/OpenMDException.hpp"
-#include "utils/StringTokenizer.hpp"
+#include "utils/ParameterTokenizer.hpp"
 #include "utils/StringUtils.hpp"
 
 namespace OpenMD {
@@ -72,19 +75,21 @@ namespace OpenMD {
 
   InversionType* InversionTypeParser::parseTypeAndPars(
       const std::string& type, std::vector<RealType> pars) {
-    std::string line(type);
+    // keep every digit (std::to_string stops at six decimals):
+    std::ostringstream oss;
+    oss << std::setprecision(std::numeric_limits<RealType>::max_digits10);
+    oss << type;
 
     std::vector<RealType>::iterator it;
     for (it = pars.begin(); it != pars.end(); ++it) {
-      line.append("\t");
-      line.append(std::to_string(*it));
+      oss << "\t" << *it;
     }
 
-    return parseLine(line);
+    return parseLine(oss.str());
   }
 
   InversionType* InversionTypeParser::parseLine(const std::string& line) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     InversionType* inversionType = NULL;
 
     int nTokens = tokenizer.countTokens();
@@ -179,6 +184,8 @@ namespace OpenMD {
     default:
       throw OpenMDException("InversionTypeParser: Unknown Inversion Type");
     }
+    unused_ = tokenizer.getRemainingString();
+
     return inversionType;
   }
 

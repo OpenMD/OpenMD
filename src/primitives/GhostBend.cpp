@@ -63,54 +63,58 @@ namespace OpenMD {
     Vector3d pos1 = atoms_[0]->getPos();
     Vector3d pos2 = ghostAtom->getPos();
 
-    Vector3d r21 = pos1 - pos2;
-    snapshotMan_->getCurrentSnapshot()->wrapVector(r21);
-    RealType d21 = r21.length();
+    Vector3d r12 = pos1 - pos2;
+    snapshotMan_->getCurrentSnapshot()->wrapVector(r12);
+    RealType d12 = r12.length();
 
-    RealType d21inv = 1.0 / d21;
+    RealType d12inv = 1.0 / d12;
 
     // we need the transpose of A to get the lab fixed vector:
-    Vector3d r23 = ghostAtom->getA().transpose().getColumn(2);
-    RealType d23 = r23.length();
+    Vector3d r32 = ghostAtom->getA().transpose().getColumn(2);
+    RealType d32 = r32.length();
 
-    RealType d23inv = 1.0 / d23;
+    RealType d32inv = 1.0 / d32;
 
-    RealType cosTheta = dot(r21, r23) / (d21 * d23);
-
-    // check roundoff
-    if (cosTheta > 1.0) {
-      cosTheta = 1.0;
-    } else if (cosTheta < -1.0) {
-      cosTheta = -1.0;
-    }
-
-    RealType theta = acos(cosTheta);
+    // Both vectors start at the vertex, so theta is the angle enclosed by the
+    // three points, between 0 and pi.  Unlike acos, atan2 stays accurate near
+    // linear geometries:
+    RealType cosTheta = dot(r12, r32) / (d12 * d32);
+    RealType sinTheta = cross(r12, r32).length() / (d12 * d32);
+    RealType theta    = atan2(sinTheta, cosTheta);
 
     RealType dVdTheta;
 
     bendType_->calcForce(theta, potential_, dVdTheta);
 
-    RealType sinTheta = sqrt(1.0 - cosTheta * cosTheta);
-
     if (fabs(sinTheta) < 1.0E-6) { sinTheta = 1.0E-6; }
 
-    RealType commonFactor1 = dVdTheta / sinTheta * d21inv;
-    RealType commonFactor2 = dVdTheta / sinTheta * d23inv;
+    RealType commonFactor1 = dVdTheta / sinTheta * d12inv;
+    RealType commonFactor2 = dVdTheta / sinTheta * d32inv;
 
-    Vector3d force1 = commonFactor1 * (r23 * d23inv - r21 * d21inv * cosTheta);
-    Vector3d force3 = commonFactor2 * (r21 * d21inv - r23 * d23inv * cosTheta);
+    Vector3d force1 = commonFactor1 * (r32 * d32inv - r12 * d12inv * cosTheta);
+    Vector3d force3 = commonFactor2 * (r12 * d12inv - r32 * d32inv * cosTheta);
 
     // Total force in current bend is zero
 
     atoms_[0]->addFrc(force1);
     ghostAtom->addFrc(-force1);
 
-    ghostAtom->addTrq(cross(r23, force3));
+    ghostAtom->addTrq(cross(r32, force3));
     if (doParticlePot) {
       atoms_[0]->addParticlePot(potential_);
       ghostAtom->addParticlePot(potential_);
     }
 
     angle = theta / Constants::PI * 180.0;
+  }
+
+  RealType GhostBend::getValue(int snapshotNo) {
+    DirectionalAtom* ghostAtom = static_cast<DirectionalAtom*>(atoms_[1]);
+
+    Vector3d r12 = atoms_[0]->getPos(snapshotNo) - ghostAtom->getPos(snapshotNo);
+    snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r12);
+    Vector3d r32 = ghostAtom->getA(snapshotNo).transpose().getColumn(2);
+
+    return atan2(cross(r12, r32).length(), dot(r12, r32));
   }
 }  // namespace OpenMD

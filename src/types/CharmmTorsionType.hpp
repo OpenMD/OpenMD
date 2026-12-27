@@ -100,7 +100,7 @@ namespace OpenMD {
    * based on Chebyshev polynomials in cos(phi):
    *
    * \f[ V_{\mathrm{torsion}}(\phi) = \sum_n K_n + \sum_n K_n \cos(\delta_n)
-   * T_n(\cos(\phi)) - \sum_n K_n \sin(\delta_n) U_{n-1}((\cos \phi)) \sin(\phi)
+   * T_n(\cos(\phi)) + \sum_n K_n \sin(\delta_n) U_{n-1}((\cos \phi)) \sin(\phi)
    * \f]
    *
    * This conversion has used the cosine addition formula, and two
@@ -118,13 +118,17 @@ namespace OpenMD {
    *
    * \f[ V_{\mathrm{torsion}}(\phi) = C + T(\cos(\phi)) + U(\cos(\phi))
    * \sin(\phi) \f] where: \f[ C = \sum_n K_n \f] \f[ T(\cos(\phi)) = \sum_n K_n
-   * \cos(\delta_n) T_n(\cos(\phi)) \f] \f[ U(\cos(\phi)) = \sum_n -K_n
+   * \cos(\delta_n) T_n(\cos(\phi)) \f] \f[ U(\cos(\phi)) = \sum_n K_n
    * \sin(\delta_n) U_{n-1}(\cos(\phi)) \f]
    */
   class CharmmTorsionType : public TorsionType {
   public:
     CharmmTorsionType(std::vector<CharmmTorsionParameter>& parameters);
+    /** Assumes phi is in [0, pi]. */
     virtual void calcForce(RealType cosPhi, RealType& V, RealType& dVdCosPhi);
+    /** Uses the sign of phi, which matters when delta is not 0 or 180. */
+    virtual void calcForce(RealType cosPhi, RealType sinPhi, RealType& V,
+                           RealType& dVdCosPhi);
     std::vector<CharmmTorsionParameter> getParameters() { return pars_; }
 
   private:

@@ -79,11 +79,14 @@ namespace OpenMD {
     Vector3d pos3 = atoms_[0]->getPos();
     Vector3d pos4 = atoms_[3]->getPos();
 
-    Vector3d r31 = pos1 - pos3;
+    // phi is the torsion angle of the chain 1 - 3 - 4 - 2, which turns about
+    // the bond from the center to the last satellite:
+
+    Vector3d r31 = pos3 - pos1;
     snapshotMan_->getCurrentSnapshot()->wrapVector(r31);
-    Vector3d r23 = pos3 - pos2;
+    Vector3d r23 = pos2 - pos3;
     snapshotMan_->getCurrentSnapshot()->wrapVector(r23);
-    Vector3d r43 = pos3 - pos4;
+    Vector3d r43 = pos4 - pos3;
     snapshotMan_->getCurrentSnapshot()->wrapVector(r43);
 
     //  Calculate the cross products and distances
@@ -91,6 +94,18 @@ namespace OpenMD {
     RealType rA = A.length();
     Vector3d B  = cross(r43, r23);
     RealType rB = B.length();
+
+    // If either cross product is tiny, three of the atoms are colinear and the
+    // angle is undefined:
+    if (rA * rB < OpenMD::epsilon) {
+      potential_ = 0.0;
+      angle      = std::numeric_limits<RealType>::quiet_NaN();
+      return;
+    }
+
+    // Signed angle (IUPAC), in degrees.  Unlike acos, atan2 stays accurate near
+    // 0 and 180:
+    angle = atan2(r43.length() * dot(A, r23), dot(A, B)) / Constants::PI * 180.0;
 
     A.normalize();
     B.normalize();
@@ -100,17 +115,20 @@ namespace OpenMD {
     if (cos_phi > 1.0) cos_phi = 1.0;
     if (cos_phi < -1.0) cos_phi = -1.0;
 
+    // phi is positive (IUPAC) when r23 lies on the same side as A.  Swapping two
+    // satellites changes the sign:
+    RealType sin_phi = copysign(sqrt(1.0 - cos_phi * cos_phi), dot(A, r23));
+
     RealType dVdcosPhi;
     switch (inversionKey_) {
     case itCosAngle:
-      inversionType_->calcForce(cos_phi, potential_, dVdcosPhi);
+      inversionType_->calcForce(cos_phi, sin_phi, potential_, dVdcosPhi);
       break;
     case itAngle:
-      RealType phi = acos(cos_phi);
+      RealType phi = copysign(acos(cos_phi), sin_phi);
       RealType dVdPhi;
       inversionType_->calcForce(phi, potential_, dVdPhi);
-      RealType sin_phi = sqrt(1.0 - cos_phi * cos_phi);
-      if (fabs(sin_phi) < 1.0E-6) { sin_phi = 1.0E-6; }
+      if (fabs(sin_phi) < 1.0E-6) { sin_phi = copysign(1.0E-6, sin_phi); }
       dVdcosPhi = -dVdPhi / sin_phi;
 
       break;
@@ -123,9 +141,9 @@ namespace OpenMD {
     Vector3d dcosdA = (cos_phi * A - B) / rA;
     Vector3d dcosdB = (cos_phi * B - A) / rB;
 
-    f1 = dVdcosPhi * cross(r43, dcosdA);
-    f2 = dVdcosPhi * (cross(r23, dcosdB) - cross(r31, dcosdA));
-    f3 = dVdcosPhi * cross(dcosdB, r43);
+    f1 = dVdcosPhi * cross(dcosdA, r43);
+    f2 = dVdcosPhi * (cross(dcosdB, r23) - cross(dcosdA, r31));
+    f3 = dVdcosPhi * cross(r43, dcosdB);
 
     // In OpenMD's version of an improper torsion, the central atom
     // comes first.  However, to get the planarity in a typical cosine
@@ -148,8 +166,6 @@ namespace OpenMD {
       atoms_[2]->addParticlePot(potential_);
       atoms_[3]->addParticlePot(potential_);
     }
-
-    angle = acos(cos_phi) / Constants::PI * 180.0;
   }
 
 }  // namespace OpenMD

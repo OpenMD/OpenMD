@@ -132,7 +132,8 @@ namespace OpenMD {
         RealType C = bit->getC();
 
         BuckinghamType variant = bit->getInteractionType();
-        addExplicitInteraction(at1, at2, A, B, C, variant);
+        addExplicitInteraction(at1, at2, A, B, C, bit->getSigma(),
+                               bit->getEpsilon(), variant);
       }
     }
     initialized_ = true;
@@ -141,24 +142,7 @@ namespace OpenMD {
   void Buckingham::addExplicitInteraction(AtomType* atype1, AtomType* atype2,
                                           RealType A, RealType B, RealType C,
                                           BuckinghamType bt) {
-    BuckinghamInteractionData mixer;
-    mixer.A       = A;
-    mixer.B       = B;
-    mixer.C       = C;
-    mixer.variant = bt;
-
-    int btid1 = Btids[atype1->getIdent()];
-    int btid2 = Btids[atype2->getIdent()];
-    int nB    = Btypes.size();
-
-    MixingMap.resize(nB);
-    MixingMap[btid1].resize(nB);
-
-    MixingMap[btid1][btid2] = mixer;
-    if (btid2 != btid1) {
-      MixingMap[btid2].resize(nB);
-      MixingMap[btid2][btid1] = mixer;
-    }
+    addExplicitInteraction(atype1, atype2, A, B, C, 0.0, 0.0, bt);
   }
 
   void Buckingham::addExplicitInteraction(AtomType* atype1, AtomType* atype2,
@@ -173,9 +157,35 @@ namespace OpenMD {
     mixer.epsilon = epsilon;
     mixer.variant = bt;
 
-    int btid1 = Btids[atype1->getIdent()];
-    int btid2 = Btids[atype2->getIdent()];
     int nB    = Btypes.size();
+    int atid1 = atype1->getIdent();
+    int atid2 = atype2->getIdent();
+    int btid1, btid2;
+
+    pair<set<int>::iterator, bool> ret;
+    ret = Btypes.insert(atid1);
+    if (ret.second == false) {
+      // already had this type, just get its index:
+      btid1 = Btids[atid1];
+    } else {
+      // didn't already have it (e.g. it matched through a base type), so make a
+      // new one and assign it:
+      btid1        = nB;
+      Btids[atid1] = nB;
+      nB++;
+    }
+
+    ret = Btypes.insert(atid2);
+    if (ret.second == false) {
+      // already had this type, just get its index:
+      btid2 = Btids[atid2];
+    } else {
+      // didn't already have it (e.g. it matched through a base type), so make a
+      // new one and assign it:
+      btid2        = nB;
+      Btids[atid2] = nB;
+      nB++;
+    }
 
     MixingMap.resize(nB);
     MixingMap[btid1].resize(nB);
@@ -226,14 +236,14 @@ namespace OpenMD {
     case btTraditional: {
       // V(r) = A exp(-B*r) - C/r^6
       myPot   = A * expfnc - C * fnc6;
-      myDeriv = -A * B * expfnc + C * fnc7;
+      myDeriv = -A * B * expfnc + 6.0 * C * fnc7;
 
       if (idat.shiftedPot) {
         myPotC   = A * expfncC - C * fnc6C;
         myDerivC = 0.0;
       } else if (idat.shiftedForce) {
         myPotC   = A * expfncC - C * fnc6C;
-        myDerivC = -A * B * expfncC + C * fnc7C;
+        myDerivC = -A * B * expfncC + 6.0 * C * fnc7C;
         myPotC += myDerivC * (idat.rij - idat.rcut);
       } else {
         myPotC   = 0.0;
@@ -256,7 +266,7 @@ namespace OpenMD {
 
       // V(r) = A exp(-B*r) - C/r^6 + 4 epsilon ((sigma/r)^30 - (sigma/r)^6)
       myPot   = A * expfnc - C * fnc6 + 4.0 * epsilon * (fnc30 - s6 * fnc6);
-      myDeriv = -A * B * expfnc + C * fnc7 +
+      myDeriv = -A * B * expfnc + 6.0 * C * fnc7 +
                 4.0 * epsilon * (-30.0 * fnc31 + 6.0 * s7 * fnc7) / sigma;
 
       if (idat.shiftedPot) {
@@ -266,8 +276,8 @@ namespace OpenMD {
       } else if (idat.shiftedForce) {
         myPotC =
             A * expfncC - C * fnc6C + 4.0 * epsilon * (fnc30C - s6 * fnc6C);
-        myDeriv = -A * B * expfncC + C * fnc7C +
-                  4.0 * epsilon * (-30.0 * fnc31C + 6.0 * s7 * fnc7C) / sigma;
+        myDerivC = -A * B * expfncC + 6.0 * C * fnc7C +
+                   4.0 * epsilon * (-30.0 * fnc31C + 6.0 * s7 * fnc7C) / sigma;
         myPotC += myDerivC * (idat.rij - idat.rcut);
       } else {
         myPotC   = 0.0;

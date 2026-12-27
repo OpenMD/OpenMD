@@ -157,8 +157,8 @@ def type_of(res, name, global_types=None):
 
 # -------------------------------------------------------- parameter file
 SECTIONS = {'BOND': 'bond', 'ANGL': 'angle', 'DIHE': 'dihe', 'IMPR': 'impr',
-            'NONB': 'nonb', 'NBON': 'nonb', 'HBON': 'skip', 'CMAP': 'skip',
-            'NBFI': 'skip', 'END': 'end'}
+            'NONB': 'nonb', 'NBON': 'nonb', 'HBON': 'skip', 'CMAP': 'cmap',
+            'NBFI': 'nbfix', 'END': 'end'}
 
 
 def parse_par(paths, ff, rep):
@@ -199,8 +199,8 @@ def parse_par(paths, ff, rep):
             if sec == 'bond' and len(t) >= 4:
                 ff.add_bond(t[0], t[1], float(t[3]), float(t[2]))
             elif sec == 'angle' and len(t) >= 5:
-                if len(t) >= 7:
-                    ff.warn(f'angle {t[:3]}: Urey-Bradley term ignored')
+                if len(t) >= 7 and float(t[5]) != 0.0:
+                    ff.ub[O.angle_key(*t[:3])] = (float(t[5]), float(t[6]))
                 ff.add_angle(t[0], t[1], t[2], float(t[4]), float(t[3]))
             elif sec == 'dihe' and len(t) >= 7:
                 key = O.torsion_key(*t[:4])
@@ -212,7 +212,8 @@ def parse_par(paths, ff, rep):
                 blk_seen.add(n)
             elif sec == 'impr' and len(t) >= 7:
                 if int(float(t[5])) == 0:
-                    ff.warn(f'improper {t[:4]}: harmonic form not supported')
+                    ff.warn(f'improper {t[:4]}: harmonic form '
+                            f'skipped (cgenff2frc.py converts these)')
                     continue
                 impropers.append((tuple(t[:4]),
                                   [(float(t[4]), int(float(t[5])), float(t[6]))]))
@@ -225,6 +226,10 @@ def parse_par(paths, ff, rep):
                     ratio_by_name[name] = round(abs(float(t[5])) / eps, 4)
                     if abs(float(t[6]) - rmin2) > 1e-6:
                         rmin14_mismatch.append(name)
+            elif sec == 'nbfix' and len(t) >= 4:
+                ff.warn(f'NBFIX {t[0]} {t[1]}: not converted')
+            elif sec == 'cmap' and len(t) == 9:
+                ff.warn('CMAP %s: not converted' % ' '.join(t[:8]))
         flush()
 
     for name, (eps, sig) in lj_seen.items():

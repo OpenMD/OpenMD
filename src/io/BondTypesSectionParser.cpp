@@ -56,11 +56,12 @@ namespace OpenMD {
   BondTypesSectionParser::BondTypesSectionParser(ForceFieldOptions& options) :
       options_(options) {
     setSectionName("BondTypes");
+    setKeys(2, firstIsUsed);
   }
 
   void BondTypesSectionParser::parseLine(ForceField& ff,
                                          const std::string& line, int lineNo) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     BondTypeParser btParser;
     BondType* bondType = NULL;
     int nTokens        = tokenizer.countTokens();
@@ -88,6 +89,8 @@ namespace OpenMD {
       painCave.isFatal = 1;
       simError();
     }
+
+    checkForExtraValues(btParser.getUnusedValues(), lineNo);
 
     if (bondType != NULL) { ff.addBondType(at1, at2, bondType); }
   }

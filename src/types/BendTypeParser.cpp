@@ -46,6 +46,10 @@
  */
 #include "types/BendTypeParser.hpp"
 
+#include <cmath>
+#include <iomanip>
+#include <limits>
+#include <sstream>
 #include <string>
 
 #include "io/BendTypesSectionParser.hpp"
@@ -60,6 +64,7 @@
 #include "types/UreyBradleyBendType.hpp"
 #include "utils/Constants.hpp"
 #include "utils/OpenMDException.hpp"
+#include "utils/ParameterTokenizer.hpp"
 #include "utils/StringUtils.hpp"
 
 namespace OpenMD {
@@ -79,20 +84,22 @@ namespace OpenMD {
 
   BendType* BendTypeParser::parseTypeAndPars(const std::string& type,
                                              std::vector<RealType> pars) {
-    std::string line(type);
+    // keep every digit (std::to_string stops at six decimals):
+    std::ostringstream oss;
+    oss << std::setprecision(std::numeric_limits<RealType>::max_digits10);
+    oss << type;
 
     std::vector<RealType>::iterator it;
     for (it = pars.begin(); it != pars.end(); ++it) {
-      line.append("\t");
-      line.append(std::to_string(*it));
+      oss << "\t" << *it;
     }
     // Assume all overrides know about our functional forms:
-    return parseLine(line, 1.0);
+    return parseLine(oss.str(), 1.0);
   }
 
   BendType* BendTypeParser::parseLine(const std::string& line,
                                       RealType kScale, RealType kbScale) {
-    StringTokenizer tokenizer(line);
+    ParameterTokenizer tokenizer(line);
     BendType* bendType = NULL;
     int nTokens        = tokenizer.countTokens();
     RealType theta0, ktheta;
@@ -220,6 +227,11 @@ namespace OpenMD {
       } else {
         theta0   = tokenizer.nextTokenAsDouble() * deg2rad;
         ktheta   = tokenizer.nextTokenAsDouble() * kScale;
+        // the coefficients contain 1 / sin^2(theta0):
+        if (fabs(sin(theta0)) < 1.0E-6) {
+          throw OpenMDException("BendTypeParser: CosineSeries bends can not "
+                                "have theta0 = 0 or 180 degrees");
+        }
         bendType = new CosineSeriesBendType(theta0, ktheta);
       }
       break;
@@ -238,6 +250,8 @@ namespace OpenMD {
     default:
       throw OpenMDException("BendTypeParser: Unknown Bend Type");
     }
+
+    unused_ = tokenizer.getRemainingString();
 
     return bendType;
   }

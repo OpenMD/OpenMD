@@ -60,12 +60,25 @@
 
 namespace OpenMD {
 
+  /**
+   * @class GhostTorsion GhostTorsion.hpp "primitives/GhostTorsion.hpp"
+   *
+   * A torsion with three atoms.  The third is directional, and its body-fixed z
+   * axis (column 2 of the transposed rotation matrix) supplies the last bond
+   * vector, so the fourth point of the chain is at pos3 + z.
+   */
   class GhostTorsion : public Torsion {
   public:
+    using ShortRangeInteraction::getPrevValue;
+    using ShortRangeInteraction::getValue;
+
     GhostTorsion(Atom* atom1, Atom* atom2, DirectionalAtom* ghostAtom,
                  TorsionType* tt);
 
     virtual void calcForce(RealType& angle, bool doParticlePot);
+
+    /** Signed torsion angle (IUPAC) in radians, between -pi and pi. */
+    virtual RealType getValue(int snapshotNo);
   };
 }  // namespace OpenMD
 

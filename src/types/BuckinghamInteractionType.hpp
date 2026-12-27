@@ -113,8 +113,8 @@ namespace OpenMD {
     RealType A;
     RealType B;
     RealType C;
-    RealType sigma;
-    RealType epsilon;
+    RealType sigma {};
+    RealType epsilon {};
     BuckinghamType interactionType;
   };
 }  // namespace OpenMD

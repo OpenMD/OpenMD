@@ -677,6 +677,7 @@ set(SOURCE
     src/primitives/Inversion.cpp
     src/primitives/Molecule.cpp
     src/primitives/RigidBody.cpp
+    src/primitives/SDKBend.cpp
     src/primitives/StuntDouble.cpp
     src/primitives/ShortRangeInteraction.cpp
     src/primitives/Torsion.cpp
