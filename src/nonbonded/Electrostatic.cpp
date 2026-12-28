@@ -1303,7 +1303,7 @@ namespace OpenMD {
   }
 
   void Electrostatic::calcSurfaceTerm(bool slabGeometry, int axis,
-                                      RealType& pot) {
+                                      RealType& pot, Mat3x3d& virial) {
     SimInfo::MoleculeIterator mi;
     Molecule::AtomIterator ai;
     RealType C;
@@ -1311,8 +1311,14 @@ namespace OpenMD {
     Vector3d D;
     Vector3d t;
     Vector3d netDipole(0.0);
+    Vector3d chargeDipole(0.0);  // local, from the positions of the charges
     int atid;
     ElectrostaticAtomData data;
+
+    // The electric field is only stored when something has asked for it:
+    bool hasElectricField =
+        info_->getSnapshotManager()->getAtomStorageLayout() &
+        DataStorage::dslElectricField;
 
     const RealType mPoleConverter = 0.20819434;  // converts from the
                                                  // internal units of
@@ -1347,6 +1353,7 @@ namespace OpenMD {
           info_->getSnapshotManager()->getCurrentSnapshot()->wrapVector(r);
 
           netDipole += C * r;
+          chargeDipole += C * r;
         }
 
         if (data.is_Dipole) {
@@ -1375,13 +1382,22 @@ namespace OpenMD {
       prefactor = 2.0 * Constants::PI / (3.0 * V);
     }
 
-    pot += eConverter * prefactor * netDipole.lengthSquare();
+    RealType surfPot = eConverter * prefactor * netDipole.lengthSquare();
+    pot += surfPot;
+
+    // The virial is summed over processors in ForceManager::postCalculation,
+    // so the part from the volume (which every processor knows) is added once,
+    // and the part from the positions of the charges is local.
+    if (worldRank == 0) virial += surfPot * Mat3x3d::identity();
+    virial -=
+        eConverter * prefactor * 2.0 * outProduct(chargeDipole, netDipole);
 
     for (Molecule* mol = info_->beginMolecule(mi); mol != NULL;
          mol           = info_->nextMolecule(mi)) {
       for (Atom* atom = mol->beginAtom(ai); atom != NULL;
            atom       = mol->nextAtom(ai)) {
-        atom->addElectricField(-eConverter * prefactor * 2.0 * netDipole);
+        if (hasElectricField)
+          atom->addElectricField(-eConverter * prefactor * 2.0 * netDipole);
 
         atid = atom->getAtomType()->getIdent();
         data = ElectrostaticMap[Etids[atid]];
@@ -1414,10 +1430,9 @@ namespace OpenMD {
     return 12.0;
   }
 
-  void Electrostatic::ReciprocalSpaceSum(RealType& pot) {
+  void Electrostatic::ReciprocalSpaceSum(RealType& pot, Mat3x3d& virial) {
     RealType kPot = 0.0;
-    RealType kVir = 0.0;
-    // Mat3x3d kVirTens(0.0);
+    Mat3x3d kVirTens(0.0);
 
     const RealType mPoleConverter = 0.20819434;  // converts from the
                                                  // internal units of
@@ -1436,24 +1451,38 @@ namespace OpenMD {
                                               // angstroms.
 
     Mat3x3d hmat = info_->getSnapshotManager()->getCurrentSnapshot()->getHmat();
-    Vector3d box = hmat.diagonals();
-    RealType boxMax = box.max();
+    Mat3x3d invHmat =
+        info_->getSnapshotManager()->getCurrentSnapshot()->getInvHmat();
+    RealType volume =
+        info_->getSnapshotManager()->getCurrentSnapshot()->getVolume();
+
+    // The rows of invHmat are the reciprocal lattice vectors (without the
+    // factor of 2 pi), so 1 / |row| is the width of the box between opposite
+    // faces.
+    RealType boxMin = 1.0 / std::max({invHmat.getRow(0).length(),
+                                      invHmat.getRow(1).length(),
+                                      invHmat.getRow(2).length()});
 
     // int kMax = int(2.0 * Constants::PI / (pow(dampingAlpha_,2)*cutoffRadius_
     // * boxMax) );
     int kMax   = 7;
     int kSqMax = kMax * kMax + 2;
 
-    int kLimit = kMax + 1;
-    int kLim2  = 2 * kMax + 1;
-    int kSqLim = kSqMax;
+    // Include all k vectors inside a sphere.  Its radius is set by the shortest
+    // width of the box, so longer directions need more vectors.  (The 0.5 keeps
+    // the last shell away from the edge of the sphere.)
+    RealType kSqLim = (kSqMax + 0.5) * pow(2.0 * Constants::PI / boxMin, 2);
 
-    vector<RealType> AK(kSqLim + 1, 0.0);
-    RealType xcl  = 2.0 * Constants::PI / box.x();
-    RealType ycl  = 2.0 * Constants::PI / box.y();
-    RealType zcl  = 2.0 * Constants::PI / box.z();
-    RealType rcl  = 2.0 * Constants::PI / boxMax;
-    RealType rvol = 2.0 * Constants::PI / (box.x() * box.y() * box.z());
+    int kMaxAxis[3], kLimit[3], kLim2[3];
+    for (int d = 0; d < 3; d++) {
+      kMaxAxis[d] = std::max(
+          1, int(sqrt(kSqLim) * hmat.getColumn(d).length() /
+                 (2.0 * Constants::PI)));
+      kLimit[d] = kMaxAxis[d] + 1;
+      kLim2[d]  = 2 * kMaxAxis[d] + 1;
+    }
+
+    RealType rvol = 2.0 * Constants::PI / volume;
 
     if (dampingAlpha_ < 1.0e-12) return;
 
@@ -1470,24 +1499,12 @@ namespace OpenMD {
 
     int nMax = info_->getNAtoms();
 
-    elc.resize(kLimit + 1);
-    emc.resize(kLimit + 1);
-    enc.resize(kLimit + 1);
-    els.resize(kLimit + 1);
-    ems.resize(kLimit + 1);
-    ens.resize(kLimit + 1);
-
-    for (int j = 0; j < kLimit + 1; j++) {
-      elc[j].resize(nMax);
-      emc[j].resize(nMax);
-      enc[j].resize(nMax);
-      els[j].resize(nMax);
-      ems[j].resize(nMax);
-      ens[j].resize(nMax);
-    }
-
-    Vector3d t(2.0 * Constants::PI);
-    t.Vdiv(t, box);
+    elc.resize(kLimit[0] + 1, vector<RealType>(nMax));
+    emc.resize(kLimit[1] + 1, vector<RealType>(nMax));
+    enc.resize(kLimit[2] + 1, vector<RealType>(nMax));
+    els.resize(kLimit[0] + 1, vector<RealType>(nMax));
+    ems.resize(kLimit[1] + 1, vector<RealType>(nMax));
+    ens.resize(kLimit[2] + 1, vector<RealType>(nMax));
 
     SimInfo::MoleculeIterator mi;
     Molecule::AtomIterator ai;
@@ -1503,7 +1520,7 @@ namespace OpenMD {
         r = atom->getPos();
         info_->getSnapshotManager()->getCurrentSnapshot()->wrapVector(r);
 
-        tt.Vmul(t, r);
+        tt = 2.0 * Constants::PI * (invHmat * r);
 
         elc[1][i] = 1.0;
         emc[1][i] = 1.0;
@@ -1519,35 +1536,30 @@ namespace OpenMD {
         ems[2][i] = sin(tt.y());
         ens[2][i] = sin(tt.z());
 
-        for (int l = 3; l <= kLimit; l++) {
+        for (int l = 3; l <= kLimit[0]; l++) {
           elc[l][i] = elc[l - 1][i] * elc[2][i] - els[l - 1][i] * els[2][i];
-          emc[l][i] = emc[l - 1][i] * emc[2][i] - ems[l - 1][i] * ems[2][i];
-          enc[l][i] = enc[l - 1][i] * enc[2][i] - ens[l - 1][i] * ens[2][i];
           els[l][i] = els[l - 1][i] * elc[2][i] + elc[l - 1][i] * els[2][i];
-          ems[l][i] = ems[l - 1][i] * emc[2][i] + emc[l - 1][i] * ems[2][i];
-          ens[l][i] = ens[l - 1][i] * enc[2][i] + enc[l - 1][i] * ens[2][i];
+        }
+        for (int m = 3; m <= kLimit[1]; m++) {
+          emc[m][i] = emc[m - 1][i] * emc[2][i] - ems[m - 1][i] * ems[2][i];
+          ems[m][i] = ems[m - 1][i] * emc[2][i] + emc[m - 1][i] * ems[2][i];
+        }
+        for (int n = 3; n <= kLimit[2]; n++) {
+          enc[n][i] = enc[n - 1][i] * enc[2][i] - ens[n - 1][i] * ens[2][i];
+          ens[n][i] = ens[n - 1][i] * enc[2][i] + enc[n - 1][i] * ens[2][i];
         }
       }
     }
 
-    // Calculate and store AK coefficients:
-
-    RealType eksq = 1.0;
-    RealType expf = 0.0;
-    if (ralph < 0.0) expf = exp(ralph * rcl * rcl);
-    for (i = 1; i <= kSqLim; i++) {
-      RealType rksq = float(i) * rcl * rcl;
-      eksq          = expf * eksq;
-      AK[i]         = eConverter * eksq / rksq;
-    }
-
     /*
-     * Loop over all k vectors k = 2 pi (ll/Lx, mm/Ly, nn/Lz)
+     * Loop over all k vectors k = 2 pi (ll, mm, nn) . H^-1, which is
+     * 2 pi (ll/Lx, mm/Ly, nn/Lz) for an orthorhombic box.
+     *
      * the values of ll, mm and nn are selected so that the symmetry of
      * reciprocal lattice is taken into account i.e. the following
      * rules apply.
      *
-     * ll ranges over the values 0 to kMax only.
+     * ll ranges over the values 0 to kMax only (kMax depends on the axis).
      *
      * mm ranges over 0 to kMax when ll=0 and over
      *            -kMax to kMax otherwise.
@@ -1569,10 +1581,10 @@ namespace OpenMD {
     std::vector<RealType> qks(nMax, 0.0);
     std::vector<Vector3d> dxk(nMax, V3Zero);
     std::vector<Vector3d> qxk(nMax, V3Zero);
-    RealType rl, rm, rn;
     Vector3d kVec;
     Vector3d Qk;
-    // RealType k2;
+    RealType k2, AK, kEng;
+    Vector3d vk;
     Mat3x3d Kmat;
     RealType ckcs, ckss, dkcs, dkss, qkcs, qkss;
     int atid;
@@ -1581,15 +1593,13 @@ namespace OpenMD {
     Vector3d D;
     Mat3x3d Q;
 
-    int mMin = kLimit;
-    int nMin = kLimit + 1;
-    for (int l = 1; l <= kLimit; l++) {
+    int mMin = kLimit[1];
+    int nMin = kLimit[2] + 1;
+    for (int l = 1; l <= kLimit[0]; l++) {
       int ll = l - 1;
-      rl     = xcl * float(ll);
-      for (int mmm = mMin; mmm <= kLim2; mmm++) {
-        int mm = mmm - kLimit;
+      for (int mmm = mMin; mmm <= kLim2[1]; mmm++) {
+        int mm = mmm - kLimit[1];
         int m  = abs(mm) + 1;
-        rm     = ycl * float(mm);
         // Set temporary products of exponential terms
         for (Molecule* mol = info_->beginMolecule(mi); mol != NULL;
              mol           = info_->nextMolecule(mi)) {
@@ -1605,16 +1615,18 @@ namespace OpenMD {
             }
           }
         }
-        for (int nnn = nMin; nnn <= kLim2; nnn++) {
-          int nn = nnn - kLimit;
+        for (int nnn = nMin; nnn <= kLim2[2]; nnn++) {
+          int nn = nnn - kLimit[2];
           int n  = abs(nn) + 1;
-          rn     = zcl * float(nn);
           // Test on magnitude of k vector:
-          int kk = ll * ll + mm * mm + nn * nn;
-          if (kk <= kSqLim) {
-            kVec = Vector3d(rl, rm, rn);
-            // k2     = dot(kVec, kVec);  // length^2 of kVec
+          kVec = 2.0 * Constants::PI *
+                 (invHmat.transpose() *
+                  Vector3d(RealType(ll), RealType(mm), RealType(nn)));
+          k2 = kVec.lengthSquare();
+          if (k2 <= kSqLim) {
+            AK   = eConverter * exp(ralph * k2) / k2;
             Kmat = outProduct(kVec, kVec);  // kMatrix
+            vk.zero();
             // Calculate exp(ikr) terms
             for (Molecule* mol = info_->beginMolecule(mi); mol != NULL;
                  mol           = info_->nextMolecule(mi)) {
@@ -1694,26 +1706,17 @@ namespace OpenMD {
 
             // Accumulate potential energy and virial contribution:
 
-            kPot += 2.0 * rvol * AK[kk] *
-                    ((ckss + dkcs - qkss) * (ckss + dkcs - qkss) +
-                     (ckcs - dkss - qkcs) * (ckcs - dkss - qkcs));
+            kEng = 2.0 * rvol * AK *
+                   ((ckss + dkcs - qkss) * (ckss + dkcs - qkss) +
+                    (ckcs - dkss - qkcs) * (ckcs - dkss - qkcs));
+            kPot += kEng;
 
-            kVir +=
-                2.0 * rvol * AK[kk] *
-                (ckcs * ckcs + ckss * ckss + 4.0 * (ckss * dkcs - ckcs * dkss) +
-                 3.0 * (dkcs * dkcs + dkss * dkss) -
-                 6.0 * (ckss * qkss + ckcs * qkcs) +
-                 8.0 * (dkss * qkcs - dkcs * qkss) +
-                 5.0 * (qkss * qkss + qkcs * qkcs));
-
-            // kVirTens += 2 * rvol * AK[kk] *
-            //   ( Mat3x3d::identity() - 2.0*( 1.0 / k2 - ralph) * Kmat ) *
-            //   (ckcs * ckcs + ckss * ckss + 4.0 * (ckss * dkcs - ckcs * dkss)
-            //   +
-            //    3.0 * (dkcs * dkcs + dkss * dkss) -
-            //    6.0 * (ckss * qkss + ckcs * qkcs) +
-            //    8.0 * (dkss * qkcs - dkcs * qkss) +
-            //    5.0 * (qkss * qkss + qkcs * qkcs));
+            // The virial is summed over processors in
+            // ForceManager::postCalculation.  This part uses the total
+            // structure factor, so only one processor adds it:
+            if (worldRank == 0)
+              kVirTens += kEng * (Mat3x3d::identity() -
+                                  2.0 * (1.0 / k2 - ralph) * Kmat);
 
             // Calculate force and torque for each site:
 
@@ -1726,12 +1729,12 @@ namespace OpenMD {
                 data = ElectrostaticMap[Etids[atid]];
 
                 RealType qfrc =
-                    AK[kk] *
+                    AK *
                     ((cks[i] + dkc[i] - qks[i]) * (ckcs - dkss - qkcs) -
                      (ckc[i] - dks[i] - qkc[i]) * (ckss + dkcs - qkss));
-                RealType qtrq1 = AK[kk] * (skr[i] * (ckcs - dkss - qkcs) -
+                RealType qtrq1 = AK * (skr[i] * (ckcs - dkss - qkcs) -
                                            ckr[i] * (ckss + dkcs - qkss));
-                RealType qtrq2 = 2.0 * AK[kk] *
+                RealType qtrq2 = 2.0 * AK *
                                  (ckr[i] * (ckcs - dkss - qkcs) +
                                   skr[i] * (ckss + dkcs - qkss));
 
@@ -1741,14 +1744,22 @@ namespace OpenMD {
                   atom->addFlucQFrc(-2.0 * rvol * qtrq2);
                 }
 
+                // Dipoles and quadrupoles do not turn when the box changes
+                // shape, but k does, so they have their own part in the virial
+                // (local to this processor):
                 if (data.is_Dipole) {
                   atom->addTrq(4.0 * rvol * qtrq1 * dxk[i]);
+                  D = atom->getDipole() * mPoleConverter;
+                  vk -= qtrq1 * D;
                 }
                 if (data.is_Quadrupole) {
                   atom->addTrq(4.0 * rvol * qtrq2 * qxk[i]);
+                  Q = atom->getQuadrupole() * mPoleConverter;
+                  vk -= qtrq2 * (Q * kVec);
                 }
               }
             }
+            kVirTens += 4.0 * rvol * outProduct(vk, kVec);
           }
         }
         nMin = 1;
@@ -1756,7 +1767,7 @@ namespace OpenMD {
       mMin = 1;
     }
     pot += kPot;
-    //    virialTensor += kVirTens;
+    virial += kVirTens;
   }
 
   void Electrostatic::getSitePotentials(Atom* a1, Atom* a2, bool excluded,

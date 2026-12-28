@@ -462,30 +462,24 @@ namespace OpenMD {
     snap_              = sman_->getCurrentSnapshot();
     atomStorageLayout_ = sman_->getAtomStorageLayout();
 
-    bool needsCG = true;
-    if (info_->getNCutoffGroups() != info_->getNAtoms()) needsCG = false;
 
     // gather up the atomic positions
     AtomPlanVectorRow->gather(snap_->atomData.position, atomRowData.position);
     AtomPlanVectorColumn->gather(snap_->atomData.position,
                                  atomColData.position);
 
-    // gather up the cutoff group positions
+    // gather up the cutoff group positions (these are the same as the atomic
+    // positions if there are no cutoff groups)
 
-    if (needsCG) {
-      cgPlanVectorRow->gather(snap_->cgData.position, cgRowData.position);
-
-      cgPlanVectorColumn->gather(snap_->cgData.position, cgColData.position);
-    }
+    cgPlanVectorRow->gather(snap_->cgData.position, cgRowData.position);
+    cgPlanVectorColumn->gather(snap_->cgData.position, cgColData.position);
 
     if (needVelocities_) {
       // gather up the atomic velocities
       AtomPlanVectorColumn->gather(snap_->atomData.velocity,
                                    atomColData.velocity);
 
-      if (needsCG) {
-        cgPlanVectorColumn->gather(snap_->cgData.velocity, cgColData.velocity);
-      }
+      cgPlanVectorColumn->gather(snap_->cgData.velocity, cgColData.velocity);
     }
 
     // if needed, gather the atomic rotation matrices

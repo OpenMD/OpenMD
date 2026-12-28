@@ -90,8 +90,8 @@ namespace OpenMD {
     void doPair(InteractionData& idat);
     void doSkipCorrection(InteractionData& idat);
     void doSelfCorrection(SelfData& sdat);
-    void doSurfaceTerm(bool slabGeometry, int axis, RealType& surfacePot);
-    void doReciprocalSpaceSum(RealType& recipPot);
+    void doSurfaceTerm(bool slabGeometry, int axis, RealType& surfacePot, Mat3x3d& virial);
+    void doReciprocalSpaceSum(RealType& recipPot, Mat3x3d& virial);
     void setCutoffRadius(RealType rCut);
     RealType getSuggestedCutoffRadius(int* atid1);
     RealType getSuggestedCutoffRadius(AtomType* atype);

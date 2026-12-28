@@ -636,14 +636,14 @@ namespace OpenMD {
   }
 
   void InteractionManager::doSurfaceTerm(bool slabGeometry, int axis,
-                                         RealType& pot) {
+                                         RealType& pot, Mat3x3d& virial) {
     if (!initialized_) initialize();
-    electrostatic_->calcSurfaceTerm(slabGeometry, axis, pot);
+    electrostatic_->calcSurfaceTerm(slabGeometry, axis, pot, virial);
   }
 
-  void InteractionManager::doReciprocalSpaceSum(RealType& pot) {
+  void InteractionManager::doReciprocalSpaceSum(RealType& pot, Mat3x3d& virial) {
     if (!initialized_) initialize();
-    electrostatic_->ReciprocalSpaceSum(pot);
+    electrostatic_->ReciprocalSpaceSum(pot, virial);
   }
 
   RealType InteractionManager::getSuggestedCutoffRadius(int* atid) {

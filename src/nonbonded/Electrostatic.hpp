@@ -106,8 +106,8 @@ namespace OpenMD {
     void setElectrostaticScreeningMethod(ElectrostaticScreeningMethod sm);
     void setDampingAlpha(RealType alpha);
     void setReactionFieldDielectric(RealType dielectric);
-    void calcSurfaceTerm(bool slabGeometry, int axis, RealType& pot);
-    void ReciprocalSpaceSum(RealType& pot);
+    void calcSurfaceTerm(bool slabGeometry, int axis, RealType& pot, Mat3x3d& virial);
+    void ReciprocalSpaceSum(RealType& pot, Mat3x3d& virial);
 
     // Used by EAM to compute local fields:
     RealType getFieldFunction(RealType r);

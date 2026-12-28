@@ -978,10 +978,15 @@ namespace OpenMD {
                 fg      = swderiv * d_grp;
                 fij += fg;
 
+                // The switching force acts between the centers of mass of the
+                // cutoff groups.  It is shared among the atoms in proportion
+                // to their masses, so the atoms' positions relative to the
+                // centers of mass add nothing to the virial.
+                virialTensor -= outProduct(d_grp, fg);
+
                 if (atomListRow.size() == 1 && atomListColumn.size() == 1) {
                   if (!fDecomp_->skipAtomPair(atomListRow[0], atomListColumn[0],
                                               cg1, cg2)) {
-                    virialTensor -= outProduct(idat.d, fg);
                     if (doHeatFlux_)
                       fDecomp_->addToHeatFlux(idat.d * dot(fg, vel2));
                   }
@@ -999,7 +1004,6 @@ namespace OpenMD {
                       // find the distance between the atom
                       // and the center of the cutoff group:
                       dag = fDecomp_->getAtomToGroupVectorRow(atom1, cg1);
-                      virialTensor -= outProduct(dag, fg);
                       if (doHeatFlux_)
                         fDecomp_->addToHeatFlux(dag * dot(fg, vel2));
                     }
@@ -1019,7 +1023,6 @@ namespace OpenMD {
                       // find the distance between the atom
                       // and the center of the cutoff group:
                       dag = fDecomp_->getAtomToGroupVectorColumn(atom2, cg2);
-                      virialTensor -= outProduct(dag, fg);
                       if (doHeatFlux_)
                         fDecomp_->addToHeatFlux(dag * dot(fg, vel2));
                     }
@@ -1058,12 +1061,13 @@ namespace OpenMD {
     // collects pairwise information
     fDecomp_->collectData();
     if (cutoffMethod_ == EWALD_FULL) {
-      interactionMan_->doReciprocalSpaceSum(reciprocalPotential);
+      interactionMan_->doReciprocalSpaceSum(reciprocalPotential, virialTensor);
       curSnapshot->setReciprocalPotential(reciprocalPotential);
     }
 
     if (useSurfaceTerm_) {
-      interactionMan_->doSurfaceTerm(useSlabGeometry_, axis_, surfacePotential);
+      interactionMan_->doSurfaceTerm(useSlabGeometry_, axis_, surfacePotential,
+                                     virialTensor);
       curSnapshot->setSurfacePotential(surfacePotential);
     }
 
@@ -1756,10 +1760,15 @@ namespace OpenMD {
                 fg      = swderiv * d_grp;
                 fij += fg;
 
+                // The switching force acts between the centers of mass of the
+                // cutoff groups.  It is shared among the atoms in proportion
+                // to their masses, so the atoms' positions relative to the
+                // centers of mass add nothing to the virial.
+                virialTensor -= outProduct(d_grp, fg);
+
                 if (atomListRow.size() == 1 && atomListColumn.size() == 1) {
                   if (!fDecomp_->skipAtomPair(atomListRow[0], atomListColumn[0],
                                               cg1, cg2)) {
-                    virialTensor -= outProduct(idat.d, fg);
                     if (doHeatFlux_)
                       fDecomp_->addToHeatFlux(idat.d * dot(fg, vel2));
                   }
@@ -1777,7 +1786,6 @@ namespace OpenMD {
                       // find the distance between the atom
                       // and the center of the cutoff group:
                       dag = fDecomp_->getAtomToGroupVectorRow(atom1, cg1);
-                      virialTensor -= outProduct(dag, fg);
                       if (doHeatFlux_)
                         fDecomp_->addToHeatFlux(dag * dot(fg, vel2));
                     }
@@ -1797,7 +1805,6 @@ namespace OpenMD {
                       // find the distance between the atom
                       // and the center of the cutoff group:
                       dag = fDecomp_->getAtomToGroupVectorColumn(atom2, cg2);
-                      virialTensor -= outProduct(dag, fg);
                       if (doHeatFlux_)
                         fDecomp_->addToHeatFlux(dag * dot(fg, vel2));
                     }
@@ -1837,12 +1844,13 @@ namespace OpenMD {
     // collects pairwise information
     fDecomp_->collectData();
     if (cutoffMethod_ == EWALD_FULL) {
-      interactionMan_->doReciprocalSpaceSum(reciprocalPotential);
+      interactionMan_->doReciprocalSpaceSum(reciprocalPotential, virialTensor);
       curSnapshot->setReciprocalPotential(reciprocalPotential);
     }
 
     if (useSurfaceTerm_) {
-      interactionMan_->doSurfaceTerm(useSlabGeometry_, axis_, surfacePotential);
+      interactionMan_->doSurfaceTerm(useSlabGeometry_, axis_, surfacePotential,
+                                     virialTensor);
       curSnapshot->setSurfacePotential(surfacePotential);
     }
 
