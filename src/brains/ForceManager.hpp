@@ -140,6 +140,9 @@ namespace OpenMD {
 
     Mat3x3d virialTensor;
 
+    /** Applied to atoms, before rigid bodies collect their forces */
+    std::vector<ForceModifier*> perturbations_;
+    /** Applied to integrable objects, after rigid bodies collect their forces */
     std::vector<ForceModifier*> forceModifiers_;
 
     bool doPotentialSelection_ {false};

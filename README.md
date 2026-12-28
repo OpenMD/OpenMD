@@ -36,7 +36,7 @@ procedure for running and analyzing your first OpenMD simulation.
 
 | Architecture                  | CXX  | Notes                                |
 |-------------------------------|:----:|--------------------------------------|
-| macOS Tahoe (arm)             | c++  | (Apple Xcode 26.6, Open MPI 5.0.9)   |
+| macOS Golden Gate (arm)       | c++  | (Apple Xcode 27.3, Open MPI 5.0.11)  |
 | Linux (Ubuntu 26.04 - x86-64) | g++  | (GNU version 15.2  Open MPI 5.0.10)  |
 | Linux (RHEL 9.9 - x86-64)     | icpx | (Intel version 2025, Intel MPI 2021) |
 

@@ -89,8 +89,8 @@ namespace OpenMD {
     }
 
     // We've modified velocities, so clear any derived properties in
-    // the Snapshot:
-    info_->getSnapshotManager()->getCurrentSnapshot()->clearDerivedProperties();
+    // the Snapshot that depend on them:
+    info_->getSnapshotManager()->getCurrentSnapshot()->clearVelocityProperties();
 
     removeComDrift();
 
@@ -162,8 +162,8 @@ namespace OpenMD {
     }
 
     // We've modified velocities, so clear any derived properties in
-    // the Snapshot:
-    info_->getSnapshotManager()->getCurrentSnapshot()->clearDerivedProperties();
+    // the Snapshot that depend on them:
+    info_->getSnapshotManager()->getCurrentSnapshot()->clearVelocityProperties();
     
     removeComDrift();
 
@@ -266,8 +266,8 @@ namespace OpenMD {
     }
 
     // We've modified velocities, so clear any derived properties in
-    // the Snapshot:
-    info_->getSnapshotManager()->getCurrentSnapshot()->clearDerivedProperties();
+    // the Snapshot that depend on them:
+    info_->getSnapshotManager()->getCurrentSnapshot()->clearVelocityProperties();
   }
 
   void Velocitizer::removeAngularDrift() {
@@ -306,7 +306,7 @@ namespace OpenMD {
     }
 
     // We've modified velocities, so clear any derived properties in
-    // the Snapshot:
-    info_->getSnapshotManager()->getCurrentSnapshot()->clearDerivedProperties();
+    // the Snapshot that depend on them:
+    info_->getSnapshotManager()->getCurrentSnapshot()->clearVelocityProperties();
   }
 }  // namespace OpenMD

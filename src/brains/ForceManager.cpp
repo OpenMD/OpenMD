@@ -94,6 +94,7 @@ namespace OpenMD {
   }
 
   ForceManager::~ForceManager() {
+    Utils::deletePointers(perturbations_);
     Utils::deletePointers(forceModifiers_);
 
     delete switcher_;
@@ -458,30 +459,32 @@ namespace OpenMD {
     electrostaticScale_[2] = fopts.getelectrostatic13scale();
     electrostaticScale_[3] = fopts.getelectrostatic14scale();
 
-    // Initialize the perturbations
+    // Initialize the perturbations.  These act on individual atoms, so they
+    // are applied before the forces are collected onto the rigid bodies.
     if (info_->getSimParams()->haveUniformField()) {
       UniformField* eField = new UniformField(info_);
-      forceModifiers_.push_back(eField);
+      perturbations_.push_back(eField);
     }
 
     if (info_->getSimParams()->haveMagneticField()) {
       MagneticField* mField = new MagneticField(info_);
-      forceModifiers_.push_back(mField);
+      perturbations_.push_back(mField);
     }
 
     if (info_->getSimParams()->haveUniformGradientStrength() ||
         info_->getSimParams()->haveUniformGradientDirection1() ||
         info_->getSimParams()->haveUniformGradientDirection2()) {
       UniformGradient* eGrad = new UniformGradient(info_);
-      forceModifiers_.push_back(eGrad);
+      perturbations_.push_back(eGrad);
     }
 
     if (info_->getSimParams()->getLightParameters()->getUseLight()) {
       Perturbations::Light* light = new Perturbations::Light(info_);
-      forceModifiers_.push_back(light);
+      perturbations_.push_back(light);
     }
 
-    // Initialize the force modifiers (order matters)
+    // Initialize the force modifiers (order matters).  These act on
+    // integrable objects, so they need the total force on each rigid body.
     if (info_->getSimParams()->getUseThermodynamicIntegration()) {
       ThermoIntegrationForceModifier* thermoInt =
           new ThermoIntegrationForceModifier(info_);
@@ -1106,17 +1109,16 @@ namespace OpenMD {
   }
 
   void ForceManager::postCalculation() {
-    for (auto& forceModifier : forceModifiers_)
-      forceModifier->modifyForces();
+    for (auto& perturbation : perturbations_)
+      perturbation->modifyForces();
 
-    // Modify the rigid bodies in response to the applied force modifications
+    // Collect the forces (including any perturbations) onto the rigid bodies
     SimInfo::MoleculeIterator mi;
     Molecule* mol;
     Molecule::RigidBodyIterator rbIter;
     RigidBody* rb;
     Snapshot* curSnapshot = info_->getSnapshotManager()->getCurrentSnapshot();
 
-    // Collect the atomic forces onto rigid bodies
     for (mol = info_->beginMolecule(mi); mol != NULL;
          mol = info_->nextMolecule(mi)) {
       for (rb = mol->beginRigidBody(rbIter); rb != NULL;
@@ -1131,6 +1133,11 @@ namespace OpenMD {
                   MPI_SUM, MPI_COMM_WORLD);
 #endif
     curSnapshot->setVirialTensor(virialTensor);
+
+    // Now that the rigid bodies have their forces and torques, and the virial
+    // tensor is complete, apply the modifications to integrable objects:
+    for (auto& forceModifier : forceModifiers_)
+      forceModifier->modifyForces();
 
     /*
       if (info_->getSimParams()->getUseLongRangeCorrections()) {
@@ -1892,17 +1899,15 @@ namespace OpenMD {
   }
 
   void ForceManager::selectedPostCalculation(Molecule* mol1, Molecule* mol2) {
-    for (auto& forceModifier : forceModifiers_)
-      forceModifier->modifyForces();
+    for (auto& perturbation : perturbations_)
+      perturbation->modifyForces();
 
-    // Modify the rigid bodies in response to the applied force
-    // modifications
+    // Collect the forces (including any perturbations) onto the rigid bodies
     SimInfo::MoleculeIterator mi;
     Molecule::RigidBodyIterator rbIter;
     RigidBody* rb;
     Snapshot* curSnapshot = info_->getSnapshotManager()->getCurrentSnapshot();
 
-    // Collect the atomic forces onto rigid bodies
     for (rb = mol1->beginRigidBody(rbIter); rb != NULL;
          rb = mol1->nextRigidBody(rbIter)) {
       Mat3x3d rbTau = rb->calcForcesAndTorquesAndVirial();
@@ -1920,6 +1925,11 @@ namespace OpenMD {
                   MPI_SUM, MPI_COMM_WORLD);
 #endif
     curSnapshot->setVirialTensor(virialTensor);
+
+    // Now that the rigid bodies have their forces and torques, and the virial
+    // tensor is complete, apply the modifications to integrable objects:
+    for (auto& forceModifier : forceModifiers_)
+      forceModifier->modifyForces();
 
     /*
       if (info_->getSimParams()->getUseLongRangeCorrections()) {

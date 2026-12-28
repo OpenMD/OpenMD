@@ -177,6 +177,12 @@ namespace OpenMD {
     /** sets the state of the computed properties to false */
     void clearDerivedProperties();
 
+    /** sets the state of only those computed properties that depend on
+        velocities to false.  The potential energy is left alone, as it may
+        have been altered (e.g. by restraints or thermodynamic integration)
+        since the forces were computed. */
+    void clearVelocityProperties();
+
     int getSize();
     /** Returns the number of atoms */
     int getNumberOfAtoms();

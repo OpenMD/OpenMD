@@ -191,6 +191,22 @@ namespace OpenMD {
     hasBoundingBox                = false;
   }
 
+  void Snapshot::clearVelocityProperties() {
+    hasTotalEnergy                = false;
+    hasTranslationalKineticEnergy = false;
+    hasRotationalKineticEnergy    = false;
+    hasElectronicKineticEnergy    = false;
+    hasKineticEnergy              = false;
+    hasPressure                   = false;
+    hasTemperature                = false;
+    hasElectronicTemperature      = false;
+    hasChargeMomentum             = false;
+    hasCOMvel                     = false;
+    hasCOMw                       = false;
+    hasPressureTensor             = false;
+    hasConvectiveHeatFlux         = false;
+  }
+
   /** Returns the id of this Snapshot */
   int Snapshot::getID() { return frameData.id; }
 
