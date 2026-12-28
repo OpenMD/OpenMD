@@ -82,7 +82,8 @@ namespace OpenMD {
 
     // Gromacs & Charmm use an improper torsion that is harmonic
     // in the angle between the IJK and JKL planes (Central atom is I, but
-    // this atom appears in only one of the plane definitions.
+    // this atom appears in only one of the plane definitions).  This is
+    // the CharmmImproper type.
 
     // MM2 and Tripos use a planarity definition of the central atom (I)
     // distance from the plane made by the other three atoms (JKL).
@@ -95,6 +96,7 @@ namespace OpenMD {
       itHarmonic,
       itCentralAtomHeight,
       itAmberImproper,
+      itCharmmImproper,
       itDreiding,
       itUnknown
     };

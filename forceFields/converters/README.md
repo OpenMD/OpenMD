@@ -48,14 +48,12 @@ CGenFF parameters are [distributed by the MacKerrell lab.](https://mackerell.uma
 * Urey-Bradley angles are written as `UreyBradley theta0 ktheta s0 kub` with
   raw CHARMM ktheta and kub; Bend/BondForceConstantScaling (2.0) is applied to
   them on reading.
-* Impropers (harmonic, central atom listed first) become `Harmonic d0 180.0` (V = d0/2 (phi-180)^2,
-  d0 = 2 K g^2 in kcal/mol/rad^2, written per deg^2); g = d(psi_CHARMM)/d(phi_OpenMD)
-  is computed numerically. Valid for the satellite order (B, D, C) that resi2inc.py writes for a CHARMM
-  improper (A B C D).  Without an explicit `satellites()`, OpenMD takes them in order of
-  atom index, which can change the energy (by 10% for acetone at psi = 14 deg).  The harmonic form follows CHARMM's K psi^2 at large out-of-plane
-  distortion (within ~8% at psi = 32 deg for acetone); the bounded
-  `ImproperCosine K' 2 180` form (K' = K g^2 / 2, `--improper-form cosine`) is
-  37% low there.
+* Impropers are the CHARMM ones, unchanged: `A B C D CharmmImproper K psi0`, with
+  V = K (psi - psi0)^2 and psi the dihedral A-B-C-D (A is the central atom).  OpenMD finds
+  the center from the bonds and works out which satellite is D from the atom types, so
+  molecules do not have to list them.  The order in `satellites(B, C, D)` only matters when
+  the types cannot tell the satellites apart (in CGenFF: `CG2N1` with three `NG2P1` and
+  `CG2O6` with three `OG2D2`).
 * 19 types (CG331, CG321, OG2D3, ...) have separate 1-4 LJ values in CGenFF;
   they are written as `epsilon14 sigma14` columns (see below) with vdW-14-scale 1.0.
 * Charges are residue-specific: ChargeAtomTypes are set to zero; `.inc` should override `charge()`.

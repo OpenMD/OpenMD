@@ -305,6 +305,7 @@ CHARMM          : 'Charmm' ;
 OPLS            : 'Opls' ;
 TRAPPE          : 'Trappe' ;
 AMBERIMPROPER   : 'AmberImproper' ;
+CHARMMIMPROPER  : 'CharmmImproper' ;
 IMPROPERCOSINE  : 'ImproperCosine' ;
 CENTRALATOMHEIGHT : 'CentralAtomHeight' ;
 DREIDING        : 'Dreiding' ;

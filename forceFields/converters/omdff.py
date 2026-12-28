@@ -116,6 +116,11 @@ def terms_to_opls(terms, tol=1e-3):
 # d0 in kcal/mol/deg^2, phi0 in degrees; planar is phi = 180
 HarmonicInversion = namedtuple('HarmonicInversion', 'd0 phi0')
 
+# CHARMM improper  V = K (psi - psi0)^2, psi = dihedral A-B-C-D with A central
+# (OpenMD `CharmmImproper`); K in kcal/mol/rad^2, psi0 in degrees; planar is
+# psi = 0.  sats = (B, C, D): unlike the other forms, the order matters.
+CharmmImproper = namedtuple('CharmmImproper', 'K psi0 sats')
+
 
 def merge_terms(terms):
     """Combine terms with identical (n, delta); sort by n."""
@@ -152,6 +157,8 @@ def rb_to_terms(C, drop=1e-9):
 def torsion_value(terms, phi_deg):
     if isinstance(terms, HarmonicInversion):
         return 0.5 * terms.d0 * angle_diff(phi_deg, terms.phi0) ** 2
+    if isinstance(terms, CharmmImproper):       # phi_deg is psi
+        return terms.K * math.radians(angle_diff(phi_deg, terms.psi0)) ** 2
     return sum(K * (1.0 + math.cos(math.radians(n * phi_deg - d)))
                for K, n, d in terms)
 
@@ -213,7 +220,7 @@ class ForceField:
 
     def set_inversion(self, center, sats, terms, note=''):
         k = inversion_key(center, sats)
-        if not isinstance(terms, HarmonicInversion):
+        if not isinstance(terms, (HarmonicInversion, CharmmImproper)):
             terms = merge_terms(terms)
         old = self.inversions.get(k)
         if old is not None and not _same_terms(old[0], terms):
@@ -244,8 +251,11 @@ class ForceField:
         self.ub = {angle_key(*map(f, k)): v for k, v in self.ub.items()}
         self.torsions = {torsion_key(*map(f, k)): v
                          for k, v in self.torsions.items()}
-        self.inversions = {inversion_key(f(k[0]), map(f, k[1:])): v
-                           for k, v in self.inversions.items()}
+        self.inversions = {
+            inversion_key(f(k[0]), map(f, k[1:])):
+            (t._replace(sats=tuple(map(f, t.sats)))
+             if isinstance(t, CharmmImproper) else t, note)
+            for k, (t, note) in self.inversions.items()}
         self.warn('atom types renamed to avoid base-type name clash: '
                   + ', '.join('%s->%s' % kv for kv in sorted(ren.items())))
         return ren
@@ -281,6 +291,15 @@ class ForceField:
 
 
 def _same_terms(t1, t2, tol=1e-6):
+    if isinstance(t1, CharmmImproper) or isinstance(t2, CharmmImproper):
+        # exchanging B and C only changes the sign of psi
+        return (isinstance(t1, CharmmImproper)
+                and isinstance(t2, CharmmImproper)
+                and abs(t1.K - t2.K) < tol
+                and t1.sats[2] == t2.sats[2]
+                and (angle_diff(t1.psi0, t2.psi0) < 1e-3
+                     and (t1.sats == t2.sats
+                          or angle_diff(2 * t1.psi0, 0.0) < 1e-3)))
     if isinstance(t1, HarmonicInversion) or isinstance(t2, HarmonicInversion):
         return (isinstance(t1, HarmonicInversion)
                 and isinstance(t2, HarmonicInversion)
@@ -468,11 +487,21 @@ def write_frc(ff, path, banner=None, charge_note=None, drop_zero_lj=False):
 
     w('begin InversionTypes')
     w('//Center\tSat1\tSat2\tSat3\tImproperCosine Kchi n delta  [...]')
+    if any(isinstance(t, CharmmImproper) for t, _ in ff.inversions.values()):
+        w('//  or  CharmmImproper K psi0   (V = K (psi - psi0)^2; K in '
+          'kcal/mol/rad^2, psi0 in deg;')
+        w('//      psi = dihedral Center-Sat1-Sat2-Sat3, so the order of the '
+          'satellites matters)')
     w('//  or  Harmonic d0 phi0   (V = 1/2 d0 (phi - phi0)^2; d0 in '
       'kcal/mol/deg^2, phi0 in deg)')
     for k in sorted(ff.inversions, key=lambda k: (
             k.count(WILDCARD), [natural_key(t) for t in k])):
         terms, note = ff.inversions[k]
+        if isinstance(terms, CharmmImproper):
+            w('\t'.join((k[0],) + terms.sats) + '\tCharmmImproper\t%s\t%s' % (
+                fmt(terms.K, 5), fmt(terms.psi0, 3))
+              + (('\t# ' + note) if note else ''))
+            continue
         if isinstance(terms, HarmonicInversion):
             w('\t'.join(k) + '\tHarmonic\t%.6g\t%s' % (
                 terms.d0, fmt(terms.phi0, 3)) + (('\t# ' + note) if note else ''))

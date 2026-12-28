@@ -53,6 +53,7 @@
 #include <string>
 
 #include "types/AmberImproperTorsionType.hpp"
+#include "types/CharmmImproperInversionType.hpp"
 #include "types/HarmonicInversionType.hpp"
 #include "types/ImproperCosineInversionType.hpp"
 #include "types/PolynomialInversionType.hpp"
@@ -68,6 +69,7 @@ namespace OpenMD {
   InversionTypeParser::InversionTypeParser() {
     stringToEnumMap_["AmberImproper"]     = itAmberImproper;
     stringToEnumMap_["ImproperCosine"]    = itImproperCosine;
+    stringToEnumMap_["CharmmImproper"]    = itCharmmImproper;
     stringToEnumMap_["Harmonic"]          = itHarmonic;
     stringToEnumMap_["CentralAtomHeight"] = itCentralAtomHeight;
     stringToEnumMap_["Dreiding"]          = itDreiding;
@@ -131,6 +133,20 @@ namespace OpenMD {
       } else {
         RealType v2   = tokenizer.nextTokenAsDouble();
         inversionType = new AmberImproperTorsionType(v2);
+      }
+
+      break;
+
+    case itCharmmImproper:
+
+      if (nTokens < 2) {
+        throw OpenMDException("InversionTypeParser: Not enough tokens");
+      } else {
+        // The same numbers as in a CHARMM parameter file: K should be read in
+        // kcal / mol / radians^2 and psi0 in degrees.
+        RealType K    = tokenizer.nextTokenAsDouble();
+        RealType psi0 = tokenizer.nextTokenAsDouble() / 180.0 * Constants::PI;
+        inversionType = new CharmmImproperInversionType(K, psi0);
       }
 
       break;

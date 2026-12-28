@@ -77,6 +77,8 @@ def load(path):
             terms = [(p[0] / 2, 2, 180.0)]
         elif r[4] == 'Harmonic':
             terms = O.HarmonicInversion(p[0], p[1])
+        elif r[4] == 'CharmmImproper':
+            terms = O.CharmmImproper(p[0], p[1], tuple(r[1:4]))
         if terms is not None:
             inv[O.inversion_key(r[0], r[1:4])] = terms
     d['inv'] = inv

@@ -92,15 +92,12 @@ namespace OpenMD {
      * two satellites changes the sign.
      */
     RealType getValue(int snapshotNo) {
-      // In OpenMD's version of an inversion, the central atom
-      // comes first.  However, to get the planarity in a typical cosine
-      // version of this potential (i.e. Amber-style), the central atom
-      // is treated as atom *3* in a standard torsion form:
+      // see calcForce for the order of the atoms:
 
-      Vector3d pos1 = atoms_[1]->getPos(snapshotNo);
-      Vector3d pos2 = atoms_[2]->getPos(snapshotNo);
-      Vector3d pos3 = atoms_[0]->getPos(snapshotNo);
-      Vector3d pos4 = atoms_[3]->getPos(snapshotNo);
+      Vector3d pos1 = atoms_[i1_]->getPos(snapshotNo);
+      Vector3d pos2 = atoms_[i2_]->getPos(snapshotNo);
+      Vector3d pos3 = atoms_[i3_]->getPos(snapshotNo);
+      Vector3d pos4 = atoms_[i4_]->getPos(snapshotNo);
 
       Vector3d r31 = pos3 - pos1;
       snapshotMan_->getSnapshot(snapshotNo)->wrapVector(r31);
@@ -140,6 +137,11 @@ namespace OpenMD {
   protected:
     InversionType* inversionType_;
     InversionKey inversionKey_;
+
+    // positions in atoms_ of the atoms in the chain 1 - 3 - 4 - 2 that defines
+    // the angle.  The central atom is always atoms_[0].
+    int i1_, i2_, i3_, i4_;
+
     std::string name_;
 
     RealType potential_;

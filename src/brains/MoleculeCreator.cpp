@@ -724,6 +724,20 @@ namespace OpenMD {
         simError();
       }
 
+      if (inversionType->getHinge() == ihSatellites) {
+        // The angle depends on which satellites are on the hinge.  That comes
+        // from the order of the types in the force field, because the
+        // satellites may be in any order (by index, if they were found from
+        // the bonds).
+        Atom* satellite[3] = {atomB, atomC, atomD};
+        std::vector<int> order =
+            ff->getSatelliteOrder(inversionType, atomB->getType(),
+                                  atomC->getType(), atomD->getType());
+        atomB = satellite[order[0]];
+        atomC = satellite[order[1]];
+        atomD = satellite[order[2]];
+      }
+
       inversion = new Inversion(atomA, atomB, atomC, atomD, inversionType);
 
       // set the local index of this inversion, the global index will

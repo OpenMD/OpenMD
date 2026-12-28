@@ -511,6 +511,8 @@ namespace OpenMD {
         for (int d = atomC->getFirstBondedAtom(ai3); d != -1;
              d     = atomC->getNextBondedAtom(ai3)) {
           if (d == b) continue;
+          // in a three-membered ring, a is bonded to both b and c:
+          if (d == a) continue;
 
           std::tuple<int, int, int, int> newTorsion {a, b, c, d};
           auto [first, second, third, fourth] = newTorsion;

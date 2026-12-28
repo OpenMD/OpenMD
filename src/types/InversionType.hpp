@@ -57,6 +57,9 @@
 
 #include <config.h>
 
+#include <string>
+#include <vector>
+
 namespace OpenMD {
 
   enum InversionKey {
@@ -64,6 +67,15 @@ namespace OpenMD {
     itCosAngle
     // itHeight,
     // itUmbrella
+  };
+
+  /**
+   * Which line the two planes of the inversion angle share.  For a central atom
+   * A with satellites B, C, and D (in that order):
+   */
+  enum InversionHinge {
+    ihCentralAtom, /**< the A-D bond: dihedral B - A - D - C, planar at 180 */
+    ihSatellites   /**< the B..C line: dihedral A - B - C - D, planar at 0 */
   };
 
   /**
@@ -91,6 +103,19 @@ namespace OpenMD {
      * phi, so the order of the satellites matters for these inversions.
      */
     virtual bool isHanded() { return false; }
+
+    virtual InversionHinge getHinge() { return ihCentralAtom; }
+
+    /** The satellite types, in the order of the force field entry. */
+    void setSatelliteTypes(const std::vector<std::string>& types) {
+      satelliteTypes_ = types;
+    }
+    const std::vector<std::string>& getSatelliteTypes() const {
+      return satelliteTypes_;
+    }
+
+  private:
+    std::vector<std::string> satelliteTypes_;
   };
 }  // namespace OpenMD
 

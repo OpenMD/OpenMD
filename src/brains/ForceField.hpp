@@ -107,6 +107,19 @@ namespace OpenMD {
                                     const std::string& at2,
                                     const std::string& at3,
                                     const std::string& at4);
+
+    /**
+     * Finds which satellite of an inversion (at2, at3, at4) goes with each
+     * satellite in the force field entry for inversionType.  Element k of the
+     * result is the position (0, 1, or 2) of the atom that matches the k-th
+     * satellite of the entry.  If the types allow more than one order, the
+     * order that is closest to the one given is used.
+     */
+    std::vector<int> getSatelliteOrder(InversionType* inversionType,
+                                       const std::string& at2,
+                                       const std::string& at3,
+                                       const std::string& at4);
+
     NonBondedInteractionType* getNonBondedInteractionType(
         const std::string& at1, const std::string& at2);
 

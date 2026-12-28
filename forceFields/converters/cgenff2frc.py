@@ -10,21 +10,15 @@ Conventions (see README):
   * Bonds / bends: V = K x^2 in CHARMM, so the *ForceConstantScaling is 2.0.
   * Urey-Bradley: ktheta and kub are written as the raw CHARMM K values;
     Bend/BondForceConstantScaling (2.0) is applied to them on reading.
-  * Impropers: CHARMM harmonic psi (first atom central) -> OpenMD
-    `Harmonic d0 180.0` with d0 = 2 K g^2 (per rad^2, written per deg^2), or
-    (--improper-form cosine) ImproperCosine K' [1 + cos(2 phi - 180)] with
-    K' = K g^2 / 2.  In both,
-    g = d(psi_CHARMM)/d(phi_OpenMD) near planarity, computed numerically from
-    the equilibrium geometry.  The .frc is valid for the satellite order
-    (B, D, C) of a CHARMM improper (A; B C D); resi2inc.py writes that order.
+  * Impropers: written as in CHARMM, `A B C D CharmmImproper K psi0`, where
+    V = K (psi - psi0)^2 and psi is the dihedral A-B-C-D (A is central).
+    OpenMD finds D from the atom types.
   * Per-type 1-4 LJ values (19 CGenFF types) are written as two extra
     columns (epsilon14 sigma14) on LennardJonesAtomTypes lines (--no-lj14
     omits them, so the ordinary values are used for 1-4 pairs).  Keep
     vdW-14-scale at 1.0: CHARMM applies no further LJ scaling.
 """
 import argparse
-import math
-import re
 import sys
 
 import omdff as O
@@ -81,7 +75,7 @@ def parse_par(path):
     return d
 
 
-def build(par, rtf, name='CGenFF', lj14=True, improper_form='harmonic'):
+def build(par, rtf, name='CGenFF', lj14=True):
     d = parse_par(par)
     elems = read_rtf_elements(rtf)
     ff = O.ForceField(name)
@@ -130,10 +124,8 @@ def build(par, rtf, name='CGenFF', lj14=True, improper_form='harmonic'):
         'Mixing: arithmetic sigma, geometric epsilon (CHARMM default).',
         'Atom charges are residue-specific in CGenFF; see ChargeAtomTypes '
         '(zero) and use resi2inc.py to build molecule files with charges.',
-        'Impropers: for a CHARMM improper A B C D, write inversion { center(A);',
-        'satellites(B, D, C); } in the molecule (resi2inc.py does this).  The constants',
-        'were worked out for that order; an inversion that is not listed takes its',
-        'satellites in order of atom index, which gives a slightly different energy.',
+        'Impropers are the CHARMM ones, unchanged: A B C D with A central.  OpenMD',
+        'finds them from the bonds, so molecules do not have to list them.',
     ]
 
     # -- bonds
@@ -163,97 +155,23 @@ def build(par, rtf, name='CGenFF', lj14=True, improper_form='harmonic'):
     flush()
 
     # -- impropers
-    improper_raw = []
     for t, note in d['IMPROPERS']:
         types = tuple(t[:4])
         if O.WILDCARD in types:
             ff.warn('improper with wildcard skipped: ' + ' '.join(types))
             continue
-        improper_raw.append((types, float(t[4]), note))
-    convert_impropers(ff, improper_raw, improper_form)
+        if int(float(t[5])) != 0:
+            ff.warn('periodic improper skipped: ' + ' '.join(types))
+            continue
+        A, B, C, D = types
+        ff.set_inversion(A, (B, C, D),
+                         O.CharmmImproper(float(t[4]), float(t[6]), (B, C, D)),
+                         note)
     for sec in ('NBFIX', 'CMAP'):
         if d[sec]:
             ff.warn('%d %s line(s) not converted' % (len(d[sec]), sec))
     ff.drop_orphans()
     return ff, e14fac
-
-
-# --------------------------------------------------------- impropers
-def _unit(v):
-    n = math.sqrt(sum(x * x for x in v))
-    return [x / n for x in v]
-
-
-def _sub(a, b):
-    return [x - y for x, y in zip(a, b)]
-
-
-def _cross(a, b):
-    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
-            a[0] * b[1] - a[1] * b[0]]
-
-
-def _dot(a, b):
-    return sum(x * y for x, y in zip(a, b))
-
-
-def dihedral(p1, p2, p3, p4):
-    """Signed dihedral p1-p2-p3-p4 in degrees (IUPAC)."""
-    b1, b2, b3 = _sub(p2, p1), _sub(p3, p2), _sub(p4, p3)
-    n1, n2 = _cross(b1, b2), _cross(b2, b3)
-    m = _cross(n1, _unit(b2))
-    return math.degrees(math.atan2(_dot(m, n2), _dot(n1, n2)))
-
-
-def geometry_factor(rB, rC, rD, tBC, tBD, tCD, d=0.02):
-    """g = d psi_CHARMM(A,B,C,D) / d phi_OpenMD(center; B, D about axis A-C)
-    for a planar centre A at the origin with satellites at distances r and
-    in-plane angles t (deg).  Out-of-plane distortion by moving A along z."""
-    s = 360.0 / (tBC + tBD + tCD)
-    tBC, tBD = tBC * s, tBD * s
-    B = [rB, 0.0, 0.0]
-    C = [rC * math.cos(math.radians(tBC)), rC * math.sin(math.radians(tBC)), 0]
-    D = [rD * math.cos(math.radians(-tBD)), rD * math.sin(math.radians(-tBD)), 0]
-    A = [0.0, 0.0, d]
-    psi = dihedral(A, B, C, D)
-    # OpenMD: dihedral B-A-C-D about A-C; only its distance from 180 matters
-    phi = abs(dihedral(B, A, C, D))
-    dev = 180.0 - phi
-    psi = abs(psi)
-    if psi > 90:
-        psi = 180.0 - psi
-    return psi / dev if dev > 1e-9 else float('nan')
-
-
-def convert_impropers(ff, raw, form='harmonic'):
-    for (A, B, C, D), K, note in raw:
-        def bl(x, y):
-            v = ff.bonds.get(O.bond_key(x, y))
-            if v is None:
-                ff.warn(f'improper {A} {B} {C} {D}: no bond {x}-{y}; '
-                        f'using 1.5 A')
-                return 1.5
-            return v[0]
-
-        def an(x, y, z):
-            v = ff.angles.get(O.angle_key(x, y, z))
-            if v is None:
-                ff.warn(f'improper {A} {B} {C} {D}: no angle {x}-{y}-{z}; '
-                        f'using 120')
-                return 120.0
-            return v[0]
-        g = geometry_factor(bl(A, B), bl(A, C), bl(A, D),
-                            an(B, A, C), an(B, A, D), an(C, A, D))
-        note = ('CHARMM K=%g g=%.3f; satellites (B,D,C)=%s %s %s'
-                % (K, g, B, D, C))
-        if form == 'harmonic':
-            # V = K psi^2, psi = g (180 - phi)  ->  d0 = 2 K g^2 per rad^2
-            d0 = 2.0 * K * g * g * (math.pi / 180.0) ** 2
-            ff.set_inversion(A, (B, C, D), O.HarmonicInversion(d0, 180.0),
-                             note=note)
-        else:
-            Kp = K * g * g / 2.0
-            ff.set_inversion(A, (B, C, D), [(Kp, 2, 180.0)], note=note)
 
 
 # ------------------------------------------------------------- main
@@ -268,14 +186,8 @@ def main():
                     help='do not write per-type 1-4 LJ columns (ordinary '
                          'LJ values are then used for 1-4 pairs)')
     ap.add_argument('--name', default='CGenFF')
-    ap.add_argument('--improper-form', choices=('harmonic', 'cosine'),
-                    default='harmonic',
-                    help='OpenMD form for CHARMM impropers: Harmonic (default; '
-                         'tracks CHARMM K psi^2 at large distortion) or '
-                         'ImproperCosine (bounded sin^2 form)')
     a = ap.parse_args()
-    ff, _ = build(a.par, a.top, a.name, lj14=not a.no_lj14,
-                  improper_form=a.improper_form)
+    ff, _ = build(a.par, a.top, a.name, lj14=not a.no_lj14)
     if not a.no_water:
         O.add_water(ff, a.water_frc)
     O.write_frc(ff, a.output, banner='cgenff2frc.py', drop_zero_lj=a.drop_zero_lj)

@@ -402,6 +402,47 @@ namespace OpenMD {
     return bestType;
   }
 
+  std::vector<int> ForceField::getSatelliteOrder(InversionType* inversionType,
+                                                 const std::string& at2,
+                                                 const std::string& at3,
+                                                 const std::string& at4) {
+    std::vector<int> order {0, 1, 2};
+    const std::vector<std::string>& types = inversionType->getSatelliteTypes();
+    // an override in the molecule has no entry in the force field:
+    if (types.size() != 3) return order;
+
+    const std::vector<TypeCandidate> candidates[3] = {
+        typeCandidates(getAtomType(at2), wildCardAtomTypeName_),
+        typeCandidates(getAtomType(at3), wildCardAtomTypeName_),
+        typeCandidates(getAtomType(at4), wildCardAtomTypeName_)};
+
+    // The closest types win.  Permutations come in lexicographic order, and
+    // only a better one replaces the best, so ties keep the order given.
+    int bestDepth = -1;
+    std::vector<int> best(order);
+
+    do {
+      int depth     = 0;
+      bool matching = true;
+      for (int k = 0; k < 3 && matching; ++k) {
+        matching = false;
+        for (const auto& c : candidates[order[k]]) {
+          if (c.name == types[k]) {
+            if (!c.wild) depth += c.depth;
+            matching = true;
+            break;
+          }
+        }
+      }
+      if (matching && (bestDepth < 0 || depth < bestDepth)) {
+        bestDepth = depth;
+        best      = order;
+      }
+    } while (std::next_permutation(order.begin(), order.end()));
+
+    return best;
+  }
+
   NonBondedInteractionType* ForceField::getNonBondedInteractionType(
       const std::string& at1, const std::string& at2) {
     std::vector<std::string> keys {at1, at2};
@@ -541,6 +582,7 @@ namespace OpenMD {
     keys.push_back(at2);
     keys.push_back(at3);
     keys.push_back(at4);
+    inversionType->setSatelliteTypes({at2, at3, at4});
     return inversionTypeCont_.add(keys, inversionType);
   }
 

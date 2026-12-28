@@ -27,6 +27,17 @@ class T(unittest.TestCase):
             opls = v1/2*(1+math.cos(p)) + v2/2*(1-math.cos(2*p)) + v3/2*(1+math.cos(3*p))
             self.assertAlmostEqual(opls, O.torsion_value(t, phi), places=9)
 
+    def test_charmm_improper_keeps_satellite_order(self):
+        ff = O.ForceField('t')
+        t = O.CharmmImproper(70.0, 0.0, ('CT', 'OS', 'O'))
+        ff.set_inversion('C', t.sats, t)
+        # B and C exchanged: the same improper;  another D: a different one
+        ff.set_inversion('C', ('OS', 'CT', 'O'), t._replace(sats=('OS', 'CT', 'O')))
+        self.assertEqual(len(ff.warnings), 0)
+        ff.set_inversion('C', ('CT', 'O', 'OS'), t._replace(sats=('CT', 'O', 'OS')))
+        self.assertEqual(len(ff.warnings), 1)
+        self.assertEqual(ff.inversions[O.inversion_key('C', t.sats)][0].sats[2], 'O')
+
     def test_n4_not_opls(self):
         self.assertIsNone(O.terms_to_opls([(0.1, 4, 180.0)]))
 

@@ -66,21 +66,37 @@ namespace OpenMD {
     atoms_[3] = atom4;
 
     inversionKey_ = inversionType_->getKey();
+
+    if (inversionType_->getHinge() == ihSatellites) {
+      // CHARMM: chain A - B - C - D, where A is the central atom
+      i1_ = 0;
+      i3_ = 1;
+      i4_ = 2;
+      i2_ = 3;
+    } else {
+      // everything else: chain B - A - D - C
+      i1_ = 1;
+      i3_ = 0;
+      i4_ = 3;
+      i2_ = 2;
+    }
   }
 
   void Inversion::calcForce(RealType& angle, bool doParticlePot) {
     // In OpenMD's version of an inversion, the central atom
     // comes first.  However, to get the planarity in a typical cosine
     // version of this potential (i.e. Amber-style), the central atom
-    // is treated as atom *3* in a standard torsion form:
+    // is treated as atom *3* in a standard torsion form.  (In CHARMM-style
+    // impropers, it is atom *1*.)
 
-    Vector3d pos1 = atoms_[1]->getPos();
-    Vector3d pos2 = atoms_[2]->getPos();
-    Vector3d pos3 = atoms_[0]->getPos();
-    Vector3d pos4 = atoms_[3]->getPos();
+    Vector3d pos1 = atoms_[i1_]->getPos();
+    Vector3d pos2 = atoms_[i2_]->getPos();
+    Vector3d pos3 = atoms_[i3_]->getPos();
+    Vector3d pos4 = atoms_[i4_]->getPos();
 
-    // phi is the torsion angle of the chain 1 - 3 - 4 - 2, which turns about
-    // the bond from the center to the last satellite:
+    // phi is the torsion angle of the chain 1 - 3 - 4 - 2.  It turns about the
+    // bond from the center to the last satellite, or (CHARMM) about the line
+    // between the first two satellites:
 
     Vector3d r31 = pos3 - pos1;
     snapshotMan_->getCurrentSnapshot()->wrapVector(r31);
@@ -155,10 +171,10 @@ namespace OpenMD {
 
     // Confusing enough?  Good.
 
-    atoms_[1]->addFrc(f1);
-    atoms_[0]->addFrc(f2 - f1 + f3);
-    atoms_[3]->addFrc(-f2);
-    atoms_[2]->addFrc(-f3);
+    atoms_[i1_]->addFrc(f1);
+    atoms_[i3_]->addFrc(f2 - f1 + f3);
+    atoms_[i4_]->addFrc(-f2);
+    atoms_[i2_]->addFrc(-f3);
 
     if (doParticlePot) {
       atoms_[0]->addParticlePot(potential_);
