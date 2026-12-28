@@ -815,54 +815,56 @@ X	 PT2	  NT	X	Charmm	            0	            2	      240
 end TorsionTypes
 
 begin InversionTypes
-  CA	 CAH	  CA	   H	Harmonic	    0.0877304	0
-  CA	  NP	  CA	   H	Harmonic	    0.0877304	0
-  CA	  NP	  CT	   H	Harmonic	    0.0877304	0
- CAH	 CAH	  CA	 NAH	Harmonic	    0.0877304	0
- CAH	 CAH	 CAH	   H	Harmonic	    0.0877304	0
- CAH	 CAH	 NAH	  CT	Harmonic	    0.0877304	0
- CAH	 CAH	 NAH	  CI	Harmonic	    0.0877304	0
- CAH	 CAH	 NAH	   H	Harmonic	    0.0877304	0
- CAH	 CAH	 NAX	  CT	Harmonic	    0.0877304	0
- CAH	 NAH	 NAH	  CI	Harmonic	    0.0877304	0
- CAH	 NAH	 NAH	   H	Harmonic	    0.0877304	0
- CAH	 NAH	 NAH	  CT	Harmonic	    0.0877304	0
- CCC	 COC	 COC	   H	Harmonic	    0.0219326	0
- CCO	  CT	 OCO	  OC	Harmonic	   0.00526382	0
- CCO	  OC	  OC	  OC	Harmonic	    0.0219326	0
-  CI	  NI	 CAH	   H	Harmonic	    0.0657978	0
-CO2T	  NP	  ND	  NP	Harmonic	   0.00307056	0
-CO2T	  NP	  NP	  ND	Harmonic	   0.00307056	0
-CO2T	  ND	  ND	  NP	Harmonic	   0.00307056	0
-CO2T	  ND	  NP	  ND	Harmonic	   0.00307056	0
- COC	 CCC	 OCC	 CFC	Harmonic	    0.0219326	0
- COC	 CCC	 OCC	  CT	Harmonic	    0.0219326	0
- COC	 CCC	OCCT	 CFC	Harmonic	    0.0219326	0
- COC	 CCC	OCCT	  CT	Harmonic	    0.0219326	0
- CON	  CT	 OCO	  ND	Harmonic	   0.00526382	0
-CU2T	  NP	  ND	  ND	Harmonic	   0.00219326	0
-CU2T	  NP	  NP	  ND	Harmonic	   0.00219326	0
-CU2T	  ND	  ND	  NP	Harmonic	   0.00219326	0
-CU2T	  ND	  NP	  ND	Harmonic	   0.00219326	0
-NI2T	  NP	  ND	  ND	Harmonic	   0.00307056	0
-NI2T	  NP	  NP	  ND	Harmonic	   0.00307056	0
-NI2T	  ND	  ND	  NP	Harmonic	   0.00307056	0
-NI2T	  ND	  NP	  ND	Harmonic	   0.00307056	0
- NOO	  CT	 ONO	 ONO	Harmonic	   0.00526382	0
-  OW	  CT	CU2P	CU2P	Harmonic	    0.0219326	0
- PT2	  NB	  NB	  NT	Harmonic	    0.0438652	0
- PT2	  NB	  NT	  NB	Harmonic	    0.0438652	0
- PT2	  NB	  NT	  NT	Harmonic	    0.0438652	0
- PT2	  NT	  NB	  NB	Harmonic	    0.0438652	0
- PT2	  NT	  NT	  NB	Harmonic	    0.0438652	0
-  CA	 CTH	  NT	  NS	AmberImproper		 1.10
-  CA	 CT3H	  NS	  CA	AmberImproper		 1.10
-  CA	  NT	  CA	   C	AmberImproper		 1.10
-   C	  CA	  ND	   O	AmberImproper		 10.5
-   C	  CA	 NDH	   O	AmberImproper		 10.5
-  NT	  CA	  CA	 CU2	AmberImproper		 1.00
-  ND	   C	 CTH	 CU2	AmberImproper		 1.00
-  NS	  CA	  CA	CT3H	AmberImproper		 1.00
+// V = 0.5 * d0 * (phi - phi0)^2, with d0 in kcal/mol/degrees^2 and phi0 in
+// degrees.  In OpenMD, a planar center has phi = 180.
+  CA	 CAH	  CA	   H	Harmonic	    0.0877304	180
+  CA	  NP	  CA	   H	Harmonic	    0.0877304	180
+  CA	  NP	  CT	   H	Harmonic	    0.0877304	180
+ CAH	 CAH	  CA	 NAH	Harmonic	    0.0877304	180
+ CAH	 CAH	 CAH	   H	Harmonic	    0.0877304	180
+ CAH	 CAH	 NAH	  CT	Harmonic	    0.0877304	180
+ CAH	 CAH	 NAH	  CI	Harmonic	    0.0877304	180
+ CAH	 CAH	 NAH	   H	Harmonic	    0.0877304	180
+ CAH	 CAH	 NAX	  CT	Harmonic	    0.0877304	180
+ CAH	 NAH	 NAH	  CI	Harmonic	    0.0877304	180
+ CAH	 NAH	 NAH	   H	Harmonic	    0.0877304	180
+ CAH	 NAH	 NAH	  CT	Harmonic	    0.0877304	180
+ CCC	 COC	 COC	   H	Harmonic	    0.0219326	180
+ CCO	  CT	 OCO	  OC	Harmonic	   0.00526382	180
+ CCO	  OC	  OC	  OC	Harmonic	    0.0219326	180
+  CI	  NI	 CAH	   H	Harmonic	    0.0657978	180
+CO2T	  NP	  ND	  NP	Harmonic	   0.00307056	180
+CO2T	  NP	  NP	  ND	Harmonic	   0.00307056	180
+CO2T	  ND	  ND	  NP	Harmonic	   0.00307056	180
+CO2T	  ND	  NP	  ND	Harmonic	   0.00307056	180
+ COC	 CCC	 OCC	 CFC	Harmonic	    0.0219326	180
+ COC	 CCC	 OCC	  CT	Harmonic	    0.0219326	180
+ COC	 CCC	OCCT	 CFC	Harmonic	    0.0219326	180
+ COC	 CCC	OCCT	  CT	Harmonic	    0.0219326	180
+ CON	  CT	 OCO	  ND	Harmonic	   0.00526382	180
+CU2T	  NP	  ND	  ND	Harmonic	   0.00219326	180
+CU2T	  NP	  NP	  ND	Harmonic	   0.00219326	180
+CU2T	  ND	  ND	  NP	Harmonic	   0.00219326	180
+CU2T	  ND	  NP	  ND	Harmonic	   0.00219326	180
+NI2T	  NP	  ND	  ND	Harmonic	   0.00307056	180
+NI2T	  NP	  NP	  ND	Harmonic	   0.00307056	180
+NI2T	  ND	  ND	  NP	Harmonic	   0.00307056	180
+NI2T	  ND	  NP	  ND	Harmonic	   0.00307056	180
+ NOO	  CT	 ONO	 ONO	Harmonic	   0.00526382	180
+  OW	  CT	CU2P	CU2P	Harmonic	    0.0219326	180
+ PT2	  NB	  NB	  NT	Harmonic	    0.0438652	180
+ PT2	  NB	  NT	  NB	Harmonic	    0.0438652	180
+ PT2	  NB	  NT	  NT	Harmonic	    0.0438652	180
+ PT2	  NT	  NB	  NB	Harmonic	    0.0438652	180
+ PT2	  NT	  NT	  NB	Harmonic	    0.0438652	180
+  CA	 CTH	  NT	  NS	AmberImproper		 2.20
+  CA	 CT3H	  NS	  CA	AmberImproper		 2.20
+  CA	  NT	  CA	   C	AmberImproper		 2.20
+   C	  CA	  ND	   O	AmberImproper		 21.00
+   C	  CA	 NDH	   O	AmberImproper		 21.00
+  NT	  CA	  CA	 CU2	AmberImproper		 2.00
+  ND	   C	 CTH	 CU2	AmberImproper		 2.00
+  NS	  CA	  CA	CT3H	AmberImproper		 2.00
 end InversionTypes
 
 begin LennardJonesAtomTypes

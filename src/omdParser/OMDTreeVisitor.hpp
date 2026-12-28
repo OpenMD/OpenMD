@@ -445,6 +445,10 @@ public:
       std::vector<RealType> dvec = getDoubleNumberTuple(ctx->doubleNumberTuple());
       currInversionStamp->overrideType("AmberImproper", dvec);
     }
+    else if (ctx->CHARMMIMPROPER()) {
+      std::vector<RealType> dvec = getDoubleNumberTuple(ctx->doubleNumberTuple());
+      currInversionStamp->overrideType("CharmmImproper", dvec);
+    }
     else if (ctx->IMPROPERCOSINE()) {
       std::vector<RealType> dvec = getDoubleNumberTuple(ctx->doubleNumberTuple());
       currInversionStamp->overrideType("ImproperCosine", dvec);

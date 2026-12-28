@@ -832,40 +832,42 @@ X	 CON	  OC	X	Charmm	     0.165601	            2	      180
 end TorsionTypes
 
 begin InversionTypes
-  CA	 CAH	  CA	   H	Harmonic	    0.0877304	0
-  CA	  NP	  CA	   H	Harmonic	    0.0877304	0
-  CA	  NP	  CT	   H	Harmonic	    0.0877304	0
- CAH	 CAH	  CA	 NAH	Harmonic	    0.0877304	0
- CAH	 CAH	 CAH	   H	Harmonic	    0.0877304	0
- CAH	 CAH	 NAH	  CT	Harmonic	    0.0877304	0
- CAH	 CAH	 NAH	  CI	Harmonic	    0.0877304	0
- CAH	 CAH	 NAH	   H	Harmonic	    0.0877304	0
- CAH	 CAH	 NAX	  CT	Harmonic	    0.0877304	0
- CAH	 NAH	 NAH	  CI	Harmonic	    0.0877304	0
- CAH	 NAH	 NAH	   H	Harmonic	    0.0877304	0
- CAH	 NAH	 NAH	  CT	Harmonic	    0.0877304	0
- CCC	 COC	 COC	   H	Harmonic	    0.0219326	0
- CCO	  CT	 OCO	  OC	Harmonic	   0.00526382	0
- CCO	  OC	  OC	  OC	Harmonic	    0.0219326	0
-  CI	  NI	 CAH	   H	Harmonic	    0.0657978	0
-CO2T	  NP	  ND	  NP	Harmonic	   0.00307056	0
-CO2T	  ND	  ND	  NP	Harmonic	   0.00307056	0
- COC	 CCC	 OCC	 CFC	Harmonic	    0.0219326	0
- COC	 CCC	 OCC	  CT	Harmonic	    0.0219326	0
- COC	 CCC	OCCT	 CFC	Harmonic	    0.0219326	0
- COC	 CCC	OCCT	  CT	Harmonic	    0.0219326	0
- CON	  CT	 OCO	  ND	Harmonic	   0.00526382	0
-CU2T	  NP	  ND	  ND	Harmonic	   0.00219326	0
-CU2T	  NP	  NP	  ND	Harmonic	   0.00219326	0
-CU2T	  ND	  NP	  ND	Harmonic	   0.00219326	0
-NI2T	  NP	  ND	  ND	Harmonic	   0.00307056	0
-NI2T	  NP	  NP	  ND	Harmonic	   0.00307056	0
-NI2T	  ND	  ND	  NP	Harmonic	   0.00307056	0
- NOO	  CT	 ONO	 ONO	Harmonic	   0.00526382	0
-  OW	  CT	CU2P	CU2P	Harmonic	    0.0219326	0
- PT2	  NB	  NB	  NT	Harmonic	    0.0438652	0
- PT2	  NB	  NT	  NT	Harmonic	    0.0438652	0
- OCO	 CCO	 OCO	  OR	Harmonic	     0.219326	0
+// V = 0.5 * d0 * (phi - phi0)^2, with d0 in kcal/mol/degrees^2 and phi0 in
+// degrees.  In OpenMD, a planar center has phi = 180.
+  CA	 CAH	  CA	   H	Harmonic	    0.0877304	180
+  CA	  NP	  CA	   H	Harmonic	    0.0877304	180
+  CA	  NP	  CT	   H	Harmonic	    0.0877304	180
+ CAH	 CAH	  CA	 NAH	Harmonic	    0.0877304	180
+ CAH	 CAH	 CAH	   H	Harmonic	    0.0877304	180
+ CAH	 CAH	 NAH	  CT	Harmonic	    0.0877304	180
+ CAH	 CAH	 NAH	  CI	Harmonic	    0.0877304	180
+ CAH	 CAH	 NAH	   H	Harmonic	    0.0877304	180
+ CAH	 CAH	 NAX	  CT	Harmonic	    0.0877304	180
+ CAH	 NAH	 NAH	  CI	Harmonic	    0.0877304	180
+ CAH	 NAH	 NAH	   H	Harmonic	    0.0877304	180
+ CAH	 NAH	 NAH	  CT	Harmonic	    0.0877304	180
+ CCC	 COC	 COC	   H	Harmonic	    0.0219326	180
+ CCO	  CT	 OCO	  OC	Harmonic	   0.00526382	180
+ CCO	  OC	  OC	  OC	Harmonic	    0.0219326	180
+  CI	  NI	 CAH	   H	Harmonic	    0.0657978	180
+CO2T	  NP	  ND	  NP	Harmonic	   0.00307056	180
+CO2T	  ND	  ND	  NP	Harmonic	   0.00307056	180
+ COC	 CCC	 OCC	 CFC	Harmonic	    0.0219326	180
+ COC	 CCC	 OCC	  CT	Harmonic	    0.0219326	180
+ COC	 CCC	OCCT	 CFC	Harmonic	    0.0219326	180
+ COC	 CCC	OCCT	  CT	Harmonic	    0.0219326	180
+ CON	  CT	 OCO	  ND	Harmonic	   0.00526382	180
+CU2T	  NP	  ND	  ND	Harmonic	   0.00219326	180
+CU2T	  NP	  NP	  ND	Harmonic	   0.00219326	180
+CU2T	  ND	  NP	  ND	Harmonic	   0.00219326	180
+NI2T	  NP	  ND	  ND	Harmonic	   0.00307056	180
+NI2T	  NP	  NP	  ND	Harmonic	   0.00307056	180
+NI2T	  ND	  ND	  NP	Harmonic	   0.00307056	180
+ NOO	  CT	 ONO	 ONO	Harmonic	   0.00526382	180
+  OW	  CT	CU2P	CU2P	Harmonic	    0.0219326	180
+ PT2	  NB	  NB	  NT	Harmonic	    0.0438652	180
+ PT2	  NB	  NT	  NT	Harmonic	    0.0438652	180
+ OCO	 CCO	 OCO	  OR	Harmonic	     0.219326	180
 end InversionTypes
 
 begin LennardJonesAtomTypes

@@ -21,10 +21,10 @@ Al   1.4
 P    3.4
 end ChargeAtomTypes
 
-begin NonBondedInteractionTypes
+begin NonBondedInteractions
 //Atoms Buckingham  Traditional    A (kcal/mol) B (Angstroms-1) C(kcal/mol/Angstrom^6)
 O   O   Buckingham  Traditional    32025.85802  2.76000         4035.59484
 Si  O   Buckingham  Traditional   415176.39808  4.87318         3079.46096
 Al  O   Buckingham  Traditional   369165.48132  4.79667         3010.92041
 P   O   Buckingham  Traditional   208333.7325   5.19098          458.42743
-end NonBondedInteractionTypes
+end NonBondedInteractions

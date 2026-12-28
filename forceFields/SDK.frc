@@ -75,8 +75,8 @@ CMT	41.07	// -CH2CHCH2- (branched at CH)
 CMY	42.08	// -CH2CHCH3 (branched at CH)
 CM4	56.11	// -CH2CHCH2CH3 (branched at CH)
 CM3	42.08	// -CH2CH2CH2-
-CT2	29.06	// CH3CH2- 
 CT3	42.08	// CH3CHCH2- 
+CTY	43.09	// need to check assignment and mass
 CT4	57.11	// CH3CH2CH2CH2-
 CAX     53.08   // half a para-xylene CH3C-(CH)2
 CAT     39.06   // half a benzene (CH)3
@@ -313,7 +313,7 @@ XYR	BER	PHR	Harmonic	122.0   30.0
 XYR	BER	XYR	Harmonic	122.0   30.0
 end BendTypes
 
-begin NonBondedInteractionTypes
+begin NonBondedInteractions
 BER	BER	Mie	3.8000	0.1750	9	6	
 BER	CM	Mie	4.1530	0.3100	9	6	
 BER	CMD2 	Mie	3.9025	0.1768	9	6
@@ -550,4 +550,4 @@ W	W	Mie	4.3710	0.8950	12	4
 XYR     CT      Mie     4.293   0.5400  9       6
 XYR     W       Mie     4.185   0.480   9       6
 XYR     XYR     Mie     4.000   0.3200  9       6		
-end NonBondedInteractionTypes
+end NonBondedInteractions

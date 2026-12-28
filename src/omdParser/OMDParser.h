@@ -623,6 +623,7 @@ public:
     InttupleContext *inttuple();
     antlr4::tree::TerminalNode *AMBERIMPROPER();
     DoubleNumberTupleContext *doubleNumberTuple();
+    antlr4::tree::TerminalNode *CHARMMIMPROPER();
     antlr4::tree::TerminalNode *IMPROPERCOSINE();
     antlr4::tree::TerminalNode *HARMONIC();
     antlr4::tree::TerminalNode *CENTRALATOMHEIGHT();

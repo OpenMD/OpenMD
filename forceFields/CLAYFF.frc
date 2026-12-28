@@ -47,7 +47,7 @@ begin Options
       Name                    "CLAYFF"
       vdWtype                 Lennard-Jones
       DistanceMixingRule      arithmetic
-      DistanceType            Rmin
+      DistanceType            sigma
       EnergyMixingRule        Geometric
 end Options
 
@@ -64,7 +64,6 @@ Li	6.941
 Na	22.98977
 K	39.0983
 Cs	132.90545
-Ca	40.078
 Ba	137.327
 Cl	35.453
 C       12.011
@@ -95,29 +94,31 @@ C_CO2   C
 end AtomTypes
 
 begin LennardJonesAtomTypes
-//Name	epsilon         R0
-o*	0.1554          3.5532
-oh	0.1554          3.5532
-ob	0.1554          3.5532
-obos	0.1554          3.5532
-obts	0.1554          3.5532
-obss	0.1554          3.5532
-ohs	0.1554          3.5532
-st	1.8405e-6	3.7064
-ao	1.3298e-6	4.7943
-at	1.8405e-6	3.7064
-mgo	9.0298e-7	5.9090
-mgh	9.0298e-7	5.9090
-cao	5.0298e-6	6.2484
-cah	5.0298e-6	6.2428
-feo	9.0298e-6	5.5070
-lio	9.0298e-6	4.7257
-Na	0.1301          2.6378
-K	0.1000          3.7423
-Cs	0.1000          4.3002
-Ca	0.1000          3.2237
-Ba	0.0470          4.2840
-Cl	0.1001          4.9388
+// CLAYFF tabulates R0 (the minimum); sigma = R0 / 2^(1/6) is given here.
+// The CO2 values are published as sigma.
+//Name	epsilon         sigma
+o*	0.1554	3.16554
+oh	0.1554	3.16554
+ob	0.1554	3.16554
+obos	0.1554	3.16554
+obts	0.1554	3.16554
+obss	0.1554	3.16554
+ohs	0.1554	3.16554
+st	1.8405e-6	3.30203
+ao	1.3298e-6	4.27124
+at	1.8405e-6	3.30203
+mgo	9.0298e-7	5.26432
+mgh	9.0298e-7	5.26432
+cao	5.0298e-6	5.56669
+cah	5.0298e-6	5.56170
+feo	9.0298e-6	4.90618
+lio	9.0298e-6	4.21012
+Na	0.1301	2.35001
+K	0.1000	3.33401
+Cs	0.1000	3.83104
+Ca	0.1000	2.87199
+Ba	0.0470	3.81661
+Cl	0.1001	4.39997
 O_CO2   0.1597275       3.028
 C_CO2   0.055927        2.800
 end LennardJonesAtomTypes
@@ -156,10 +157,11 @@ begin BondTypes
 
 //Atom1	Atom2	Harmonic	b0	Kb (kcal/mol)
 //V_Harmonic = 0.5*Kb(b- bo)^2
+//CLAYFF uses k(b - bo)^2, so its constants (554.1349) are doubled here.
 
-o*      h*      Harmonic                1.0000          277.06745
-oh      ho      Harmonic                1.0000          277.06745
-ohs     ho      Harmonic                1.0000          277.06745
+o*      h*      Harmonic                1.0000          1108.2698
+oh      ho      Harmonic                1.0000          1108.2698
+ohs     ho      Harmonic                1.0000          1108.2698
 O_CO2   C_CO2   Harmonic                1.162          2017.925
 
 end BondTypes
@@ -169,22 +171,23 @@ begin BendTypes
 //Harmonic
 //Atom1	Atom2	Atom3	Harmonic	Theta0	Ktheta
 //V_Harmonic = 0.5*Ktheta(Theta - Theta0)^2
+//CLAYFF uses k(Theta - Theta0)^2, so its constants (45.7696, 30) are doubled here.
 //Ktheta: kcal/mole/rad**2
 //Theta0: degrees
 
-h*      o*      h*      Harmonic        109.47  22.8848
-ao      oh      ho      Harmonic        109.47  15.0
-ao      ohs     ho      Harmonic        109.47  15.0
-at      oh      ho      Harmonic        109.47  15.0
-at      ohs     ho      Harmonic        109.47  15.0
-mgh     oh      ho      Harmonic        109.47  15.0
-mgh     ohs     ho      Harmonic        109.47  15.0
-cah     oh      ho      Harmonic        109.47  15.0
-cah     ohs     ho      Harmonic        109.47  15.0
-feo     oh      ho      Harmonic        109.47  15.0
-feo     ohs     ho      Harmonic        109.47  15.0
-lio     oh      ho      Harmonic        109.47  15.0
-lio     ohs     ho      Harmonic        109.47  15.0
+h*      o*      h*      Harmonic        109.47  91.5392
+ao      oh      ho      Harmonic        109.47  60.0
+ao      ohs     ho      Harmonic        109.47  60.0
+at      oh      ho      Harmonic        109.47  60.0
+at      ohs     ho      Harmonic        109.47  60.0
+mgh     oh      ho      Harmonic        109.47  60.0
+mgh     ohs     ho      Harmonic        109.47  60.0
+cah     oh      ho      Harmonic        109.47  60.0
+cah     ohs     ho      Harmonic        109.47  60.0
+feo     oh      ho      Harmonic        109.47  60.0
+feo     ohs     ho      Harmonic        109.47  60.0
+lio     oh      ho      Harmonic        109.47  60.0
+lio     ohs     ho      Harmonic        109.47  60.0
 O_CO2   C_CO2   O_CO2   Harmonic        180.0  108.007
 
 end BendTypes

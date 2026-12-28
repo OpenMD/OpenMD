@@ -375,7 +375,7 @@ class OMDFileVisitor(OMDVisitor):
                 }
 
     def _inversion_potential_type(self, ctx):
-        for name in ('AMBERIMPROPER', 'IMPROPERCOSINE', 'HARMONIC',
+        for name in ('AMBERIMPROPER', 'CHARMMIMPROPER', 'IMPROPERCOSINE', 'HARMONIC',
                      'CENTRALATOMHEIGHT', 'DREIDING'):
             if getattr(ctx, name, lambda: None)():
                 return name
