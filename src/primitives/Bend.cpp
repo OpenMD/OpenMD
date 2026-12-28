@@ -100,6 +100,7 @@ namespace OpenMD {
     atoms_[0]->addFrc(force1);
     atoms_[1]->addFrc(force2);
     atoms_[2]->addFrc(force3);
+    virial_ = outProduct(r12, force1) + outProduct(r32, force3);
 
     if (doParticlePot) {
       atoms_[0]->addParticlePot(potential_);

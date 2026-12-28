@@ -649,6 +649,7 @@ namespace OpenMD {
       for (bond = mol->beginBond(bondIter); bond != NULL;
            bond = mol->nextBond(bondIter)) {
         bond->calcForce(doParticlePot_);
+        virialTensor += bond->getVirial();
         bondPotential += bond->getPotential();
         if (doPotentialSelection_) {
           if (seleMan_.isSelected(bond->getAtomA()) ||
@@ -662,6 +663,7 @@ namespace OpenMD {
            bend = mol->nextBend(bendIter)) {
         RealType angle;
         bend->calcForce(angle, doParticlePot_);
+        virialTensor += bend->getVirial();
         RealType currBendPot = bend->getPotential();
 
         bendPotential += currBendPot;
@@ -694,6 +696,7 @@ namespace OpenMD {
            torsion = mol->nextTorsion(torsionIter)) {
         RealType angle;
         torsion->calcForce(angle, doParticlePot_);
+        virialTensor += torsion->getVirial();
         RealType currTorsionPot = torsion->getPotential();
         torsionPotential += currTorsionPot;
         map<Torsion*, TorsionDataSet>::iterator i =
@@ -727,6 +730,7 @@ namespace OpenMD {
            inversion = mol->nextInversion(inversionIter)) {
         RealType angle;
         inversion->calcForce(angle, doParticlePot_);
+        virialTensor += inversion->getVirial();
         RealType currInversionPot = inversion->getPotential();
         inversionPotential += currInversionPot;
         map<Inversion*, InversionDataSet>::iterator i =
@@ -1311,6 +1315,7 @@ namespace OpenMD {
     for (bond = mol1->beginBond(bondIter); bond != NULL;
          bond = mol1->nextBond(bondIter)) {
       bond->calcForce(doParticlePot_);
+      virialTensor += bond->getVirial();
       bondPotential += bond->getPotential();
       if (doPotentialSelection_) {
         if (seleMan_.isSelected(bond->getAtomA()) ||
@@ -1324,6 +1329,7 @@ namespace OpenMD {
          bend = mol1->nextBend(bendIter)) {
       RealType angle;
       bend->calcForce(angle, doParticlePot_);
+      virialTensor += bend->getVirial();
       RealType currBendPot = bend->getPotential();
 
       bendPotential += bend->getPotential();
@@ -1355,6 +1361,7 @@ namespace OpenMD {
          torsion = mol1->nextTorsion(torsionIter)) {
       RealType angle;
       torsion->calcForce(angle, doParticlePot_);
+      virialTensor += torsion->getVirial();
       RealType currTorsionPot = torsion->getPotential();
       torsionPotential += torsion->getPotential();
       map<Torsion*, TorsionDataSet>::iterator i = torsionDataSets.find(torsion);
@@ -1387,6 +1394,7 @@ namespace OpenMD {
          inversion = mol1->nextInversion(inversionIter)) {
       RealType angle;
       inversion->calcForce(angle, doParticlePot_);
+      virialTensor += inversion->getVirial();
       RealType currInversionPot = inversion->getPotential();
       inversionPotential += inversion->getPotential();
       map<Inversion*, InversionDataSet>::iterator i =
@@ -1425,6 +1433,7 @@ namespace OpenMD {
     for (bond = mol2->beginBond(bondIter); bond != NULL;
          bond = mol2->nextBond(bondIter)) {
       bond->calcForce(doParticlePot_);
+      virialTensor += bond->getVirial();
       bondPotential += bond->getPotential();
       if (doPotentialSelection_) {
         if (seleMan_.isSelected(bond->getAtomA()) ||
@@ -1438,6 +1447,7 @@ namespace OpenMD {
          bend = mol2->nextBend(bendIter)) {
       RealType angle;
       bend->calcForce(angle, doParticlePot_);
+      virialTensor += bend->getVirial();
       RealType currBendPot = bend->getPotential();
 
       bendPotential += bend->getPotential();
@@ -1469,6 +1479,7 @@ namespace OpenMD {
          torsion = mol2->nextTorsion(torsionIter)) {
       RealType angle;
       torsion->calcForce(angle, doParticlePot_);
+      virialTensor += torsion->getVirial();
       RealType currTorsionPot = torsion->getPotential();
       torsionPotential += torsion->getPotential();
       map<Torsion*, TorsionDataSet>::iterator i = torsionDataSets.find(torsion);
@@ -1501,6 +1512,7 @@ namespace OpenMD {
          inversion = mol2->nextInversion(inversionIter)) {
       RealType angle;
       inversion->calcForce(angle, doParticlePot_);
+      virialTensor += inversion->getVirial();
       RealType currInversionPot = inversion->getPotential();
       inversionPotential += inversion->getPotential();
       map<Inversion*, InversionDataSet>::iterator i =

@@ -100,6 +100,10 @@ namespace OpenMD {
     ghostAtom->addFrc(-force1);
 
     ghostAtom->addTrq(cross(r32, force3));
+
+    // the ghost point moves with the ghost atom, so it has no term of its own:
+    virial_ = outProduct(r12, force1);
+
     if (doParticlePot) {
       atoms_[0]->addParticlePot(potential_);
       ghostAtom->addParticlePot(potential_);

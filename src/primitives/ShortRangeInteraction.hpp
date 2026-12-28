@@ -53,6 +53,7 @@
 
 #include "brains/Snapshot.hpp"
 #include "brains/SnapshotManager.hpp"
+#include "math/SquareMatrix3.hpp"
 #include "utils/PropertyMap.hpp"
 #include "visitors/BaseVisitor.hpp"
 
@@ -143,6 +144,14 @@ namespace OpenMD {
     virtual std::vector<Atom*> getAtoms() { return atoms_; }
 
     /**
+     * Returns the contribution of this ShortRangeInteraction to the (atomic)
+     * virial tensor, \f$ \sum_i \mathbf{r}_i \otimes \mathbf{f}_i \f$, from the
+     * most recent force calculation.  The forces sum to zero, so this does not
+     * depend on the origin, and it is computed from minimum image vectors.
+     */
+    Mat3x3d getVirial() const { return virial_; }
+
+    /**
      * Adds property into property map
      * @param genData GenericData to be added into PropertyMap
      */
@@ -184,6 +193,7 @@ namespace OpenMD {
 
     int globalIndex_;
     int localIndex_;
+    Mat3x3d virial_ {}; /**< set in calcForce */
 
   private:
     PropertyMap properties_;

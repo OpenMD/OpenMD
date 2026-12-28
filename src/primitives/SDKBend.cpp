@@ -66,6 +66,7 @@ namespace OpenMD {
     // the 1-3 energy is part of this bend's potential (bendPotential sums
     // Bend::getPotential):
     potential_ += bond_->getPotential();
+    virial_ += bond_->getVirial();
     if (doParticlePot) { atoms_[1]->addParticlePot(bond_->getPotential()); }
   }
 }  // namespace OpenMD

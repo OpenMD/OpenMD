@@ -89,6 +89,7 @@ namespace OpenMD {
   */
     if (rA * rB < OpenMD::epsilon) {
       potential_ = 0.0;
+      virial_    = Mat3x3d(0.0);
       angle      = std::numeric_limits<RealType>::quiet_NaN();
       return;
     }
@@ -124,6 +125,9 @@ namespace OpenMD {
     // The force on the ghost point (-f3) acts on the ghost atom as a force and a
     // torque with lever arm r43:
     ghostAtom->addFrc(-f2);
+
+    // the ghost point moves with the ghost atom, so it has no term of its own:
+    virial_ = -(outProduct(r21, f1) + outProduct(r32, f2));
 
     f3.negate();
     ghostAtom->addTrq(cross(r43, f3));

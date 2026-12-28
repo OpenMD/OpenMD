@@ -94,6 +94,7 @@ namespace OpenMD {
   */
     if (rA * rB < OpenMD::epsilon) {
       potential_ = 0.0;
+      virial_    = Mat3x3d(0.0);
       angle      = std::numeric_limits<RealType>::quiet_NaN();
       return;
     }
@@ -130,6 +131,7 @@ namespace OpenMD {
     atoms_[1]->addFrc(f2 - f1);
     atoms_[2]->addFrc(f3 - f2);
     atoms_[3]->addFrc(-f3);
+    virial_ = -(outProduct(r21, f1) + outProduct(r32, f2) + outProduct(r43, f3));
 
     if (doParticlePot) {
       atoms_[0]->addParticlePot(potential_);
