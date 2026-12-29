@@ -67,6 +67,10 @@ namespace OpenMD {
     for (it = forces_.begin(); it != forces_.end(); ++it)
       (*it) = 0.0;
 
+    // The displacements are functions of the molecular center of mass, so
+    // each integrable object gets a mass-weighted share of the total force:
+    Vector3d comForce(0.0);
+
     if (restType_ & rtDisplacement) {
       Vector3d del = molCom - refCom_;
 
@@ -77,8 +81,7 @@ namespace OpenMD {
 
       if (printRest_) restInfo_[rtDisplacement] = std::make_pair(r, p);
 
-      for (it = forces_.begin(); it != forces_.end(); ++it)
-        (*it) += -kDisp_ * del * scaleFactor_;
+      comForce += -kDisp_ * del;
     }
     
     if (restType_ & rtDisplacementX) {
@@ -91,8 +94,7 @@ namespace OpenMD {
 
       if (printRest_) restInfo_[rtDisplacementX] = std::make_pair(r, p);
 
-      for (it = forces_.begin(); it != forces_.end(); ++it)
-        (*it) += -kDispX_ * r * V3X * scaleFactor_;
+      comForce += -kDispX_ * r * V3X;
     }
 
     if (restType_ & rtDisplacementY) {
@@ -105,8 +107,7 @@ namespace OpenMD {
 
       if (printRest_) restInfo_[rtDisplacementY] = std::make_pair(r, p);
 
-      for (it = forces_.begin(); it != forces_.end(); ++it)
-        (*it) +=  -kDispY_ * r * V3Y * scaleFactor_;
+      comForce += -kDispY_ * r * V3Y;
     }
 
     if (restType_ & rtDisplacementZ) {
@@ -119,8 +120,7 @@ namespace OpenMD {
 
       if (printRest_) restInfo_[rtDisplacementZ] = std::make_pair(r, p);
 
-      for (it = forces_.begin(); it != forces_.end(); ++it)
-        (*it) +=  -kDispZ_ * r * V3Z * scaleFactor_;
+      comForce += -kDispZ_ * r * V3Z;
     }
     
     if (restType_ & rtAbsoluteZ) {
@@ -132,15 +132,13 @@ namespace OpenMD {
 
       if (printRest_) restInfo_[rtAbsoluteZ] = std::make_pair(r, p);
 
-      for (it = forces_.begin(); it != forces_.end(); ++it)
-        (*it) += frc * scaleFactor_;
+      comForce += frc;
     }
 
-    // Anything higher than 32 requires orientations:
+    for (unsigned int n = 0; n < forces_.size(); n++)
+      forces_[n] += massFraction_[n] * comForce * scaleFactor_;
 
-    if (restType_ >= 32) {
-      Vector3d tBody(0.0);
-
+    if (isOrientational() && canRestrainOrientation()) {
       Mat3x3d R(0.0);
 
       for (unsigned int n = 0; n < struc.size(); n++) {
@@ -179,91 +177,70 @@ namespace OpenMD {
 
       Mat3x3d v;
       Vector3d s;
-      Mat3x3d w_tr;
+      Mat3x3d w;
 
       vtmp.getSubMatrix(0, 0, v);
       stmp.getSubVector(0, s);
-      wtmp.getSubMatrix(0, 0, w_tr);
+      wtmp.getSubMatrix(0, 0, w);
 
-      bool is_reflection = (v.determinant() * w_tr.determinant()) < 0.0;
+      // If the best fit is a reflection, the best proper rotation is found
+      // by reversing the singular vector with the smallest singular value
+      // (the last column of v).  Planar molecules can always end up here.
+      bool is_reflection = (v.determinant() * w.determinant()) < 0.0;
 
       if (is_reflection) {
-        v(2, 0) = -v(2, 0);
-        v(2, 1) = -v(2, 1);
+        v(0, 2) = -v(0, 2);
+        v(1, 2) = -v(1, 2);
         v(2, 2) = -v(2, 2);
+        s[2]    = -s[2];
       }
 
-      RotMat3x3d Atrans = v * w_tr.transpose();
+      // Atrans rotates the reference structure onto the current structure:
+      RotMat3x3d Atrans = v * w.transpose();
       RotMat3x3d A      = Atrans.transpose();
 
-      Quat4d quat = A.toQuaternion();
+      Vector3d tBody = calcOrientationalRestraint(A.toQuaternion());
 
-      RealType twistAngle;
-      RealType swingX, swingY;
+      // Convert the torque to forces using the derivative of the best-fit
+      // rotation with respect to the positions.  If the positions change by
+      // dy, the best-fit rotation changes by
+      //
+      //   w = P^(-1) sum_n x_n X (A dy_n)
+      //
+      // where P = tr(S) - S, and S = A R is symmetric, with eigenvalues s
+      // and eigenvectors in the columns of w.
 
-      quat.toTwistSwing(twistAngle, swingX, swingY);
+      Vector3d tw = w.transpose() * tBody;
+      tw[0] /= (s[1] + s[2]);
+      tw[1] /= (s[0] + s[2]);
+      tw[2] /= (s[0] + s[1]);
+      tw = w * tw;
 
-      RealType dVdtwist, dVdswingX, dVdswingY;
-      RealType dTwist, dSwingX, dSwingY;
-      RealType p;
+      std::vector<Vector3d> f(ref_.size());
+      Vector3d fTot(0.0);
 
-      if (restType_ & rtTwist) {
-        dTwist = twistAngle - twist0_;
-        /// dVdtwist = kTwist_ * sin(dTwist) ;
-        /// p = kTwist_ * (1.0 - cos(dTwist) ) ;
-        dVdtwist = kTwist_ * dTwist;
-        p        = 0.5 * kTwist_ * dTwist * dTwist;
-        pot_ += p;
-        tBody -= dVdtwist * V3Z;
-        if (printRest_) restInfo_[rtTwist] = std::make_pair(twistAngle, p);
+      for (unsigned int n = 0; n < ref_.size(); n++) {
+        f[n] = Atrans * cross(tw, ref_[n]);
+        fTot += f[n];
       }
 
-      if (restType_ & rtSwingX) {
-        dSwingX = swingX - swingX0_;
-        /// dVdswingX = kSwingX_ * 2.0 * sin(2.0 * dSwingX);
-        /// p = kSwingX_ * (1.0 - cos(2.0 * dSwingX));
-        dVdswingX = kSwingX_ * dSwingX;
-        p         = 0.5 * kSwingX_ * dSwingX * dSwingX;
-        pot_ += p;
-        tBody -= dVdswingX * V3X;
-        if (printRest_) restInfo_[rtSwingX] = std::make_pair(swingX, p);
-      }
-      if (restType_ & rtSwingY) {
-        dSwingY = swingY - swingY0_;
-        /// dVdswingY = kSwingY_ * 2.0 * sin(2.0 * dSwingY);
-        /// p = kSwingY_ * (1.0 - cos(2.0 * dSwingY));
-        dVdswingY = kSwingY_ * dSwingY;
-        p         = 0.5 * kSwingX_ * dSwingY * dSwingY;
-        pot_ += p;
-        tBody -= dVdswingY * V3Y;
-        if (printRest_) restInfo_[rtSwingY] = std::make_pair(swingY, p);
-      }
-
-      RealType t2 = dot(tBody, tBody);
-
-      Vector3d rLab, rBody, txr, fBody, fLab;
-
-      for (unsigned int i = 0; i < struc.size(); i++) {
-        rLab  = struc[i];
-        rBody = A * rLab;
-
-        txr   = cross(tBody, rBody);
-        fBody = txr * t2;
-        fLab  = Atrans * fBody;
-        fLab *= scaleFactor_;
-
-        forces_[i] += fLab;
-      }
-
-      // test the force vectors and see if it is the right orientation
-      //       std::cout << struc.size() << std::endl << std::endl;
-      //       for (int i = 0; i != struc.size(); ++i){
-      //         std::cout << "H\t" << struc[i].x() << "\t" << struc[i].y() <<
-      //         "\t" << struc[i].z() << "\t"; std::cout << forces_[i].x() <<
-      //         "\t"
-      //         << forces_[i].y()
-      //         << "\t" << forces_[i].z() << std::endl;
-      //       }
+      // positions are relative to the center of mass, which also moves:
+      for (unsigned int n = 0; n < forces_.size(); n++)
+        forces_[n] += (f[n] - massFraction_[n] * fTot) * scaleFactor_;
     }
+  }
+
+  bool MolecularRestraint::canRestrainOrientation() const {
+    // The best-fit rotation is only unique if the reference positions
+    // (relative to the center of mass) aren't all parallel to each other.
+    for (unsigned int i = 0; i < ref_.size(); i++) {
+      for (unsigned int j = i + 1; j < ref_.size(); j++) {
+        RealType l2 = ref_[i].lengthSquare() * ref_[j].lengthSquare();
+        if (l2 > 1.0e-6 &&
+            cross(ref_[i], ref_[j]).lengthSquare() > 1.0e-6 * l2)
+          return true;
+      }
+    }
+    return false;
   }
 }  // namespace OpenMD

@@ -70,9 +70,23 @@ namespace OpenMD {
   public:
     MolecularRestraint() : Restraint() {}
 
-    void setReferenceStructure(std::vector<Vector3d> ref, Vector3d refCom) {
+    /**
+     * @param ref    reference positions of the integrable objects
+     * @param refCom center of mass of the reference structure
+     * @param mass   masses of the integrable objects
+     */
+    void setReferenceStructure(std::vector<Vector3d> ref, Vector3d refCom,
+                               std::vector<RealType> mass) {
       ref_    = ref;
       refCom_ = refCom;
+
+      RealType mTot(0.0);
+      for (const auto& m : mass)
+        mTot += m;
+
+      massFraction_ = mass;
+      for (auto& f : massFraction_)
+        f /= mTot;
 
       std::vector<Vector3d>::iterator i;
 
@@ -88,8 +102,15 @@ namespace OpenMD {
 
     std::vector<Vector3d> getRestraintForces() { return forces_; }
 
+    /** Orientational restraints on a molecule require at least three
+        integrable objects that are not all on the same line */
+    bool canRestrainOrientation() const;
+
+    using Restraint::isOrientational;
+
   private:
     std::vector<Vector3d> ref_;
+    std::vector<RealType> massFraction_;
     std::vector<Vector3d> forces_;
     Vector3d refCom_;
   };

@@ -684,6 +684,7 @@ set(SOURCE
     src/primitives/UreyBradleyBend.cpp
     src/restraints/MolecularRestraint.cpp
     src/restraints/ObjectRestraint.cpp
+    src/restraints/Restraint.cpp
     src/selection/HullFinder.cpp
     src/selection/NameFinder.cpp
     src/selection/SelectionCompiler.cpp

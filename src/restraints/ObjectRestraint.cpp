@@ -68,7 +68,7 @@ namespace OpenMD {
       Vector3d del = struc - refPos_;
       RealType r   = del.x();
       Vector3d frc = -kDispX_ * r * V3X;
-      RealType p   = 0.5 * kDisp_ * r * r;
+      RealType p   = 0.5 * kDispX_ * r * r;
 
       pot_ += p;
       force_ += frc * scaleFactor_;
@@ -79,7 +79,7 @@ namespace OpenMD {
       Vector3d del = struc - refPos_;
       RealType r   = del.y();
       Vector3d frc = -kDispY_ * r * V3Y;
-      RealType p   = 0.5 * kDisp_ * r * r;
+      RealType p   = 0.5 * kDispY_ * r * r;
 
       pot_ += p;
       force_ += frc * scaleFactor_;
@@ -90,7 +90,7 @@ namespace OpenMD {
       Vector3d del = struc - refPos_;
       RealType r   = del.z();
       Vector3d frc = -kDispZ_ * r * V3Z;
-      RealType p   = 0.5 * kDisp_ * r * r;
+      RealType p   = 0.5 * kDispZ_ * r * r;
 
       pot_ += p;
       force_ += frc * scaleFactor_;
@@ -111,58 +111,15 @@ namespace OpenMD {
   void ObjectRestraint::calcForce(Vector3d struc, RotMat3x3d A) {
     calcForce(struc);
 
-    // Anything higher than 32 requires orientations:
-    
-    if (restType_ >= 32) {
-      Vector3d tBody(0.0);
+    torque_ = V3Zero;
 
+    if (isOrientational()) {
+      // rotation from the reference orientation to the current orientation:
       RotMat3x3d temp = A * refA_.transpose();
-      Quat4d quat     = temp.toQuaternion();
 
-      RealType twistAngle;
-      RealType swingX, swingY;
+      Vector3d tBody = calcOrientationalRestraint(temp.toQuaternion());
 
-      quat.toTwistSwing(twistAngle, swingX, swingY);
-
-      RealType p;
-      Vector3d tTwist, tSwing;
-
-      if (restType_ & rtTwist) {
-        RealType dTwist = twistAngle - twist0_;
-        /// RealType dVdtwist = kTwist_ * sin(dTwist);
-        /// p = kTwist_ * (1.0 - cos(dTwist) );
-        RealType dVdtwist = kTwist_ * dTwist;
-        p                 = 0.5 * kTwist_ * dTwist * dTwist;
-        pot_ += p;
-        tBody -= dVdtwist * V3Z;
-
-        if (printRest_) restInfo_[rtTwist] = std::make_pair(twistAngle, p);
-      }
-
-      if (restType_ & rtSwingX) {
-        RealType dSwingX = swingX - swingX0_;
-        /// RealType dVdswingX = kSwingX_ * 0.5 * sin(2.0 * dSwingX);
-        /// p = 0.25 * kSwingX_ * (1.0 - cos(2.0 * dSwingX));
-        RealType dVdswingX = kSwingX_ * dSwingX;
-        p                  = 0.5 * kSwingX_ * dSwingX * dSwingX;
-        pot_ += p;
-        tBody -= dVdswingX * V3X;
-        if (printRest_) restInfo_[rtSwingX] = std::make_pair(swingX, p);
-      }
-
-      if (restType_ & rtSwingY) {
-        RealType dSwingY = swingY - swingY0_;
-        /// RealType dVdswingY = kSwingY_ * 0.5 * sin(2.0 * dSwingY);
-        /// p = 0.25 * kSwingY_ * (1.0 - cos(2.0 * dSwingY));
-        RealType dVdswingY = kSwingY_ * dSwingY;
-        p                  = 0.5 * kSwingX_ * dSwingY * dSwingY;
-        pot_ += p;
-        tBody -= dVdswingY * V3Y;
-        if (printRest_) restInfo_[rtSwingY] = std::make_pair(swingY, p);
-      }
-
-      Vector3d tLab = A.transpose() * tBody;
-      torque_       = tLab * scaleFactor_;
+      torque_ = A.transpose() * tBody * scaleFactor_;
     }
   }
 }  // namespace OpenMD

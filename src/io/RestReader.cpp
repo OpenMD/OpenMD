@@ -235,6 +235,7 @@ namespace OpenMD {
             // structure:
 
             std::vector<Vector3d> ref;
+            std::vector<RealType> masses;
             int count = 0;
             RealType mass, mTot;
             Vector3d COM(0.0);
@@ -251,12 +252,27 @@ namespace OpenMD {
 
               ref.push_back(all_pos_[sd->getGlobalIntegrableObjectIndex()]);
               mass  = sd->getMass();
+              masses.push_back(mass);
               COM   = COM + mass * ref[count];
               mTot  = mTot + mass;
               count = count + 1;
             }
             COM /= mTot;
-            mRest->setReferenceStructure(ref, COM);
+            mRest->setReferenceStructure(ref, COM, masses);
+
+            if (mRest->isOrientational() && !mRest->canRestrainOrientation()) {
+              snprintf(painCave.errMsg, MAX_SIM_ERROR_MSG_LENGTH,
+                       "RestReader Error: twist and swing restraints were\n"
+                       "\trequested for molecule %d, but its orientation can't\n"
+                       "\tbe found from the positions of its integrable\n"
+                       "\tobjects.  At least three objects that aren't on the\n"
+                       "\tsame line are required.  If the molecule is a rigid\n"
+                       "\tbody, use an object restraint instead.\n",
+                       mol->getGlobalIndex());
+              painCave.severity = OPENMD_ERROR;
+              painCave.isFatal  = 1;
+              simError();
+            }
           }
         }
       }

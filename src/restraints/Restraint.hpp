@@ -59,6 +59,7 @@
 
 #include <map>
 
+#include "math/Quaternion.hpp"
 #include "math/Vector3.hpp"
 #include "utils/GenericData.hpp"
 
@@ -80,7 +81,9 @@ namespace OpenMD {
     using RealPair = std::pair<RealType, RealType>;
 
     Restraint() :
-        twist0_(0.0), swingX0_(0.0), swingY0_(0.0), posZ0_(0.0),
+        scaleFactor_(1.0), kDisp_(0.0), kDispX_(0.0), kDispY_(0.0),
+        kDispZ_(0.0), kAbs_(0.0), kTwist_(0.0), kSwingX_(0.0), kSwingY_(0.0),
+        pot_(0.0), twist0_(0.0), swingX0_(0.0), swingY0_(0.0), posZ0_(0.0),
         printRest_(false), restType_(0) {}
 
     virtual ~Restraint() {}
@@ -132,7 +135,7 @@ namespace OpenMD {
     }
 
     void setTwistForceConstant(RealType kTwist) {
-      kTwist_ = kTwist / 4;
+      kTwist_ = kTwist;
       restType_ |= rtTwist;
       if (printRest_) restInfo_[rtTwist] = std::make_pair(0.0, 0.0);
     }
@@ -156,8 +159,9 @@ namespace OpenMD {
     }
 
     /* restraint angles are measured relative to the ideal structure,
-       and are measured in radians.  If you want to restrain to the
-       same structure as the ideal structure, these do not need to be set.
+       and are passed to these functions in radians.  (The values in the MD
+       file are in degrees.)  If you want to restrain to the same structure
+       as the ideal structure, these do not need to be set.
     */
     void setRestrainedTwistAngle(RealType twist0) {
       twist0_ = twist0;
@@ -195,6 +199,20 @@ namespace OpenMD {
     bool getPrintRestraint() { return printRest_; }
 
   protected:
+    /** Are any of the orientational restraints in use? */
+    bool isOrientational() const {
+      return (restType_ & (rtTwist | rtSwingX | rtSwingY)) != 0;
+    }
+
+    /**
+     * Adds the (unscaled) energies of the twist and swing restraints to pot_
+     * and returns the (unscaled) torque in the body-fixed frame.
+     *
+     * @param q the quaternion for the rotation from the reference
+     * orientation to the current orientation.
+     */
+    Vector3d calcOrientationalRestraint(Quat4d q);
+
     RealType scaleFactor_;
     RealType kDisp_;
     RealType kDispX_;

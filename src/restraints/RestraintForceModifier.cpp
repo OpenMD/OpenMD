@@ -314,15 +314,16 @@ namespace OpenMD {
             rest->setAbsolutePositionZ(stamp[i]->getAbsolutePositionZ());
           }
           if (stamp[i]->haveRestrainedTwistAngle()) {
-            rest->setRestrainedTwistAngle(stamp[i]->getRestrainedTwistAngle());
+            rest->setRestrainedTwistAngle(
+                stamp[i]->getRestrainedTwistAngle() * Constants::PI / 180.0);
           }
           if (stamp[i]->haveRestrainedSwingXAngle()) {
             rest->setRestrainedSwingXAngle(
-                stamp[i]->getRestrainedSwingXAngle());
+                stamp[i]->getRestrainedSwingXAngle() * Constants::PI / 180.0);
           }
           if (stamp[i]->haveRestrainedSwingYAngle()) {
             rest->setRestrainedSwingYAngle(
-                stamp[i]->getRestrainedSwingYAngle());
+                stamp[i]->getRestrainedSwingYAngle() * Constants::PI / 180.0);
           }
           if (stamp[i]->havePrint()) {
             rest->setPrintRestraint(stamp[i]->getPrint());

@@ -115,6 +115,15 @@ namespace OpenMD {
         if (myType & Restraint::rtDisplacement)
           (*output_) << "\tPosition(angstroms)\tEnergy(kcal/mol)";
 
+        if (myType & Restraint::rtDisplacementX)
+          (*output_) << "\tX(angstroms)\tEnergy(kcal/mol)";
+
+        if (myType & Restraint::rtDisplacementY)
+          (*output_) << "\tY(angstroms)\tEnergy(kcal/mol)";
+
+        if (myType & Restraint::rtDisplacementZ)
+          (*output_) << "\tZ(angstroms)\tEnergy(kcal/mol)";
+
         if (myType & Restraint::rtAbsoluteZ)
           (*output_) << "\tPosition(angstroms)\tEnergy(kcal/mol)";
 
@@ -145,6 +154,15 @@ namespace OpenMD {
 
         if (myType & Restraint::rtDisplacement)
           buffer += "\tPosition(angstroms)\tEnergy(kcal/mol)";
+
+        if (myType & Restraint::rtDisplacementX)
+          buffer += "\tX(angstroms)\tEnergy(kcal/mol)";
+
+        if (myType & Restraint::rtDisplacementY)
+          buffer += "\tY(angstroms)\tEnergy(kcal/mol)";
+
+        if (myType & Restraint::rtDisplacementZ)
+          buffer += "\tZ(angstroms)\tEnergy(kcal/mol)";
 
         if (myType & Restraint::rtAbsoluteZ)
           buffer += "\tPosition(angstroms)\tEnergy(kcal/mol)";
