@@ -104,7 +104,7 @@ Once these modifications are in place, we can sample some initial velocities and
 
 ```bash
 thermalizer -t 300 -i combined.omd -o warm.omd
-mpirun -np 4 openmd_MPI combined.omd
+mpirun -np 4 openmd_MPI warm.omd
 ```
 
 ### Example 2
@@ -120,13 +120,13 @@ The report from this simulation should look similar to:
 # Status Report:                                                              #
 #              Total Time:      100000 fs                                     #
 #       Number of Samples:       10001                                        #
-#            Total Energy:     1032.64  ±  7.80314      kcal/mol              #
-#        Potential Energy:     316.363  ±  3.98448      kcal/mol              #
-#          Kinetic Energy:     716.277  ±  4.27477      kcal/mol              #
-#             Temperature:     300.369  ±  1.79261      K                     #
-#                Pressure:    -355.884  ±  5.85146      atm                   #
-#                  Volume:       47550  ±  7.7866e-06   A^3                   #
-#      Conserved Quantity:      794.15  ±  0.111192     kcal/mol              #
+#            Total Energy:     1070.22  ±  8.03428      kcal/mol              #
+#        Potential Energy:     352.643  ±  4.32896      kcal/mol              #
+#          Kinetic Energy:     717.582  ±  4.26676      kcal/mol              #
+#             Temperature:     300.916  ±  1.78925      K                     #
+#                Pressure:    -19947.5  ±  8.08821      atm                   #
+#                  Volume:       47550  ±  0            A^3                   #
+#      Conserved Quantity:     781.919  ±  0.130635     kcal/mol              #
 ###############################################################################
 ```
 
@@ -140,12 +140,17 @@ A useful command in jmol is:
 - *Tools -> Animate... -> Once*
 
 Note that the gaseous propylene between the graphene sheets exerts
-enough pressure to drive them together at around 15500 fs (15.5 ps).
+enough pressure to drive them together (through the periodic boundary) at around
+22000 fs (22 ps).  The exact time depends on the initial positions and velocities.
 This is also evident if you plot the various thermodynamic quantities:
 
 ```bash
 xmgrace -nxy warm.stat
 ```
+
+The large negative pressure (plotted separately at the bottom) comes from the graphene
+sheets. They are bonded across the box boundaries, and the box is slightly larger than
+the relaxed size of the sheets, so they are under tension.
 
 Note the oscillations in many of these quantities which are due to the
 presence of an external thermostat in the NVT simulation.  The
@@ -155,6 +160,6 @@ during the simulation:
 <img src="../figures/graphene.png"  alt="image" width="500"
 height="auto">
  
-(Here we've zoomed in on some of the curves to show the collision event at 15.5 
+(Here we've zoomed in on some of the curves to show the collision event at 22 
 ps and the oscillations in many of the thermodynamic
 quantities.

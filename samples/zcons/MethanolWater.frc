@@ -113,12 +113,13 @@ HA      CA      CA      HA      Opls            0.0             7.250           
 end TorsionTypes
 
 begin InversionTypes
-CB      CB      CB      CB      AmberImproper   1.100
-CB      CB      CB      CA      AmberImproper   1.100
-CB      CB      CA      CA      AmberImproper   1.100
-CB      CA      CA      CA      AmberImproper   1.100
-CA      HA      CA      CB      AmberImproper   1.100
-CA      HA      CA      CA      AmberImproper   1.100
-CA      HA      CB      CB      AmberImproper   1.100
+// V = v2/2 * (1 - cos(2 phi)); the OPLS-AA value is 1.1 * (1 - cos(2 phi))
+CB      CB      CB      CB      AmberImproper   2.200
+CB      CB      CB      CA      AmberImproper   2.200
+CB      CB      CA      CA      AmberImproper   2.200
+CB      CA      CA      CA      AmberImproper   2.200
+CA      HA      CA      CB      AmberImproper   2.200
+CA      HA      CA      CA      AmberImproper   2.200
+CA      HA      CB      CB      AmberImproper   2.200
 end InversionTypes
 

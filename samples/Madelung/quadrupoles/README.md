@@ -70,7 +70,7 @@ carrying out electrostatic interactions with a large cutoff, and
 cutoffMethod = "shifted_force";
 electrostaticScreeningMethod = "undamped";
 cutoffRadius = 20.0;
-statFileFormat = "TIME|TOTAL_ENERGY|POTENTIAL_ENERGY|KINETIC_ENERGYTEMPERATURE|PRESSURE|VOLUME|CONSERVED_QUANTITY|ELECTROSTATIC_POTENTIAL";
+statFileFormat = "TIME|TOTAL_ENERGY|POTENTIAL_ENERGY|KINETIC_ENERGY|TEMPERATURE|PRESSURE|VOLUME|CONSERVED_QUANTITY|ELECTROSTATIC_POTENTIAL";
 ```
 
 Other options for the `cutoffMethod` include `shifted_potential`,

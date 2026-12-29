@@ -56,13 +56,13 @@ should look something like:
 # Status Report:                                                              #
 #              Total Time:      300000 fs                                     #
 #       Number of Samples:       30001                                        #
-#            Total Energy:     -159405  ±  0.00241096   kcal/mol              #
-#        Potential Energy:     -159994  ±  0.155874     kcal/mol              #
-#          Kinetic Energy:     588.836  ±  0.154339     kcal/mol              #
-#             Temperature:     305.319  ±  0.0800269    K                     #
-#                Pressure:     140.652  ±  11.2009      atm                   #
-#                  Volume:       15765  ±  0            A^3                   #
-#      Conserved Quantity:     -159405  ±  0.00241096   kcal/mol              #
+#            Total Energy:     -181235  ±  0.00345806   kcal/mol              #
+#        Potential Energy:     -181808  ±  0.156694     kcal/mol              #
+#          Kinetic Energy:     573.884  ±  0.154452     kcal/mol              #
+#             Temperature:     297.566  ±  0.0800853    K                     #
+#                Pressure:    -11.1763  ±  16.7166      atm                   #
+#                  Volume:       10803  ±  0            A^3                   #
+#      Conserved Quantity:     -181235  ±  0.00345806   kcal/mol              #
 ###############################################################################
 ```
 
@@ -70,12 +70,15 @@ Note the very small variation in the Total Energy, Volume, and Conserved
 Quantity fields, which is expected in a NVE simulation. 
 
 
-The mean
-squared displacment (rcorr) file is easily fit with a line to show a
-diffusion constant, 
+The mean squared displacement (rcorr) file has a short curved region while the
+water molecules explore their local environment. After this, it can be fit with a
+line, and the slope (here, the fit runs from 20 to 200 ps) gives a diffusion constant,
 
-$$D = \frac{1}{6} * 0.00381384 \text{ Angstroms}^2 \text{ fs}^{-1} =
-6.4 \times 10^{-9} \text{ m}^2 \text{ s}^{-1}$$
+$$D = \frac{1}{6} * 0.000347 \text{ Angstroms}^2 \text{ fs}^{-1} =
+5.8 \times 10^{-10} \text{ m}^2 \text{ s}^{-1}$$
+
+With only 36 water molecules, the statistics are limited, particularly at long times,
+so longer simulations would be needed for a precise value.
 
 A plot of the expected `rcorr` data along with the linear fit is shown below:
 

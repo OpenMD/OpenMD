@@ -10,15 +10,15 @@ One of the major tasks facing a new user of OpenMD is getting their molecule of 
 
 2. Alternatively (and this is the route we’ll take here), you can download a protein structure directly from the Protein Data Bank. We’ve picked a short pentapeptide (the neurotransmitter met-enkephalin) to use as an example. The PDB-ID for this protein is 1PLW. The text version of the PDB file is located in this sample directory.
 
-3. Use the atom2md program to convert the structure into a format that can be read by OpenMD:
+3. Use the `atom2omd` program to convert the structure into a format that can be read by OpenMD:
     ```bash
-    atom2md -ipdb 1PLW.pdb
+    atom2omd -ipdb 1PLW.pdb
     ```
     This command will create an incomplete OpenMD file called `1PLW.omd` that must be edited before it can be used.
 
 4. OpenMD can use the Amber force field for protein simulations. If you are using this force field, the N-terminal and C-terminal ends of the protein should be modified to use the correct atom types. This peptide has the sequence “Tyr-Gly-Gly-Phe-Met”, so Tyrosine is the N-terminal end and Methionine is the C-terminal end.
 
-    In the `omd` file, the atom typing for the first residue must be changed from TYR-X to NTYR-X while for the last residue, it must be changed from MET-X to CMET-X. The special N- and C-terminal atom types usually only apply to the N, CA, C, O, OXT, HN, and HA base types. Other atom types can usually be left alone.
+    In the `omd` file, the atom typing for the first residue must be changed from TYR-X to NTYR-X while for the last residue, it must be changed from MET-X to CMET-X. The special N- and C-terminal atom types usually only apply to the N, CA, C, O, OXT, HN, and HA base types. Other atom types can usually be left alone. The two oxygens of the C-terminal carboxylate are equivalent and share one atom type, so both the O and the OXT of this methionine should become `CMET-OXT` (there is no `CMET-O` type).
 
 5. Some PDB files specify more details on the atom name record than the Amber force field can use. In particular, the PHE-CD1 and PHE-CD2 types should be down-specified to PHE-CD. Similar down-specification can be done for PHE-CE1, PHE-CE2, PHE-HD1, PHE-HD2, PHE-HE1, PHE-HE2 atom types.
 
@@ -30,7 +30,7 @@ One of the major tasks facing a new user of OpenMD is getting their molecule of 
     ```
     At this stage, you should be able to run OpenMD on the file to check to make sure your hand-crafted atom typing can be matched up with types known by the force field:
     ```bash
-    openmd 1PLW.md
+    openmd 1PLW.omd
     ```
     Correct any unknown atom types, and repeat until you get an error about the “Integrator Factory”.
 
@@ -97,13 +97,13 @@ The report file contains something like this:
 # Status Report:                                                              #
 #              Total Time:       10000 fs                                     #
 #       Number of Samples:        1001                                        #
-#            Total Energy:    -395.377  ±  1.56595      kcal/mol              #
-#        Potential Energy:    -462.842  ±  1.12567      kcal/mol              #
-#          Kinetic Energy:     67.4643  ±  0.749395     kcal/mol              #
-#             Temperature:     305.848  ±  3.39737      K                     #
-#                Pressure:     442.269  ±  3.40338      atm                   #
+#            Total Energy:    -472.158  ±  1.682        kcal/mol              #
+#        Potential Energy:    -538.527  ±  1.10432      kcal/mol              #
+#          Kinetic Energy:     66.3692  ±  0.833779     kcal/mol              #
+#             Temperature:     300.884  ±  3.77992      K                     #
+#                Pressure:    0.804941  ±  13.4995      atm                   #
 #                  Volume:       27000  ±  0            A^3                   #
-#      Conserved Quantity:    -370.851  ±  0.134207     kcal/mol              #
+#      Conserved Quantity:    -431.907  ±  0.112618     kcal/mol              #
 ###############################################################################
 ```
 
@@ -114,4 +114,4 @@ xmgrace -nxy warm.stat
 
 <img src="../figures/protein_stats.png"  alt="image" width="500" height="auto">
 
-In this image, we've hidden the volume as it's on a vastly different scale from our other quantities. Note the fluctuations in temperature (blue) around 300 as our thermostat works on the system.
+In this image, we've hidden the volume as it's on a vastly different scale from our other quantities. Note the fluctuations in temperature (blue) around 300 as our thermostat works on the system. The instantaneous pressure (yellow) fluctuates by hundreds of atmospheres because of the bond vibrations, but its average is close to zero, as expected for a single small molecule in a large box.

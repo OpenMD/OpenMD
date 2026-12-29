@@ -12,7 +12,7 @@ usePeriodicBoundaryConditions = "false";
 
 is present in both of these samples.  The samples were created by the `nanoparticleBuilder` utility.  More details on this are given in the `builders` sample directory.
 
- - `Au-core-Ag-shell.omd` - a 12.5 Å radius gold core surrounded by a 20 Å radius silver shell, with velocities sampled from a 250K Maxwell-Boltzmann distribution
+ - `Au-Core-Ag-Shell_Nanoparticle.omd` - a 12.5 Å radius gold core surrounded by a 20 Å radius silver shell, with velocities sampled from a 250K Maxwell-Boltzmann distribution
  - `Au_nanoparticle.omd` - a 20 Å radius gold nanoparticle, with velocities sampled from a 850K distribution.
 
 The samples are initiated at different temperatures to showcase different analyisis methods as well as the size-dependence of the melting point.  Small nanoparticles have a lower melting point than the bulk metal, and this 20 Å gold particle is being simulated very close to its melting point. These are relatively short (10 ps) simulations, and a deeper analysis would require significantly longer sampling.

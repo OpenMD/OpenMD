@@ -250,9 +250,10 @@ end TorsionTypes
 
 begin InversionTypes
 // For all-atom model of toluene (may not be necessary if rigid body):
-CA      CA      CA      HA      AmberImproper   1.100
-CA      CA      CA      CT      AmberImproper   1.100
-CA      HA      CA      CA      AmberImproper   1.100
-CA      CA      HA      CA      AmberImproper   1.100
+// V = v2/2 * (1 - cos(2 phi)); the OPLS-AA value is 1.1 * (1 - cos(2 phi))
+CA      CA      CA      HA      AmberImproper   2.200
+CA      CA      CA      CT      AmberImproper   2.200
+CA      HA      CA      CA      AmberImproper   2.200
+CA      CA      HA      CA      AmberImproper   2.200
 end InversionTypes
 

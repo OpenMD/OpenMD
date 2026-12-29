@@ -47,7 +47,7 @@ We're going to want to generate `xyz` files of the trajectories,
 Dump2XYZ -i ssd.dump
 Dump2XYZ -i two.dump
 Dump2XYZ -i mix.dump
-Dump2XYZ -i cl.omd
+Dump2XYZ -i cl.dump
 ```
 to see what the dimer geometries at the endpoints look like.
 

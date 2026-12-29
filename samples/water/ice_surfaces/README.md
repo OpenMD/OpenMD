@@ -49,8 +49,8 @@ dynamics (RNEMD), you can change the block above to include
 The following solvated ice-Ih facets were prepared:
 
 + Basal {0001} facet - `solvatedBasal.omd`
-+ Prismatic {001̅0} facet - `sovatedPrism.omd`
-+ Secondary Prism {112̅0} facet - `sovatedSecPrism.omd`
++ Prismatic {001̅0} facet - `solvatedPrism.omd`
++ Secondary Prism {112̅0} facet - `solvatedSecPrism.omd`
 + Pyramidal {202̅1} facet - `solvatedPyramidal.omd`
 
 Here's a side view of the solvate basal facet generated with:

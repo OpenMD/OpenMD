@@ -16,6 +16,7 @@ cutoffMethod = "shifted_force";
 electrostaticScreeningMethod = "damped";
 dampingAlpha = 0.18;
 cutoffRadius = 9.0;
+// outputElectricField = true;
 
 targetTemp = 300;
 targetPressure = 1.0;

@@ -97,7 +97,7 @@ Dump2XYZ -i Au_Ag_alloy-600K.omd
 ### Example 5
 
  Builds a Au(core)-Ag(shell) spherical nanoparticle (FCC) from the `<MetaData>` 
- block in `bimetallic.omd` using a particle radius of 25 Angstroms, a 
+ block in `bimetallic.omd` using a particle radius of 30 Angstroms, a 
  lattice constant of 4.09 angstroms, and a core radius for the gold atoms 
  of 12.5 angstroms. Places the output (which can be used to start an 
  OpenMD job) in `Au-core-Ag-shell.omd `
@@ -113,7 +113,7 @@ Dump2XYZ -i Au-core-Ag-shell-800K.omd
 
  Reverses example 5 by building a Ag(core)-Au(shell) spherical nanoparticle.
  Uses the same `<MetaData>` block from `bimetallic.omd`, 
- a particle radius of 25 Angstroms, a lattice constant of 4.09 angstroms, 
+ a particle radius of 30 Angstroms, a lattice constant of 4.09 angstroms, 
  and a core radius for the silver atoms of 12.5 angstroms.  
  Places the output (which can be used to start an OpenMD job) in 
  `Ag-core-Au-shell.omd` 
@@ -130,10 +130,10 @@ Dump2XYZ -i Ag-core-Au-shell-800K.omd
 ### Example 7
 
  Builds a Au(core)-Ag(shell) spherical nanoparticle (FCC) from the `<MetaData>` 
- block in `bimetallic.omd` using a particle radius of 25 Angstroms, a 
+ block in `bimetallic.omd` using a particle radius of 20 Angstroms, a 
  lattice constant of 4.09 angstroms, and a core radius for the gold atoms 
  of 12.5 angstroms. Places the output (which can be used to start an 
- OpenMD job) in `Au-core-Ag-shell.omd` 
+ OpenMD job) in `vacancy_interface.omd` 
 
  This example also introduces 70% vacancies in a 6 angstrom radial band
  around the bimetallic interface:
@@ -146,7 +146,7 @@ Dump2XYZ -i vacancy_interface-800K.omd
 
 ### Example 8
 
- Builds a random alloy spherical nanoparticle with 30% vacancies using the
+ Builds a random alloy spherical nanoparticle with 80% vacancies using the
  `<MetaData>` block in `bimetallic.omd`, a particle radius of 30 Angstroms, a 
  lattice constant of 4.09 angstroms, and a mole fraction for the gold of 0.4.
  Places the output (which can be used to start an OpenMD job) in 
@@ -250,7 +250,7 @@ Dump2XYZ -i cuboctahedron_300.omd
 
 
 ```bash
-icosahedralBuilder --truncatedCube --lattice="FCC" --unitCells=10 -d 4.08 -o truncatedCube.omd gold.omd
+icosahedralBuilder --truncatedCube --lattice="FCC" --unitCells=10 --truncatedPlanes=4 -d 4.08 -o truncatedCube.omd gold.omd
 thermalizer -o truncatedCube_300.omd -t 300 truncatedCube.omd
 Dump2XYZ -i truncatedCube_300.omd
 ```

@@ -14,6 +14,7 @@ forceField = "Water";
 cutoffMethod = "shifted_force";
 cutoffRadius = 9.0;
 dampingAlpha = 0.18;
+//outputElectricField = true;
 
 targetTemp = 300;
 targetPressure = 1.0;

@@ -95,7 +95,7 @@ In this example, we'll be building an icosahedral metal nanoparticle:
 
 2. To create the particle coordinates, use the command:
     ```bash
-    icosahedralBuilder -o ICO8.omd --shell=8 --latticeConstant=4.08 --ico gold.omd
+    icosahedralBuilder -o ICO8.omd --shells=8 --latticeConstant=4.08 --ico gold.omd
     ```
     where `ICO8.omd` is the name of your icosahedra, 8 is the number of shells (in this example), 4.08 is the lattice constant in Angstroms for the metal (4.08 is the correct value for gold), and the skeletal OpenMD file above is called `gold.omd`
 

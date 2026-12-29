@@ -43,7 +43,7 @@ crystals.
 + HO-struct10.omd
 + HO-struct11.omd
 + HO-struct12.omd
-+ HO-struct3.omd
++ HO-struct13.omd
 + HO-struct14.omd
 + HO-struct15.omd
 + HO-struct16.omd

@@ -73,8 +73,9 @@ CJ      CJ      CJ      CJ      Opls            0.0             7.250           
 end TorsionTypes
 
 begin InversionTypes
-CJ      CJ      CJ      HJ      AmberImproper   1.100
-CJ      CJ      CJ      CJ      AmberImproper   1.100
-CJ      HJ      CJ      CJ      AmberImproper   1.100
-CJ      CJ      HJ      CJ      AmberImproper   1.100
+// V = v2/2 * (1 - cos(2 phi)); the OPLS-AA value is 1.1 * (1 - cos(2 phi))
+CJ      CJ      CJ      HJ      AmberImproper   2.200
+CJ      CJ      CJ      CJ      AmberImproper   2.200
+CJ      HJ      CJ      CJ      AmberImproper   2.200
+CJ      CJ      HJ      CJ      AmberImproper   2.200
 end InversionTypes
